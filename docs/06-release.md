@@ -1,0 +1,167 @@
+# Ring Toy: Phát hành và tuân thủ
+
+20/12/2026 · Trạng thái: bản nháp, viết trước bản thử cảm giác
+
+Tài liệu này chốt sản phẩm mua trong app, quy tắc quảng cáo, và danh sách việc phải xong trước khi nộp lên Google Play và App Store.
+
+Chính sách của store thay đổi thường xuyên. Các yêu cầu có ghi nguồn đã được tra vào ngày 20/12/2026; mọi yêu cầu cần được kiểm tra lại ngay trước khi nộp.
+
+## Định danh
+
+| Mục | Giá trị |
+| --- | --- |
+| Tên trên store | Ring Toy: Water Ring Toss (25 ký tự) |
+| Tên dưới biểu tượng app | Ring Toy |
+| Application id và bundle id | `com.xocami.ringtoy` |
+| Phiên bản đầu | 1.0.0, số build 1 |
+| Danh mục | Trò chơi, nhóm Casual |
+| Giá app | Miễn phí |
+
+## Sản phẩm mua trong app
+
+| Mục | Giá trị |
+| --- | --- |
+| Mã sản phẩm | `ringtoy_full_unlock`, giống nhau trên cả hai store |
+| Loại | Mua một lần, không tiêu hao (non-consumable) |
+| Giá gốc | 2,99 USD; các nước khác theo bảng giá tự quy đổi của store |
+| Tên hiển thị | Bản đầy đủ / Full version |
+| Mô tả | Gỡ toàn bộ quảng cáo và mở kiểu máy Xếp màu / Remove all ads and unlock Color Match |
+
+Quy tắc:
+
+- Người đã mua không bao giờ thấy quảng cáo, kể cả banner.
+- Nút khôi phục giao dịch có ở cài đặt và ở hộp thoại bản đầy đủ. App Store yêu cầu có nút này cho sản phẩm không tiêu hao.
+- Giá hiển thị trong app luôn lấy từ store, không viết cứng.
+
+## Quy tắc quảng cáo
+
+Chỉ áp dụng cho người chưa mua bản đầy đủ.
+
+**Banner**
+
+- Xuất hiện ở hai nơi: đáy màn hình chính và đáy hộp thoại kết quả.
+- Không bao giờ xuất hiện trên màn hình chơi khi ván chưa kết thúc.
+- Cách mọi phần tử bấm được ít nhất 24 điểm.
+
+**Quảng cáo toàn màn hình**
+
+- Chỉ hiện sau khi một ván Cổ điển kết thúc và người chơi đã bấm “Chơi lại” hoặc “Màn hình chính”.
+- Nhiều nhất một lần cho mỗi 3 ván hoàn thành, và hai lần hiện cách nhau ít nhất 3 phút.
+- Không hiện trong 2 ván hoàn thành đầu tiên sau khi cài app.
+- Không bao giờ hiện ở Thư giãn, khi đang giữa ván, khi mở app, hoặc khi thoát app.
+- Nếu quảng cáo chưa tải xong tại thời điểm cần hiện thì bỏ qua, không bắt người chơi chờ.
+
+Xếp màu là chế độ của bản đầy đủ nên không có quảng cáo.
+
+**Cấu hình AdMob**
+
+- Không đánh dấu app là hướng tới trẻ em, vì đối tượng là 13+.
+- Giới hạn nội dung quảng cáo ở mức PG.
+- Bản debug chỉ dùng mã quảng cáo thử nghiệm của Google. Mã thật chỉ có trong bản release.
+- Đặt file `app-ads.txt` trên website của Xocami.
+
+## Đồng ý và quyền riêng tư
+
+**Biểu mẫu đồng ý quảng cáo.** Google yêu cầu dùng một nền tảng quản lý đồng ý đã được chứng nhận khi phục vụ quảng cáo cho người dùng ở Khu vực Kinh tế châu Âu, Vương quốc Anh và Thụy Sĩ. Ring Toy dùng UMP SDK của Google, đã có sẵn trong gói `google_mobile_ads`.
+
+Thứ tự bắt buộc mỗi lần mở app:
+
+1. Yêu cầu cập nhật thông tin đồng ý.
+2. Hiện biểu mẫu đồng ý nếu SDK báo là cần.
+3. Chỉ khởi tạo và tải quảng cáo sau khi SDK báo là được phép yêu cầu quảng cáo.
+
+Nếu SDK báo là cần lối vào tùy chọn quyền riêng tư, dòng “Tùy chọn quyền riêng tư” hiện trong cài đặt và mở lại biểu mẫu.
+
+**Hộp thoại theo dõi của iOS.** Thông báo App Tracking Transparency được cấu hình chung với biểu mẫu đồng ý trong mục Privacy & messaging của AdMob, để UMP SDK hiện biểu mẫu đồng ý trước và hộp thoại của iOS sau. Dự án iOS cần khai báo lý do xin quyền theo dõi trong `Info.plist`.
+
+**Dữ liệu app thu thập**
+
+| Dữ liệu | Ai thu thập | Mục đích |
+| --- | --- | --- |
+| Mã định danh quảng cáo, thông tin thiết bị, vị trí gần đúng theo IP | SDK quảng cáo của Google | Hiển thị và đo lường quảng cáo |
+| Thông tin giao dịch | Google Play và App Store | Xử lý việc mua bản đầy đủ |
+| Kỷ lục và cài đặt | Chỉ lưu trên máy | Không rời khỏi máy |
+
+Ring Toy không có tài khoản, không thu thập tên hay email, không có máy chủ riêng, và không gắn công cụ phân tích nào.
+
+**Chính sách riêng tư.** Cần một trang công khai trên website của Xocami, có bản tiếng Việt và tiếng Anh, nêu đúng ba dòng trong bảng trên. Cả hai store và AdMob đều yêu cầu đường dẫn tới trang này. Trang chưa được tạo.
+
+## Xếp hạng tuổi
+
+- **Google Play:** chọn nhóm tuổi mục tiêu từ 13 trở lên, không chọn nhóm nào dưới 13. Trả lời bảng hỏi xếp hạng nội dung: không bạo lực, không cờ bạc, không nội dung do người dùng tạo, có quảng cáo, có mua trong app.
+- **App Store:** hệ xếp hạng hiện có các mức 4+, 9+, 13+, 16+ và 18+. Apple gán mức theo câu trả lời trong bảng hỏi. Với nội dung của Ring Toy, mức tự động nhiều khả năng thấp hơn 13+, nên cần đặt mức cao hơn bằng tay trong phần App Information.
+- Trang store, ảnh chụp màn hình và mô tả không được nhắm tới trẻ nhỏ: không dùng từ như “cho bé”, không dùng hình nhân vật hoạt hình trẻ em.
+
+## Trang store
+
+| Mục | Giới hạn | Nội dung |
+| --- | --- | --- |
+| Tên | 30 ký tự | Ring Toy: Water Ring Toss |
+| Phụ đề (App Store) | 30 ký tự | Tilt, pump, land the rings |
+| Mô tả ngắn (Google Play) | 80 ký tự | The water ring toss toy from your childhood, now on your phone. |
+| Mô tả ngắn, tiếng Việt | 80 ký tự | Máy bắn vòng nước tuổi thơ, giờ nằm trong điện thoại của bạn. |
+
+Quy tắc viết:
+
+- Không dùng chữ “Waterful”, “TOMY” hay tên một hãng đồ chơi nào, trong mọi ô kể cả ô từ khóa.
+- Không dùng ảnh chụp đồ chơi thật.
+- Không nêu tên game đối thủ.
+
+Tài nguyên cần chuẩn bị: biểu tượng app, ảnh nổi bật 1024 × 500 cho Google Play, ít nhất 4 ảnh chụp màn hình điện thoại cho mỗi store (màn hình chơi, vòng vào cọc, màn hình chính, Xếp màu), mô tả đầy đủ bằng hai ngôn ngữ. Kích thước ảnh chụp màn hình mà App Store yêu cầu cần xem lại lúc nộp.
+
+## Việc phải xong trước khi nộp
+
+### Chung
+
+- [ ] Bản thử đã đạt cổng dừng trong [01-product-brief.md](01-product-brief.md).
+- [ ] 13 tiêu chí nghiệm thu trong [02-game-spec.md](02-game-spec.md) đều đạt.
+- [ ] Tra nhãn hiệu “Ring Toy” trên cơ sở dữ liệu của USPTO, WIPO và Cục Sở hữu trí tuệ Việt Nam.
+- [ ] Trang chính sách riêng tư đã công khai.
+- [ ] File `app-ads.txt` đã đặt trên website.
+- [ ] Biểu mẫu đồng ý và thông báo theo dõi của iOS đã cấu hình trong AdMob.
+- [ ] Bản release chỉ chứa mã quảng cáo thật; bản debug chỉ chứa mã thử nghiệm.
+- [ ] Mua, hủy mua và khôi phục giao dịch đã thử bằng tài khoản thử nghiệm trên cả hai store.
+- [ ] Người đã mua không thấy quảng cáo nào sau khi cài lại app và khôi phục giao dịch.
+
+### Google Play
+
+- [ ] App nhắm tới Android 16 (API 36) trở lên. Đây là yêu cầu cho app mới và bản cập nhật từ ngày 31/08/2026.
+- [ ] Khóa ký tải lên được giữ ngoài repo; bật Play App Signing.
+- [ ] Nếu tài khoản nhà phát triển là tài khoản cá nhân tạo sau ngày 13/11/2023: chạy thử nghiệm kín với ít nhất 12 người thử tham gia liên tục 14 ngày, rồi mới xin quyền phát hành chính thức. Cần kiểm tra tài khoản Xocami có thuộc diện này không; nếu có, lịch phát hành dài thêm ít nhất hai tuần.
+- [ ] Điền biểu mẫu an toàn dữ liệu theo bảng “Dữ liệu app thu thập”.
+- [ ] Khai báo app có quảng cáo.
+- [ ] Hoàn thành bảng hỏi xếp hạng nội dung và chọn nhóm tuổi mục tiêu.
+- [ ] Tạo sản phẩm `ringtoy_full_unlock` và kích hoạt.
+
+### App Store
+
+- [ ] Đăng ký bundle id `com.xocami.ringtoy`.
+- [ ] Thỏa thuận Paid Apps, thông tin thuế và ngân hàng đã hoàn tất; thiếu thì sản phẩm mua trong app không hoạt động.
+- [ ] Tạo sản phẩm `ringtoy_full_unlock` loại non-consumable và gửi duyệt cùng bản đầu tiên.
+- [ ] Điền nhãn quyền riêng tư theo bảng “Dữ liệu app thu thập”.
+- [ ] Trả lời bảng hỏi xếp hạng tuổi và đặt mức 13+.
+- [ ] Kiểm tra các SDK có kèm tệp khai báo quyền riêng tư mà Apple yêu cầu.
+- [ ] Chạy thử qua TestFlight trên ít nhất một iPhone thật.
+
+## Thứ tự phát hành
+
+1. Thử nội bộ trên Google Play và TestFlight.
+2. Thử nghiệm kín 14 ngày trên Google Play, nếu tài khoản thuộc diện bắt buộc.
+3. Nộp duyệt trên cả hai store.
+4. Phát hành.
+
+## Chưa xác minh
+
+- Tài khoản nhà phát triển Google Play của Xocami có thuộc diện phải thử nghiệm kín 12 người hay không.
+- Kích thước ảnh chụp màn hình và yêu cầu tệp khai báo quyền riêng tư hiện hành của App Store.
+- Mức PG cho nội dung quảng cáo là lựa chọn của tài liệu này, chưa được xác nhận.
+- Phụ đề và mô tả ngắn là bản nháp, chưa qua nghiên cứu từ khóa.
+
+## Nguồn
+
+- [Yêu cầu về cấp API mục tiêu của Google Play](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en)
+- [Yêu cầu thử nghiệm với tài khoản cá nhân mới trên Google Play](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)
+- [Thiết lập UMP SDK cho Flutter](https://developers.google.com/admob/flutter/privacy)
+- [Yêu cầu đồng ý của người dùng châu Âu, AdMob cho Flutter](https://developers.google.com/admob/flutter/privacy/gdpr)
+- [Cập nhật xếp hạng tuổi trong App Store Connect](https://developer.apple.com/news/?id=ks775ehf)
+- [Bảng xếp hạng tuổi của App Store Connect](https://developer.apple.com/help/app-store-connect/reference/age-ratings)

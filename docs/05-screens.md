@@ -1,0 +1,266 @@
+# Ring Toy: Màn hình và luồng
+
+20/12/2026 · Trạng thái: bản nháp, viết trước bản thử cảm giác
+
+Tài liệu này liệt kê các màn hình của MVP, bố cục của từng màn hình và cách đi từ màn hình này sang màn hình khác. Token và component nằm ở [04-design-system.md](04-design-system.md); luật chơi nằm ở [02-game-spec.md](02-game-spec.md).
+
+Bản thử cảm giác chỉ có màn hình chơi, không có các màn hình còn lại.
+
+## Danh sách màn hình
+
+| # | Màn hình | Loại | Mở từ |
+| --- | --- | --- | --- |
+| 1 | Màn hình chính | Trang | Mở app |
+| 2 | Màn hình chơi | Trang | Thẻ chế độ ở màn hình chính |
+| 3 | Tạm dừng | Hộp thoại trên màn hình chơi | Nút tạm dừng, hoặc app quay lại từ nền |
+| 4 | Kết quả | Hộp thoại trên màn hình chơi | Thắng ván ở Cổ điển hoặc Xếp màu |
+| 5 | Cài đặt | Trang | Nút bánh răng ở màn hình chính |
+| 6 | Bản đầy đủ | Hộp thoại | Thẻ Xếp màu bị khóa, hoặc nút “Mở bản đầy đủ” |
+
+## Sơ đồ điều hướng
+
+```
+Mở app ─► [xin đồng ý quảng cáo, nếu cần] ─► Màn hình chính
+                                                │
+              ┌─────────────────┬───────────────┼──────────────────┐
+              ▼                 ▼               ▼                  ▼
+          Cài đặt          Bản đầy đủ     Màn hình chơi      Màn hình chơi
+                                          (Thư giãn)         (Cổ điển, Xếp màu)
+                                                │                  │
+                                                ▼                  ▼
+                                            Tạm dừng      Tạm dừng, Kết quả
+                                                │                  │
+                                                └──► Màn hình chính ◄┘
+```
+
+Tạm dừng và Kết quả là hai hộp thoại riêng, không mở lẫn nhau. Từ cả hai đều chơi lại hoặc về màn hình chính được.
+
+Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở Tạm dừng thì tiếp tục ván; ở Kết quả và ở Cài đặt thì về màn hình chính; ở hộp thoại bản đầy đủ thì đóng hộp thoại; ở màn hình chính thì thoát app.
+
+## 1. Màn hình chính
+
+```
+┌──────────────────────────────┐
+│                          [⚙] │
+│                              │
+│          RING TOY            │
+│                              │
+│ ┌──────────────────────────┐ │
+│ │ (hình)  Cổ điển          │ │
+│ │         Kỷ lục 1:23,4    │ │
+│ └──────────────────────────┘ │
+│ ┌──────────────────────────┐ │
+│ │ (hình)  Thư giãn         │ │
+│ │         Chơi không giờ   │ │
+│ └──────────────────────────┘ │
+│ ┌──────────────────────────┐ │
+│ │ (hình)  Xếp màu      [🔒] │ │
+│ │         Bản đầy đủ       │ │
+│ └──────────────────────────┘ │
+│                              │
+│     [ Mở bản đầy đủ ]        │
+│                              │
+│ ┌──────────────────────────┐ │
+│ │       ô quảng cáo        │ │
+│ └──────────────────────────┘ │
+└──────────────────────────────┘
+```
+
+- Nền `color.surface`. Tên game dùng `text.title`.
+- Ba thẻ chế độ xếp dọc, cách nhau `space.3`.
+- Dòng phụ của Cổ điển và Xếp màu hiện kỷ lục. Chưa có kỷ lục thì hiện “Chưa có kỷ lục”.
+- Trước khi mua bản đầy đủ: thẻ Xếp màu có ổ khóa, nút “Mở bản đầy đủ” là nút phụ, có ô quảng cáo ở đáy.
+- Sau khi mua: ổ khóa, nút “Mở bản đầy đủ” và ô quảng cáo đều biến mất.
+
+## 2. Màn hình chơi
+
+```
+┌──────────────────────────────┐
+│ [⏸]      ( 7/10 )   ( 0:42,3 )│  thanh HUD
+│ ┌──────────────────────────┐ │
+│ │                          │ │
+│ │                          │ │
+│ │          bể 10:16        │ │
+│ │                          │ │
+│ │         ╷      ╷         │ │
+│ │         │      │         │ │
+│ └──────────────────────────┘ │
+│                              │
+│   (●)                  (●)   │  vùng nút bơm
+│                              │
+└──────────────────────────────┘
+```
+
+- Toàn màn hình là vỏ máy. Không có ô quảng cáo.
+- **Thanh HUD**, cao 56: nút tạm dừng bên trái, bộ đếm ở giữa, đồng hồ bên phải.
+- **Bể**: hình chữ nhật 10:16 lớn nhất nằm vừa giữa thanh HUD và vùng nút bơm, rộng tối đa 480, canh giữa theo chiều ngang.
+- **Vùng nút bơm**, cao 136: hai nút bơm, mỗi nút cách mép màn hình `space.6`. Hai nút nằm ở vị trí ngón cái khi cầm máy hai tay.
+- Ở Thư giãn, chỗ của đồng hồ là nút “Xáo lại”.
+- Ở trạng thái Sẵn sàng, giữa bể có dòng gợi ý “Bấm để bơm · Nghiêng để vòng trôi”. Dòng này mờ đi ở lần bấm nút bơm đầu tiên. Khi nghiêng máy đang tắt trong cài đặt, dòng gợi ý chỉ còn “Bấm để bơm”.
+- Màn hình khóa ở chiều dọc. Bố cục tránh vùng tai thỏ và thanh điều hướng của hệ thống.
+
+Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm giữ nguyên kích thước. Ví dụ với màn hình 360 × 640: sau khi trừ thanh trạng thái, thanh HUD, vùng nút bơm và khoảng đệm, bể cao khoảng 420 và rộng khoảng 262. Cần kiểm tra trên máy thật xem bể cỡ này có còn chơi được không.
+
+## 3. Tạm dừng
+
+```
+        ┌────────────────────┐
+        │     Tạm dừng       │
+        │                    │
+        │  [   Tiếp tục   ]  │
+        │  [   Chơi lại   ]  │
+        │  [    Thoát     ]  │
+        └────────────────────┘
+```
+
+- “Tiếp tục” là nút chính; hai nút còn lại là nút phụ.
+- “Chơi lại” đưa ván về trạng thái Sẵn sàng. “Thoát” về màn hình chính. Cả hai đều bỏ ván hiện tại mà không hỏi lại, vì một ván ngắn.
+- Bấm ra ngoài hộp thoại không đóng hộp thoại.
+
+## 4. Kết quả
+
+```
+        ┌────────────────────┐
+        │   ★ Kỷ lục mới! ★  │   chỉ hiện khi phá kỷ lục
+        │                    │
+        │       0:58,7       │
+        │   Kỷ lục 0:58,7    │
+        │                    │
+        │  [   Chơi lại   ]  │
+        │  [ Màn hình chính ] │
+        │ ┌────────────────┐ │
+        │ │  ô quảng cáo   │ │
+        │ └────────────────┘ │
+        └────────────────────┘
+```
+
+- Thời gian vừa đạt dùng `text.display`. Dòng kỷ lục dùng `text.body`.
+- “Chơi lại” là nút chính.
+- Ô quảng cáo nằm dưới cùng, cách nút gần nhất `space.6`, và không có khi đã mua bản đầy đủ.
+- Quảng cáo toàn màn hình, nếu đến lượt, hiện sau khi người chơi bấm “Chơi lại” hoặc “Màn hình chính”, trước khi màn hình tiếp theo xuất hiện. Quy tắc tần suất nằm ở [06-release.md](06-release.md).
+
+## 5. Cài đặt
+
+```
+┌──────────────────────────────┐
+│ [←]  Cài đặt                 │
+│                              │
+│  Âm thanh              (●━)  │
+│  Rung                  (●━)  │
+│  Nghiêng máy           (●━)  │
+│  Ngôn ngữ         Tiếng Việt │
+│  ──────────────────────────  │
+│  Mở bản đầy đủ             › │
+│  Khôi phục giao dịch       › │
+│  ──────────────────────────  │
+│  Tùy chọn quyền riêng tư   › │
+│  Chính sách riêng tư       › │
+│                              │
+│  Phiên bản 1.0.0             │
+└──────────────────────────────┘
+```
+
+- Ba công tắc có hiệu lực ngay, không cần nút lưu.
+- Dưới dòng “Nghiêng máy” có một dòng ghi chú: “Tắt nếu bạn chơi khi nằm hoặc dùng tablet.”
+- “Ngôn ngữ” mở danh sách chọn: Theo máy, Tiếng Việt, English.
+- “Mở bản đầy đủ” biến mất sau khi mua. “Khôi phục giao dịch” luôn hiện.
+- “Tùy chọn quyền riêng tư” chỉ hiện khi dịch vụ quảng cáo báo là người chơi ở vùng cần có lối vào này. Nó mở lại biểu mẫu đồng ý.
+- “Chính sách riêng tư” mở trang web trong trình duyệt.
+
+## 6. Bản đầy đủ
+
+```
+        ┌────────────────────┐
+        │    Bản đầy đủ      │
+        │                    │
+        │  ✓ Gỡ toàn bộ      │
+        │    quảng cáo       │
+        │  ✓ Mở kiểu máy     │
+        │    Xếp màu         │
+        │                    │
+        │  [ Mua · 2,99 US$ ] │
+        │  [ Khôi phục ]     │
+        │  [ Để sau ]        │
+        └────────────────────┘
+```
+
+- Giá lấy từ store theo tiền tệ của người chơi; con số trong hình chỉ là ví dụ.
+- Mua một lần, không phải gói thuê bao. Hộp thoại ghi rõ điều này bằng một dòng `text.caption`: “Mua một lần, dùng mãi.”
+
+| Trạng thái | Hiển thị |
+| --- | --- |
+| Đang tải giá | Nút mua bị vô hiệu, hiện vòng xoay thay cho giá |
+| Store không dùng được | Dòng báo lỗi màu `color.danger`: “Không kết nối được cửa hàng. Thử lại sau.” Nút mua bị vô hiệu |
+| Đang xử lý giao dịch | Cả ba nút bị vô hiệu, nút mua hiện vòng xoay |
+| Mua thành công | Hộp thoại đóng, màn hình chính cập nhật ngay |
+| Mua thất bại hoặc bị hủy | Hộp thoại giữ nguyên. Thất bại thì hiện dòng báo lỗi; hủy thì không báo gì |
+| Khôi phục không tìm thấy giao dịch | Dòng thông báo: “Không tìm thấy giao dịch nào.” |
+
+## Trạng thái đặc biệt
+
+| Tình huống | Hành vi |
+| --- | --- |
+| Không có mạng | Cả ba chế độ chơi bình thường. Ô quảng cáo biến mất. Hộp thoại bản đầy đủ báo không kết nối được cửa hàng. |
+| Quảng cáo không tải được | Ô quảng cáo biến mất, bố cục không nhảy. Quảng cáo toàn màn hình bị bỏ qua, người chơi đi tiếp ngay. |
+| Máy không có gia tốc kế | Cài đặt nghiêng máy tự tắt và dòng “Nghiêng máy” bị vô hiệu. |
+| Lần mở đầu tiên | Biểu mẫu đồng ý quảng cáo hiện trước màn hình chính, nếu vùng của người chơi yêu cầu. |
+| App vào nền giữa ván | Khi quay lại, hộp thoại Tạm dừng đang mở. |
+
+## Tablet và màn hình rộng
+
+MVP không có bố cục riêng cho tablet. Bể giữ bề rộng tối đa 480 và nằm giữa; vỏ máy lấp phần còn lại. Màn hình chính, cài đặt và hộp thoại có bề rộng nội dung tối đa 480, canh giữa. Cài đặt nghiêng máy mặc định vẫn bật trên tablet.
+
+## Trợ năng
+
+- Mọi nút có nhãn cho trình đọc màn hình. Bộ đếm và đồng hồ được đọc thành câu, ví dụ “7 trên 10 vòng”.
+- Mọi vùng chạm lớn ít nhất 48 × 48.
+- Không thông tin nào chỉ được truyền bằng màu; xem mục “Không dựa vào màu” trong design system.
+- Menu và hộp thoại theo cỡ chữ của hệ thống, tối đa 1,3 lần, và không bị cắt chữ ở mức đó.
+- Rung và âm thanh tắt được riêng từng cái.
+
+Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuyển động, nên người dùng trình đọc màn hình không chơi được. Chỉ menu và cài đặt dùng được bằng trình đọc màn hình.
+
+## Chuỗi văn bản
+
+| Khóa | Tiếng Việt | English |
+| --- | --- | --- |
+| `appTitle` | Ring Toy | Ring Toy |
+| `modeClassic` | Cổ điển | Classic |
+| `modeRelax` | Thư giãn | Relax |
+| `modeColor` | Xếp màu | Color Match |
+| `modeRelaxHint` | Chơi không giờ | No timer, just play |
+| `bestTime` | Kỷ lục {time} | Best {time} |
+| `noBestTime` | Chưa có kỷ lục | No best time yet |
+| `fullVersion` | Bản đầy đủ | Full version |
+| `unlockFull` | Mở bản đầy đủ | Unlock full version |
+| `hintPumpTilt` | Bấm để bơm · Nghiêng để vòng trôi | Tap to pump · Tilt to drift |
+| `hintPump` | Bấm để bơm | Tap to pump |
+| `shuffle` | Xáo lại | Shuffle |
+| `paused` | Tạm dừng | Paused |
+| `resume` | Tiếp tục | Resume |
+| `restart` | Chơi lại | Play again |
+| `quit` | Thoát | Quit |
+| `home` | Màn hình chính | Home |
+| `newBest` | Kỷ lục mới! | New best! |
+| `settings` | Cài đặt | Settings |
+| `sound` | Âm thanh | Sound |
+| `haptics` | Rung | Vibration |
+| `tilt` | Nghiêng máy | Tilt control |
+| `tiltNote` | Tắt nếu bạn chơi khi nằm hoặc dùng tablet. | Turn off if you play lying down or on a tablet. |
+| `language` | Ngôn ngữ | Language |
+| `languageSystem` | Theo máy | System default |
+| `restorePurchase` | Khôi phục giao dịch | Restore purchase |
+| `privacyOptions` | Tùy chọn quyền riêng tư | Privacy options |
+| `privacyPolicy` | Chính sách riêng tư | Privacy policy |
+| `version` | Phiên bản {version} | Version {version} |
+| `benefitNoAds` | Gỡ toàn bộ quảng cáo | Remove all ads |
+| `benefitColorMode` | Mở kiểu máy Xếp màu | Unlock Color Match |
+| `buy` | Mua · {price} | Buy · {price} |
+| `oneTime` | Mua một lần, dùng mãi. | One-time purchase. Yours forever. |
+| `later` | Để sau | Not now |
+| `storeUnavailable` | Không kết nối được cửa hàng. Thử lại sau. | Can't reach the store. Try again later. |
+| `purchaseFailed` | Giao dịch chưa thành công. Thử lại sau. | The purchase didn't go through. Try again later. |
+| `restoreNone` | Không tìm thấy giao dịch nào. | No purchase found. |
+| `pumpLeft` | Bơm trái | Left pump |
+| `pumpRight` | Bơm phải | Right pump |
+| `ringsCount` | {count} trên {total} vòng | {count} of {total} rings |

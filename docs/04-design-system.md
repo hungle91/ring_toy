@@ -1,0 +1,252 @@
+# Ring Toy: Design system và token
+
+20/12/2026 · Trạng thái: bản nháp, viết trước bản thử cảm giác
+
+Tài liệu này định nghĩa nhận diện thị giác của Ring Toy: token màu, chữ, khoảng cách, chuyển động, và đặc tả từng component. Bố cục từng màn hình nằm ở [05-screens.md](05-screens.md).
+
+Kích thước vùng chơi và vòng chỉ được chốt sau bản thử. Các giá trị liên quan tới bể trong tài liệu này có thể phải sửa.
+
+## Hướng thị giác: nhựa trong
+
+Ring Toy trông như một món đồ chơi cầm tay bằng nhựa trong: vỏ máy màu xanh ngọc nhìn xuyên được, bể nước xanh nhạt, vòng màu kẹo, nút bơm cam lồi lên.
+
+Bốn quy tắc:
+
+1. **Mọi thứ đều vẽ bằng code.** Dùng gradient, nét viền và vệt sáng. Không dùng ảnh chụp, không dùng texture.
+2. **Bóng và trong.** Mỗi bề mặt nhựa có một vệt sáng ở phía trên bên trái và một cạnh tối ở phía dưới bên phải.
+3. **Vật thể trong bể luôn có viền đậm.** Màu vòng và màu nước có độ tương phản thấp (1,3 đến 2,5 lần), nên viền là thứ giúp nhìn rõ vòng.
+4. **Chỉ có một giao diện sáng.** Không có chế độ tối.
+
+Ring Toy không dùng màu, hình dạng hay chi tiết nào của Tile Toy, và không sao chép kiểu dáng của một món đồ chơi có thương hiệu.
+
+## Token được tổ chức thế nào
+
+Có hai lớp:
+
+- **Token gốc:** giá trị thô, ví dụ `teal.500`. Component không bao giờ dùng trực tiếp.
+- **Token ngữ nghĩa:** tên theo mục đích, ví dụ `color.shell.base`, trỏ tới một token gốc. Component chỉ dùng lớp này.
+
+Không có lớp token riêng cho từng component; với một game nhỏ, phần đặc tả component bên dưới là đủ.
+
+Khi có dự án, toàn bộ token nằm trong một file `lib/ui/tokens.dart`. Không giá trị màu, cỡ chữ hay khoảng cách nào được viết trực tiếp ở nơi khác.
+
+## Màu
+
+### Token gốc
+
+| Token | Giá trị | | Token | Giá trị |
+| --- | --- | --- | --- | --- |
+| `teal.200` | `#9FE3DA` | | `coral.500` | `#FF5A5F` |
+| `teal.500` | `#19B5A5` | | `coral.700` | `#D93A40` |
+| `teal.700` | `#0E7F75` | | `coral.800` | `#B3262D` |
+| `teal.900` | `#0A4F4A` | | `sun.400` | `#FFC83D` |
+| `water.200` | `#BFEFFF` | | `sun.600` | `#B77A00` |
+| `water.500` | `#4FB8E8` | | `orange.500` | `#FF8A3D` |
+| `ink.900` | `#10253A` | | `orange.700` | `#D9621A` |
+| `ink.700` | `#24405A` | | `cream` | `#FFF8EC` |
+| `ink.600` | `#4A6076` | | `white` | `#FFFFFF` |
+
+### Token ngữ nghĩa
+
+| Token | Trỏ tới | Dùng cho |
+| --- | --- | --- |
+| `color.shell.base` | `teal.500` | Thân vỏ máy |
+| `color.shell.highlight` | `teal.200` | Vệt sáng trên vỏ máy |
+| `color.shell.shade` | `teal.700` | Cạnh tối của vỏ máy |
+| `color.shell.edge` | `teal.900` | Viền ngoài vỏ máy, khung cửa sổ bể |
+| `color.water.top` | `water.200` | Đầu trên của gradient nước |
+| `color.water.bottom` | `water.500` | Đầu dưới của gradient nước |
+| `color.bubble` | `white`, độ đục 60% | Bọt nước |
+| `color.outline` | `ink.700` | Viền của vòng, cọc và nút bơm |
+| `color.ring.a` | `coral.500` | Vòng nhóm A |
+| `color.ring.a.shade` | `coral.700` | Nửa sau của vòng nhóm A |
+| `color.ring.b` | `sun.400` | Vòng nhóm B |
+| `color.ring.b.shade` | `sun.600` | Nửa sau của vòng nhóm B |
+| `color.peg.neutral` | `cream` | Cọc ở Cổ điển và Thư giãn |
+| `color.pump.base` | `orange.500` | Mặt nút bơm |
+| `color.pump.shade` | `orange.700` | Thành nút bơm, và mặt nút khi đang bấm |
+| `color.surface` | `cream` | Nền màn hình chính, hộp thoại, thẻ |
+| `color.text.primary` | `ink.900` | Chữ chính |
+| `color.text.secondary` | `ink.600` | Chữ phụ |
+| `color.text.onAction` | `white` | Chữ trên nút chính |
+| `color.action` | `teal.700` | Nền nút chính, công tắc đang bật |
+| `color.action.pressed` | `teal.900` | Nền nút chính khi đang bấm |
+| `color.danger` | `coral.800` | Chữ báo lỗi |
+| `color.scrim` | `ink.900`, độ đục 50% | Lớp phủ sau hộp thoại |
+
+Ở Cổ điển và Thư giãn, 10 vòng vẫn chia thành 5 vòng nhóm A và 5 vòng nhóm B, nhưng màu không mang luật. Ở Xếp màu, mỗi cọc lấy màu của một nhóm.
+
+### Độ tương phản đã kiểm tra
+
+Tính theo công thức WCAG. Chữ thường cần ít nhất 4,5 lần; chữ lớn và chi tiết đồ họa cần ít nhất 3 lần.
+
+| Cặp màu | Tỉ lệ | Đạt |
+| --- | --- | --- |
+| `color.text.primary` trên `color.surface` | 14,8 | Có |
+| `color.text.secondary` trên `color.surface` | 6,2 | Có |
+| `color.text.onAction` trên `color.action` | 4,9 | Có |
+| `color.danger` trên `color.surface` | 6,2 | Có |
+| `color.text.primary` trên `color.shell.base` | 6,1 | Có |
+| `color.text.primary` trên `color.pump.base` | 6,6 | Có |
+| `color.outline` trên `color.water.top` | 8,7 | Có |
+| `color.outline` trên `color.water.bottom` | 4,8 | Có |
+| `color.outline` trên `color.ring.a` | 3,5 | Có, mức đồ họa |
+| `color.outline` trên `color.ring.b` | 6,9 | Có |
+| `white` trên `color.shell.base` | 2,6 | **Không** |
+| `color.ring.a` trên `color.water.bottom` | 1,4 | **Không** |
+| `color.ring.b` trên `color.water.top` | 1,3 | **Không** |
+
+Hai hệ quả:
+
+- Chữ trên vỏ máy dùng `color.text.primary`, không dùng màu trắng.
+- Vòng và cọc bắt buộc có viền `color.outline`. Bỏ viền thì vòng chìm vào nước.
+
+### Không dựa vào màu
+
+Ở Xếp màu, nhóm A và nhóm B còn khác nhau về hoa văn: vòng nhóm B có ba khía ngang trên thân, và cọc nhóm B có ba vạch ngang cùng kiểu. Người không phân biệt được màu vẫn chơi được. Hoa văn chỉ là hình vẽ; hình dạng va chạm của vòng và cọc hai nhóm giống hệt nhau, đầu cọc nào cũng bo tròn như spec yêu cầu.
+
+## Chữ
+
+Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới dạng asset. App không tải font qua mạng. Cần kiểm tra hiển thị đủ dấu tiếng Việt khi nhúng.
+
+| Token | Cỡ / chiều cao dòng | Độ đậm | Dùng cho |
+| --- | --- | --- | --- |
+| `text.display` | 40 / 44 | 800 | Thời gian ở màn hình kết quả |
+| `text.title` | 28 / 34 | 800 | Tên game, tiêu đề hộp thoại |
+| `text.heading` | 20 / 26 | 700 | Tên chế độ, tiêu đề mục |
+| `text.hud` | 20 / 24 | 800 | Đồng hồ và bộ đếm trong ván |
+| `text.body` | 16 / 22 | 600 | Nội dung, nhãn cài đặt |
+| `text.label` | 14 / 18 | 700 | Chữ trên nút |
+| `text.caption` | 12 / 16 | 600 | Ghi chú, số phiên bản |
+
+- Cỡ chữ nhỏ nhất là 12.
+- Đồng hồ dùng chữ số có bề rộng bằng nhau, để con số không nhảy ngang khi đang chạy. Nếu Nunito không hỗ trợ sẵn thì đặt mỗi chữ số vào một ô có bề rộng cố định.
+- Màn hình chính, cài đặt và hộp thoại theo cỡ chữ của hệ thống, tối đa 1,3 lần. HUD trong ván giữ cỡ cố định.
+
+## Khoảng cách, bo góc, đổ bóng
+
+| Nhóm | Token và giá trị |
+| --- | --- |
+| Khoảng cách | `space.1` = 4, `space.2` = 8, `space.3` = 12, `space.4` = 16, `space.6` = 24, `space.8` = 32, `space.12` = 48 |
+| Bo góc | `radius.sm` = 8, `radius.md` = 16, `radius.lg` = 24, `radius.shell` = 40, `radius.pill` = 999 |
+| Bề dày viền | `stroke.outline` = 2, `stroke.edge` = 3 |
+| Đổ bóng | `shadow.sm`: lệch xuống 2, nhòe 4, `ink.900` 20% · `shadow.md`: lệch xuống 4, nhòe 12, `ink.900` 25% |
+| Độ dày nút | `depth.pump` = 6, `depth.button` = 4 |
+| Vùng chạm | `touch.min` = 48, `touch.pump` = 88 |
+
+Đơn vị là điểm logic của Flutter. Vật thể trong bể dùng đơn vị của bể theo [02-game-spec.md](02-game-spec.md), trừ bề dày viền dùng `stroke.outline`.
+
+## Chuyển động
+
+| Token | Giá trị | Dùng cho |
+| --- | --- | --- |
+| `motion.press` | 80 ms, giảm tốc | Nút lún xuống và bật lên |
+| `motion.fast` | 150 ms, giảm tốc | Công tắc, đổi trạng thái nhỏ |
+| `motion.base` | 250 ms, giảm tốc | Hộp thoại hiện ra, chuyển màn hình |
+| `motion.pop` | 400 ms, giảm tốc có nảy | Huy hiệu kỷ lục mới, bộ đếm khi có vòng mới được tính |
+| `motion.fade` | 600 ms, tuyến tính | Vòng mờ đi rồi hiện lại ở Thư giãn |
+
+Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứng mừng, hộp thoại hiện ngay không trượt. Chuyển động vật lý của vòng và bọt nước giữ nguyên, vì đó là nội dung của game.
+
+## Cách vẽ từng chất liệu
+
+**Nhựa trong** (vỏ máy, nút bơm, vòng):
+
+1. Tô màu nền của bề mặt.
+2. Phủ một gradient trắng từ góc trên bên trái, độ đục từ 35% về 0%.
+3. Vẽ một vệt sáng hẹp màu trắng, độ đục 50%, dọc theo cạnh trên bên trái.
+4. Vẽ cạnh tối bằng màu `shade` ở phía dưới bên phải.
+5. Vẽ viền ngoài.
+
+**Nước:** gradient dọc từ `color.water.top` xuống `color.water.bottom`. Thêm ba dải sáng mờ màu trắng, độ đục 10%, trôi chậm theo chiều ngang; chúng chỉ để trang trí.
+
+**Bọt nước:** hình tròn màu `color.bubble`, viền trắng, đường kính từ 4 đến 12, nhỏ dần và mờ dần khi bay lên.
+
+## Component
+
+### Vỏ máy
+
+Chiếm toàn màn hình chơi. Nền `color.shell.base` theo cách vẽ nhựa trong, bo góc `radius.shell`, viền `color.shell.edge` dày `stroke.edge`. Vỏ máy chứa ba vùng từ trên xuống: thanh HUD, cửa sổ bể, vùng nút bơm.
+
+### Cửa sổ bể
+
+Hình chữ nhật tỉ lệ 10:16, bo góc `radius.lg`, khung `color.shell.edge` dày `stroke.edge`. Mép trong có bóng đổ vào trong, để bể trông như lõm xuống so với vỏ máy.
+
+### Vòng và cọc
+
+- **Vòng:** vẽ thành hình elip dẹt theo cách vẽ nhựa trong, viền `color.outline`. Nửa sau dùng màu `shade` của nhóm, nửa trước dùng màu chính của nhóm.
+- **Cọc:** màu `color.peg.neutral`, hoặc màu của nhóm ở Xếp màu; viền `color.outline`; đầu bo tròn.
+- Thứ tự vẽ: nửa sau của vòng, cọc, nửa trước của vòng.
+
+### Nút bơm
+
+Hình tròn, đường kính `touch.pump`. Mặt nút màu `color.pump.base` theo cách vẽ nhựa trong, nằm trên một thành nút màu `color.pump.shade` cao `depth.pump`.
+
+| Trạng thái | Hình thức |
+| --- | --- |
+| Bình thường | Mặt nút nổi cao `depth.pump` |
+| Đang bấm | Mặt nút lún xuống còn 1, màu chuyển sang `color.pump.shade`, trong `motion.press` |
+| Tạm dừng | Độ đục 50%, không nhận chạm |
+
+Nút bơm không có chữ. Nhãn cho trình đọc màn hình là “Bơm trái” và “Bơm phải”.
+
+### Nút chính và nút phụ
+
+| Thuộc tính | Nút chính | Nút phụ |
+| --- | --- | --- |
+| Nền | `color.action` | Trong suốt |
+| Chữ | `color.text.onAction`, `text.label` | `color.action`, `text.label` |
+| Viền | Không | `color.action`, dày `stroke.outline` |
+| Chiều cao | 52 | 52 |
+| Bo góc | `radius.pill` | `radius.pill` |
+| Khi bấm | Nền `color.action.pressed`, lún `depth.button` | Nền `color.action` độ đục 10% |
+| Khi vô hiệu | Độ đục 40% | Độ đục 40% |
+
+Mỗi màn hình có nhiều nhất một nút chính.
+
+### Nút biểu tượng
+
+Vùng chạm `touch.min`, biểu tượng 24, màu `color.text.primary`. Dùng bộ biểu tượng Material kiểu bo tròn có sẵn trong Flutter. Mỗi nút có nhãn cho trình đọc màn hình.
+
+### Bộ đếm và đồng hồ
+
+Mỗi cái là một viên thuốc nền `color.surface`, bo góc `radius.pill`, cao 36, đệm ngang `space.3`, chữ `text.hud` màu `color.text.primary`. Khi có vòng mới được tính, bộ đếm phóng to theo `motion.pop`.
+
+### Thẻ chế độ
+
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa nhỏ của chế độ, bên phải là tên (`text.heading`) và một dòng phụ (`text.caption`, ví dụ kỷ lục). Thẻ bị khóa có biểu tượng ổ khóa ở góc và độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ.
+
+### Công tắc
+
+Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đục 30%. Núm trắng có bóng `shadow.sm`, chuyển trong `motion.fast`. Cả dòng cài đặt là vùng chạm, không riêng công tắc.
+
+### Hộp thoại
+
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360. Phía sau là `color.scrim`. Hiện ra trong `motion.base`.
+
+### Ô quảng cáo
+
+Một vùng có chiều cao cố định bằng chiều cao banner, nền `color.surface`. Vùng này được giữ chỗ ngay từ đầu, để bố cục không nhảy khi quảng cáo tải xong. Khi quảng cáo không tải được hoặc người chơi đã mua bản đầy đủ, vùng này biến mất. Ô quảng cáo cách mọi phần tử bấm được ít nhất `space.6`.
+
+## Âm thanh
+
+Âm thanh là một phần của cảm giác nhựa. Danh sách sự kiện nằm ở spec; ở đây chỉ mô tả chất âm.
+
+| Âm | Chất âm | Độ dài |
+| --- | --- | --- |
+| “Bụp” | Trầm, mềm, như bóp một quả bóp cao su dưới nước | Khoảng 100 ms |
+| “Tách” | Nhựa gõ nhựa, nhỏ và khô | Khoảng 40 ms |
+| “Cạch” | Nhựa rơi vào khớp, rõ hơn “tách” | Khoảng 80 ms |
+| Nhạc thắng | Ba nốt đi lên, tiếng chuông đồ chơi | Khoảng 1 giây |
+
+Không có nhạc nền.
+
+## Biểu tượng app
+
+Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên nền `teal.500` có vệt sáng theo cách vẽ nhựa trong. Không có chữ. Không vẽ lại hình dáng của món đồ chơi thật nào.
+
+## Những gì chưa có
+
+- Chưa có hình vẽ thật; mọi thứ ở đây là mô tả bằng lời.
+- Màu chưa được nhìn thử trên màn hình điện thoại ngoài trời.
+- Hình minh họa của thẻ chế độ và ảnh cho trang store chưa được thiết kế.

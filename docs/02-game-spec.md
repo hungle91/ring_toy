@@ -1,0 +1,180 @@
+# Ring Toy: Đặc tả gameplay
+
+20/12/2026 · Trạng thái: bản nháp, viết trước bản thử cảm giác
+
+Tài liệu này mô tả luật chơi, điều khiển và mô hình vật lý. Mọi con số trong mục “Thông số khởi điểm” là giả thuyết để bắt đầu chỉnh, chưa được thử trên máy thật. Chúng sẽ được chốt lại sau bản thử.
+
+## Thuật ngữ
+
+| Từ | Nghĩa |
+| --- | --- |
+| Bể | Vùng chơi hình chữ nhật chứa nước, có bốn thành |
+| Vòng | Chiếc vòng nhựa trôi trong bể |
+| Mép vòng | Một trong hai đầu của vòng khi nhìn nghiêng |
+| Cọc | Thanh dựng đứng từ đáy bể, đích đến của vòng |
+| Vòi | Điểm ở đáy bể nơi luồng nước phun ra |
+| Nút bơm | Nút trên vỏ máy; mỗi nút điều khiển một vòi |
+| Nhịp bơm | Một lần phun nước, sinh ra từ một lần bấm nút |
+| Ván | Một lượt chơi, từ lúc vòng nằm ở đáy đến lúc kết thúc hoặc chơi lại |
+
+## Bể và hệ tọa độ
+
+- Bể rộng 10 đơn vị, cao 16 đơn vị. Gốc tọa độ ở góc trên bên trái, trục y hướng xuống. Đáy bể ở y = 16.
+- Tỉ lệ 10:16 cố định trên mọi màn hình. Bể co giãn cho vừa vùng trống bên trong vỏ máy; phần dư thuộc về vỏ máy.
+- Màn hình khóa ở chiều dọc.
+- Bốn thành bể là vật cản tĩnh. Vòng không bao giờ ra khỏi bể.
+
+## Vật thể
+
+**Vòng.** Mỗi ván có 10 vòng. Vòng được mô phỏng như đang nhìn nghiêng: một thân cứng gồm hai mép hình tròn, không có gì ở giữa.
+
+- Khoảng cách giữa tâm hai mép: 1,0 đơn vị. Bán kính mỗi mép: 0,12 đơn vị.
+- Chỉ hai mép va chạm với thành bể, cọc và mép của vòng khác. Phần giữa vòng không va chạm.
+- Vì phần giữa rỗng, cọc có thể luồn qua giữa hai mép, và vòng tự trượt xuống dọc cọc.
+- 10 vòng chia thành hai nhóm màu, mỗi nhóm 5 vòng. Màu chỉ mang luật ở chế độ Xếp màu; ở các chế độ khác màu chỉ để trang trí.
+
+**Cọc.** Có 2 cọc, dựng từ đáy bể.
+
+- Vị trí: x = 4 và x = 6. Cao 3 đơn vị (đỉnh ở y = 13), dày 0,2 đơn vị.
+- Đỉnh cọc bo tròn, để mép vòng trượt sang một bên thay vì đứng yên trên đỉnh.
+- Vòng đã vào cọc nằm chồng lên nhau, vòng dưới cùng tựa lên đáy bể.
+
+**Vòi.** Có 2 vòi ở đáy bể, tại x = 2 và x = 8, phun thẳng lên. Nút bơm trái điều khiển vòi trái, nút bơm phải điều khiển vòi phải.
+
+**Thứ tự vẽ.** Để cọc trông như xuyên qua vòng, mỗi vòng được vẽ thành hai lớp: nửa sau của vòng, rồi cọc, rồi nửa trước của vòng.
+
+## Điều khiển
+
+**Nút bơm.** Mỗi lần bấm sinh ra một nhịp bơm ở vòi tương ứng. Giữ nút không phun thêm nước, giống đồ chơi thật: muốn phun tiếp phải nhả ra rồi bấm lại. Bấm lại khi nhịp trước chưa tắt sẽ bắt đầu nhịp mới từ đầu, lực không cộng dồn. Hai nút bấm cùng lúc được.
+
+**Nghiêng máy.** Hướng trọng lực trong bể đi theo độ nghiêng của máy: vòng luôn trôi về phía cạnh thấp hơn của máy. Máy dựng đứng thì vòng rơi thẳng xuống đáy. Máy nằm ngang thì vòng gần như lơ lửng. Máy lộn ngược thì vòng rơi về phía đỉnh bể.
+
+**Tắt nghiêng máy.** Cài đặt cho phép tắt. Khi tắt, trọng lực luôn hướng thẳng xuống đáy bể. Đây là cách chơi cho người nằm hoặc dùng tablet.
+
+## Mô hình vật lý
+
+Không mô phỏng chất lỏng. Cảm giác “trong nước” đến từ ba thành phần.
+
+**1. Nước.** Trọng lực trong bể yếu hơn ngoài đời, và mọi vòng chịu lực cản tỉ lệ với vận tốc, cả khi tịnh tiến lẫn khi xoay. Kết quả là vòng rơi chậm, đạt tốc độ tối đa rồi giữ nguyên, và ngừng xoay dần.
+
+**2. Nhịp bơm.** Mỗi nhịp bơm tạo một vùng lực hình nón cụt phía trên vòi: hẹp ở miệng vòi, mở rộng dần lên trên. Miệng vòi phải đủ rộng để vòng đang nằm ở đáy bể ngay trên vòi có cả hai mép trong vùng lực.
+
+- Lực hướng thẳng lên theo trục vòi.
+- Lực mạnh nhất ngay tại vòi, giảm đều về 0 ở cuối tầm.
+- Lực mạnh nhất ở thời điểm bấm, giảm đều về 0 khi hết thời lượng nhịp.
+- Lực được tính riêng cho từng mép vòng, theo vị trí của mép đó. Vòng chỉ có một mép nằm trong vùng lực sẽ bị xoay lộn; vòng nằm trọn trong vùng lực sẽ bị đẩy thẳng lên.
+- Mỗi nhịp có độ mạnh lệch ngẫu nhiên trong khoảng ±10%, để hai lần bấm không cho kết quả giống hệt nhau.
+
+**3. Nghiêng máy.** Vectơ trọng lực trong bể bằng thành phần gia tốc trọng trường nằm trong mặt phẳng màn hình, nhân với hệ số trọng lực trong nước. Tín hiệu gia tốc kế đi qua bộ lọc thông thấp trước khi dùng, để vòng không giật.
+
+### Thông số khởi điểm
+
+| Thông số | Giá trị | Ghi chú |
+| --- | --- | --- |
+| Trọng lực trong nước | 8 đơn vị/s² | Khi máy dựng đứng |
+| Lực cản tịnh tiến | 1,5 | Tốc độ rơi tối đa khoảng 5,3 đơn vị/s |
+| Lực cản xoay | 2,0 | |
+| Độ nảy | 0,2 | |
+| Ma sát | 0,3 | |
+| Gia tốc đỉnh của nhịp bơm | 100 đơn vị/s² | Ngay tại vòi, lúc vừa bấm |
+| Thời lượng nhịp bơm | 0,35 s | |
+| Bề rộng vùng lực tại miệng vòi | 1,6 đơn vị | Rộng hơn một vòng (1,24 đơn vị) |
+| Nửa góc mở của vùng lực | 20° | |
+| Tầm của vùng lực | 12 đơn vị | Tính từ đáy bể |
+| Độ lệch ngẫu nhiên của nhịp | ±10% | |
+| Hằng số thời gian bộ lọc nghiêng | 0,1 s | |
+| Thời gian xác nhận vòng vào cọc | 0,3 s | |
+
+Với các giá trị này, tính trên giấy thì một vòng nằm ngay trên vòi được đẩy lên khoảng 6 đến 7 đơn vị, tức là cao hơn đỉnh cọc (3 đơn vị) một khoảng rộng. Đây là phép tính gần đúng, chưa chạy thử.
+
+Toàn bộ thông số trên, cùng vị trí cọc và vòi, phải chỉnh được ngay trong lúc chơi qua bảng chỉnh thông số của bản thử.
+
+## Vòng vào cọc
+
+Một vòng được coi là **đang ở trên cọc** khi đoạn thẳng nối tâm hai mép vòng cắt đoạn thẳng trục cọc (từ chân cọc đến đỉnh cọc).
+
+Một vòng được **tính** khi nó ở trên cọc liên tục 0,3 giây. Vòng rời cọc thì bị trừ ngay lập tức. Vòng có thể rời cọc khi máy bị nghiêng mạnh, bị lộn ngược hoặc bị nhịp bơm thổi lên; đây là hành vi mong muốn, giống đồ chơi thật.
+
+## Chế độ chơi
+
+### Cổ điển (miễn phí)
+
+- Bắt đầu: 10 vòng nằm rải ngẫu nhiên ở đáy bể. Đồng hồ hiện 0.
+- Đồng hồ bắt đầu chạy ở lần bấm nút bơm đầu tiên và đếm lên.
+- Màn hình hiện số vòng đang được tính, dạng “7/10”.
+- Thắng khi cả 10 vòng được tính cùng lúc. Đồng hồ dừng ở thời điểm đó.
+- Màn hình kết quả hiện thời gian vừa đạt, kỷ lục, và nút chơi lại. Kỷ lục là thời gian ngắn nhất, lưu trên máy.
+- Không có thua, không có giới hạn thời gian.
+
+### Thư giãn (miễn phí)
+
+- Không đồng hồ, không kết quả, không kỷ lục.
+- Màn hình hiện số vòng đang được tính.
+- Khi cả 10 vòng được tính: phát hiệu ứng mừng nhẹ, sau 2 giây các vòng mờ đi rồi xuất hiện lại ở đáy bể.
+- Có nút “Xáo lại” để đưa các vòng về đáy bể bất cứ lúc nào.
+
+### Xếp màu (bản đầy đủ)
+
+- 5 vòng màu thứ nhất, 5 vòng màu thứ hai; mỗi cọc mang một màu.
+- Vòng chỉ được tính khi ở trên cọc cùng màu. Vòng ở trên cọc khác màu không được tính và vẫn chiếm chỗ.
+- Các luật còn lại giống Cổ điển, có kỷ lục riêng.
+
+Chi tiết của Xếp màu sẽ viết tiếp sau bản thử.
+
+## Trạng thái ván
+
+| Trạng thái | Vào khi | Ra khi |
+| --- | --- | --- |
+| Sẵn sàng | Mở chế độ, hoặc bấm chơi lại | Lần bấm nút bơm đầu tiên → Đang chơi |
+| Đang chơi | Rời Sẵn sàng, hoặc tiếp tục sau khi tạm dừng | Bấm tạm dừng hoặc app vào nền → Tạm dừng; đủ 10 vòng ở Cổ điển → Hoàn thành |
+| Tạm dừng | Bấm tạm dừng, hoặc app vào nền | Bấm tiếp tục → Đang chơi; bấm thoát → màn hình chính |
+| Hoàn thành | Thắng ở Cổ điển hoặc Xếp màu | Bấm chơi lại → Sẵn sàng; bấm thoát → màn hình chính |
+
+Ở trạng thái Tạm dừng, mô phỏng vật lý, đồng hồ và cảm biến nghiêng đều dừng. Ở trạng thái Sẵn sàng, vật lý và nghiêng máy vẫn chạy, chỉ đồng hồ chưa chạy. Chế độ Thư giãn không có trạng thái Hoàn thành.
+
+## Âm thanh và rung
+
+| Sự kiện | Âm thanh | Rung |
+| --- | --- | --- |
+| Bấm nút bơm | Tiếng “bụp” | Nhẹ |
+| Mép vòng chạm cọc hoặc thành bể | Tiếng “tách” nhỏ, to nhỏ theo tốc độ va chạm | Không |
+| Vòng được tính | Tiếng “cạch” | Vừa |
+| Thắng ván | Đoạn nhạc ngắn | Mạnh |
+| Đủ 10 vòng ở Thư giãn | Tiếng chuông nhẹ | Nhẹ |
+
+- Tiếng “tách” có giới hạn tần suất, để nhiều va chạm cùng lúc không thành tiếng ồn.
+- Cài đặt có công tắc riêng cho âm thanh và cho rung. Tắt âm thanh thì tắt hết mọi tiếng.
+- Bản thử chỉ cần tiếng “bụp”, tiếng “cạch” và hai mức rung tương ứng.
+
+## Bọt nước
+
+Mỗi nhịp bơm sinh ra một chùm bọt bay lên từ vòi. Bọt chỉ là hình vẽ, không tham gia va chạm và không tác động lên vòng.
+
+## Tiêu chí nghiệm thu
+
+Các tiêu chí đánh dấu **(tự động)** kiểm được bằng test; còn lại kiểm bằng tay trên máy thật.
+
+| # | Tiêu chí |
+| --- | --- |
+| 1 | Bấm nút bơm trái chỉ tác động lên các mép vòng nằm trong vùng lực của vòi trái; mép ngoài vùng lực không nhận lực. **(tự động)** |
+| 2 | Lực của nhịp bơm bằng 0 ở cuối tầm và ở cuối thời lượng. **(tự động)** |
+| 3 | Bấm lại khi nhịp trước chưa tắt không làm lực vượt quá lực đỉnh của một nhịp. **(tự động)** |
+| 4 | Vòng có đoạn nối hai mép cắt trục cọc được tính sau 0,3 giây liên tục; rời cọc thì bị trừ ngay. **(tự động)** |
+| 5 | Ở Cổ điển, ván chuyển sang Hoàn thành đúng lúc vòng thứ 10 được tính, và đồng hồ dừng. **(tự động)** |
+| 6 | Kỷ lục chỉ được ghi đè bởi thời gian ngắn hơn, và còn nguyên sau khi tắt mở lại app. **(tự động)** |
+| 7 | Máy dựng đứng: một vòng thả từ đỉnh bể chạm đáy sau 2 đến 4 giây. |
+| 8 | Nghiêng máy sang trái khoảng 30°: mọi vòng trôi sang trái. Máy nằm ngang: vòng gần như đứng yên. |
+| 9 | Tắt nghiêng máy trong cài đặt: xoay máy theo hướng nào vòng cũng rơi về đáy bể. |
+| 10 | App vào nền rồi quay lại: ván ở trạng thái Tạm dừng, đồng hồ không nhảy. |
+| 11 | Chơi liên tục 10 phút: không vòng nào lọt ra ngoài bể hoặc xuyên qua cọc. |
+| 12 | Tiếng “bụp” và rung đến ngay khi chạm nút, không cảm thấy trễ. |
+| 13 | Giữ 60 khung hình mỗi giây với 10 vòng và bọt nước trên máy Android giá rẻ dùng để thử. |
+
+## Câu hỏi bản thử phải trả lời
+
+1. Mô hình vòng hai mép có cho cảm giác vòng thật không, khi các vòng chồng lên nhau ở phần giữa?
+2. Nhịp bơm theo từng lần bấm có “đã” hơn kiểu giữ nút để phun liên tục không? Bảng chỉnh thông số cần có công tắc để so hai kiểu.
+3. Đưa cả 10 vòng vào cọc cùng lúc có quá khó không? Nếu có, giảm số vòng hoặc thêm cọc.
+4. Hai vòi đặt gần hai cọc có thổi bay vòng đã vào cọc quá thường xuyên không?
+5. Máy nằm ngang làm vòng lơ lửng có gây khó hiểu cho người chơi không?
+6. Màn hình có tự tắt khi người chơi chỉ nghiêng máy mà không chạm không?
