@@ -772,4 +772,65 @@ void main() {
 
     expect(game.countedRings.value, 0);
   });
+
+  testWidgets('pumping adds bubbles but no physics body', (tester) async {
+    final game = await startGame(tester);
+    final bodies = game.world.bodies.length;
+
+    game.pump(0);
+    game.pump(1);
+    run(game, 0.5);
+
+    expect(game.bubbles.positions, isNotEmpty);
+    expect(game.world.bodies.length, bodies);
+  });
+
+  testWidgets('a pulse of the left jet sends bubbles up from its mouth that '
+      'are gone after 1.5 s', (tester) async {
+    final game = await startGame(tester);
+    final params = game.params;
+    final jetX = params.jetXs[0];
+
+    game.pump(0);
+    run(game, 0.2);
+
+    final bubbles = game.bubbles.positions;
+    expect(bubbles, hasLength(8));
+    for (final bubble in bubbles) {
+      expect(
+        bubble.x,
+        inInclusiveRange(
+          jetX - params.forceZoneMouthWidth / 2,
+          jetX + params.forceZoneMouthWidth / 2,
+        ),
+      );
+      expect(
+        bubble.y,
+        inInclusiveRange(params.tankHeight - 2, params.tankHeight - 0.5),
+      );
+    }
+
+    run(game, 1.3 + frame);
+    expect(game.bubbles.positions, isEmpty);
+  });
+
+  testWidgets('no more than 100 bubbles rise at once', (tester) async {
+    final game = await startGame(tester);
+
+    for (var press = 0; press < 20; press++) {
+      game.pump(press % 2);
+    }
+    run(game, frame);
+
+    expect(game.bubbles.positions, hasLength(100));
+  });
+
+  testWidgets('resetRings clears the bubbles', (tester) async {
+    final game = await startGame(tester);
+    game.pump(0);
+
+    game.resetRings();
+
+    expect(game.bubbles.positions, isEmpty);
+  });
 }

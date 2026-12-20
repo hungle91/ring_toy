@@ -25,6 +25,8 @@ abstract final class AppColors {
   static const waterTop = _water200;
   static const waterBottom = _water500;
   static final waterBand = _white.withValues(alpha: 0.1);
+  static final bubble = _white.withValues(alpha: 0.6);
+  static const bubbleOutline = _white;
   static const outline = _ink700;
   static const ringA = _coral500;
   static const ringAShade = _coral700;
@@ -63,6 +65,13 @@ abstract final class AppText {
 abstract final class AppStroke {
   static const outline = 2.0;
   static const edge = 3.0;
+  static const bubble = 1.0;
+}
+
+/// Bubble diameters in logical pixels, whatever the size of the tank.
+abstract final class AppBubble {
+  static const smallest = 4.0;
+  static const largest = 12.0;
 }
 
 abstract final class AppShadow {

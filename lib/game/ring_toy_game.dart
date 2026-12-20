@@ -6,6 +6,7 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 
 import 'components/body_params.dart';
+import 'components/bubbles.dart';
 import 'components/peg.dart';
 import 'components/ring.dart';
 import 'components/tank.dart';
@@ -26,6 +27,7 @@ class RingToyGame extends Forge2DGame {
   final Random _random;
   final List<Ring> rings = [];
   final List<Peg> pegs = [];
+  late final bubbles = Bubbles(params);
 
   /// How many rings are counted: on a peg for [PhysicsParams.pegConfirmTime]
   /// without a break.
@@ -57,6 +59,7 @@ class RingToyGame extends Forge2DGame {
       if (showForceZones) _ForceZoneOutlines(params),
       ...pegs,
       ...rings,
+      bubbles,
     ]);
   }
 
@@ -101,6 +104,7 @@ class RingToyGame extends Forge2DGame {
     _pulses[jetIndex].press(
       pulseStrength(_random.nextDouble(), params.pulseStrengthSpread),
     );
+    bubbles.burst(params.jetXs[jetIndex]);
   }
 
   /// The pump button of a jet of [PhysicsParams.jetXs] was let go.
@@ -114,7 +118,8 @@ class RingToyGame extends Forge2DGame {
   /// floor until the next reading.
   void clearAccelerometer() => _accelerometer = _filteredTilt = null;
 
-  /// Scatters the rings near the floor again and stops the pulses.
+  /// Scatters the rings near the floor again, and stops the pulses and their
+  /// bubbles.
   void resetRings() {
     for (final (index, spot) in _scatterRings(rings.length).indexed) {
       rings[index].moveTo(spot);
@@ -123,6 +128,7 @@ class RingToyGame extends Forge2DGame {
       _pulses[jet] = Pulse();
     }
     _heldPumpButtons.clear();
+    bubbles.clear();
     _secondsOnPeg.clear();
     countedRings.value = 0;
   }
@@ -234,7 +240,7 @@ class RingToyGame extends Forge2DGame {
 /// Shows where a pulse pushes, over everything else. A tuning tool, so its
 /// colour is not a design token.
 class _ForceZoneOutlines extends Component {
-  _ForceZoneOutlines(this.params) : super(priority: 4);
+  _ForceZoneOutlines(this.params) : super(priority: 5);
 
   final PhysicsParams params;
   final _paint = Paint()
