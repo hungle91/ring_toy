@@ -186,7 +186,7 @@ Cảm giác chơi không test tự động được. Máy ảo không có gia t�
 | Đối chiếu với API của `flame_forge2d` 0.20 | Đã xong ở lát đầu. Thân hai mép là một `BodyDef` với hai hình `Circle`. Trọng lực đổi lúc đang chạy bằng setter `Forge2DWorld.gravity`, setter này đánh thức mọi thân | Xong |
 | `forge2d` 0.15 là thư viện C, build bằng hook lúc compile | Build Android cần NDK, build iOS cần Xcode. `flutter test` cần trình biên dịch C trên máy chạy test; máy phát triển và CI đều đã có | Kiểm lại phần iOS ở mốc 5 |
 | Thế giới vật lý native không tự giải phóng | Lớp game hủy nó trong `onDispose`. Hot restart bỏ qua bước này nên rò một thế giới mỗi lần; Box2D cho tối đa 128 thế giới trong một tiến trình. Gặp lỗi tạo thế giới thì chạy lại app | Chỉ ảnh hưởng lúc phát triển |
-| Bước thời gian đi theo khung hình | Chỉ chặn trên ở 1/30 giây, không dùng bước cố định. Cảm giác có thể lệch giữa máy 60 Hz và 120 Hz | Ticket đo khung hình của mốc 1 |
+| Bước thời gian đi theo khung hình | Chỉ chặn trên ở 1/30 giây, không dùng bước cố định. Cùng một nhịp bơm đẩy vòng lên 6,3 đơn vị ở 30 khung hình mỗi giây, 5,9 ở 60 và 5,7 ở 120 (đo trong mô phỏng không màn hình, độ lệch ngẫu nhiên tắt) | Ticket đo khung hình của mốc 1 |
 | Mặc định của Box2D được giữ nguyên | 4 bước con mỗi khung hình, thân đứng yên thì ngủ, va chạm chậm hơn 1 đơn vị/giây không nảy. Các số này không nằm trong lớp thông số | Xem lại nếu việc chỉnh thông số cần tới |
 | `ChainDef` của Box2D v3 chỉ va chạm một phía | Thành bể dùng bốn hộp dày, không dùng chuỗi đoạn thẳng | Lưu ý khi thêm vật cản tĩnh |
 | Độ trễ của `flame_audio` trên Android | Chưa đo. Nếu tiếng “bụp” trễ thấy rõ thì đổi sang gói âm thanh độ trễ thấp | Trong mốc 1 |

@@ -13,18 +13,35 @@ const onJet = 0;
 const halfInZone = 1;
 const dropped = 2;
 
+/// A random source whose every draw is [value].
+class FixedRandom implements Random {
+  FixedRandom(this.value);
+
+  final double value;
+
+  @override
+  double nextDouble() => value;
+
+  @override
+  bool nextBool() => throw UnimplementedError();
+
+  @override
+  int nextInt(int max) => throw UnimplementedError();
+}
+
 Future<RingToyGame> startGame(
   WidgetTester tester, {
   PhysicsParams? params,
-  int seed = 1,
+  Random? random,
 }) async {
-  final game = RingToyGame(params ?? PhysicsParams(), random: Random(seed));
+  final game = RingToyGame(params ?? PhysicsParams(), random: random);
   await tester.pumpWidget(GameWidget(key: ObjectKey(game), game: game));
-  for (var i = 0; i < 10 && game.rings.any((ring) => !ring.isMounted); i++) {
+  bool loaded() =>
+      game.rings.isNotEmpty && game.rings.every((ring) => ring.isMounted);
+  for (var i = 0; i < 10 && !loaded(); i++) {
     await tester.pump();
   }
-  expect(game.rings, hasLength(3));
-  expect(game.rings.every((ring) => ring.isMounted), isTrue);
+  expect(loaded(), isTrue);
   return game;
 }
 
@@ -92,18 +109,43 @@ void main() {
     expect(largestTurn, greaterThan(pi / 4));
   });
 
-  testWidgets('a pulse leaves a ring outside the force zone alone', (
+  testWidgets('a pulse of the left jet leaves a ring on the right jet alone', (
     tester,
   ) async {
-    final game = await startGame(tester);
-    final ring = game.rings[dropped];
-    run(game, 5);
+    final params = PhysicsParams();
+    params.ringSpawns = [
+      (x: params.jetXs[1], y: params.tankHeight - params.rimRadius),
+    ];
+    final game = await startGame(tester, params: params);
+    final ring = game.rings.single;
+    run(game, 1);
     final resting = ring.body.position.clone();
 
     game.pump(0);
-    run(game, game.params.pulseDuration);
-
+    run(game, params.pulseDuration);
     expect(ring.body.position.distanceTo(resting), lessThan(0.01));
+
+    game.pump(1);
+    run(game, params.pulseDuration);
+    expect(ring.body.position.distanceTo(resting), greaterThan(1));
+  });
+
+  testWidgets('a frame with no time in it does not strengthen a pulse', (
+    tester,
+  ) async {
+    Future<double> speedAfterOneFrame({required bool emptyFrameFirst}) async {
+      final game = await startGame(tester, random: FixedRandom(0.5));
+      run(game, 5);
+      game.pump(0);
+      if (emptyFrameFirst) game.update(0);
+      game.update(frame);
+      return game.rings[onJet].body.linearVelocity.length;
+    }
+
+    expect(
+      await speedAfterOneFrame(emptyFrameFirst: true),
+      closeTo(await speedAfterOneFrame(emptyFrameFirst: false), 1e-6),
+    );
   });
 
   testWidgets('a frozen frame advances the physics by at most 1/30 second', (
@@ -148,9 +190,12 @@ void main() {
   testWidgets('no rim leaves the tank in 30 seconds of random pumping', (
     tester,
   ) async {
-    final game = await startGame(tester);
+    final game = await startGame(tester, random: Random(1));
     final params = game.params;
     final random = Random(7);
+    // A rim may sink this far into a wall before the contact pushes it back.
+    const give = 0.05;
+    final nearest = params.rimRadius - give;
 
     for (var i = 0; i < 30 * 60; i++) {
       if (random.nextDouble() < 0.05) {
@@ -158,32 +203,29 @@ void main() {
       }
       game.update(random.nextDouble() < 0.02 ? 0.1 : frame);
       for (final rim in game.rings.expand((ring) => ring.rims)) {
-        expect(rim.x, inInclusiveRange(0, params.tankWidth));
-        expect(rim.y, inInclusiveRange(0, params.tankHeight));
+        expect(rim.x, inInclusiveRange(nearest, params.tankWidth - nearest));
+        expect(rim.y, inInclusiveRange(nearest, params.tankHeight - nearest));
       }
     }
   });
 
-  testWidgets('pulses differ in strength only when the spread allows it', (
-    tester,
-  ) async {
-    Future<double> lift({required int seed, required double spread}) async {
+  testWidgets('the strength of a pulse follows the random draw, within the '
+      'spread', (tester) async {
+    Future<double> lift({required double draw, required double spread}) async {
       final game = await startGame(
         tester,
         params: PhysicsParams()..pulseStrengthSpread = spread,
-        seed: seed,
+        random: FixedRandom(draw),
       );
       run(game, 5);
       return liftOfRingOnJet(game);
     }
 
-    expect(
-      await lift(seed: 1, spread: 0.1),
-      isNot(closeTo(await lift(seed: 2, spread: 0.1), 0.1)),
-    );
-    expect(
-      await lift(seed: 1, spread: 0),
-      closeTo(await lift(seed: 2, spread: 0), 1e-6),
-    );
+    final weakest = await lift(draw: 0, spread: 0.1);
+    final strongest = await lift(draw: 1, spread: 0.1);
+    final unspread = await lift(draw: 0, spread: 0);
+
+    expect(unspread, inExclusiveRange(weakest, strongest));
+    expect(await lift(draw: 1, spread: 0), closeTo(unspread, 1e-6));
   });
 }

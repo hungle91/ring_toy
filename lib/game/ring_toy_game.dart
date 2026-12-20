@@ -50,7 +50,9 @@ class RingToyGame extends Forge2DGame {
   @override
   void update(double dt) {
     final step = min(dt, params.maxTimeStep);
-    _applyJets();
+    // Box2D keeps the forces of a step that takes no time, so they would add
+    // to those of the next frame.
+    if (step > 0) _applyJets();
     super.update(step);
     for (final pulse in _pulses) {
       pulse.advance(step);
