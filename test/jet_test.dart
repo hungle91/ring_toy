@@ -100,6 +100,18 @@ void main() {
         expect(atMouth(pulse), lessThanOrEqualTo(100));
       }
     });
+
+    test('restarting puts a pulse back at its own peak, from where it fades '
+        'as usual', () {
+      final pulse = Pulse()..press(0.9);
+      pulse.advance(0.2);
+
+      pulse.restart();
+      expect(atMouth(pulse), closeTo(90, 1e-9));
+
+      pulse.advance(0.175);
+      expect(atMouth(pulse), closeTo(45, 1e-9));
+    });
   });
 
   group('pulse strength', () {

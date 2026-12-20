@@ -3,24 +3,34 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ring_toy/game/physics_params.dart';
 
+// The field that the slider of each spec parameter of the first slices must
+// drive.
+final specFields = <String, double Function(PhysicsParams)>{
+  'gravity': (params) => params.gravity,
+  'linearDamping': (params) => params.linearDamping,
+  'angularDamping': (params) => params.angularDamping,
+  'restitution': (params) => params.restitution,
+  'friction': (params) => params.friction,
+  'pulsePeakAcceleration': (params) => params.pulsePeakAcceleration,
+  'pulseDuration': (params) => params.pulseDuration,
+  'forceZoneMouthWidth': (params) => params.forceZoneMouthWidth,
+  'forceZoneHalfAngleDegrees': (params) => params.forceZoneHalfAngleDegrees,
+  'forceZoneRange': (params) => params.forceZoneRange,
+  'pulseStrengthSpread': (params) => params.pulseStrengthSpread,
+};
+
 void main() {
-  test('the spec parameters of the first slices are all tunable', () {
-    expect(
-      PhysicsParams().tunables.map((tunable) => tunable.name),
-      containsAll([
-        'gravity',
-        'linearDamping',
-        'angularDamping',
-        'restitution',
-        'friction',
-        'pulsePeakAcceleration',
-        'pulseDuration',
-        'forceZoneMouthWidth',
-        'forceZoneHalfAngleDegrees',
-        'forceZoneRange',
-        'pulseStrengthSpread',
-      ]),
-    );
+  test('every spec parameter of the first slices has a slider that drives its '
+      'own field', () {
+    final params = PhysicsParams();
+    for (final MapEntry(key: name, value: field) in specFields.entries) {
+      final tunable = params.tunables.firstWhere((t) => t.name == name);
+      final value = (tunable.min + tunable.max) / 2;
+
+      tunable.write(value);
+
+      expect(field(params), value, reason: name);
+    }
   });
 
   test('every default lies inside the range of its slider', () {
@@ -49,12 +59,10 @@ void main() {
     }
   });
 
-  test('a tunable changes the field that the game reads', () {
+  test('the holdToSpray toggle drives its field', () {
     final params = PhysicsParams();
-    params.tunables.firstWhere((t) => t.name == 'gravity').write(12.5);
     params.toggles.firstWhere((t) => t.name == 'holdToSpray').write(true);
 
-    expect(params.gravity, 12.5);
     expect(params.holdToSpray, isTrue);
   });
 

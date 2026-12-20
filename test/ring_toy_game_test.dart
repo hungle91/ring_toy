@@ -119,6 +119,48 @@ void main() {
     expect(floorY - highestY, greaterThan(0.4));
   });
 
+  testWidgets('applyParams makes a new angular damping take effect', (
+    tester,
+  ) async {
+    Future<double> largestTurn(double angularDamping) async {
+      final game = await startGame(tester, random: FixedRandom(0.5));
+      final ring = game.rings[halfInZone];
+      game.params.angularDamping = angularDamping;
+      game.applyParams();
+      run(game, 1);
+
+      game.pump(0);
+      var largest = 0.0;
+      run(
+        game,
+        2,
+        eachFrame: () => largest = max(largest, ring.body.angle.abs()),
+      );
+      return largest;
+    }
+
+    expect(await largestTurn(10), lessThan(await largestTurn(0.5) / 2));
+  });
+
+  testWidgets('applyParams makes a new friction take effect', (tester) async {
+    Future<double> slide(double friction) async {
+      final params = PhysicsParams();
+      params.ringSpawns = [(x: 5, y: params.tankHeight - params.rimRadius)];
+      final game = await startGame(tester, params: params);
+      final ring = game.rings.single;
+      params.friction = friction;
+      game.applyParams();
+      run(game, 1);
+      final startX = ring.body.position.x;
+
+      ring.body.linearVelocity = Vector2(3, 0);
+      run(game, 3);
+      return ring.body.position.x - startX;
+    }
+
+    expect(await slide(1), lessThan(await slide(0) / 2));
+  });
+
   testWidgets('holding the pump button sprays on only in hold-to-spray mode', (
     tester,
   ) async {
@@ -141,7 +183,7 @@ void main() {
     expect(await lift(holdToSpray: true, held: true), greaterThan(10));
   });
 
-  testWidgets('a held spray fades like a pulse once the button is let go', (
+  testWidgets('the spray of a held button ends once the button is let go', (
     tester,
   ) async {
     final game = await startGame(

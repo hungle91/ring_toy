@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/main.dart';
 
 void main() {
@@ -22,6 +23,18 @@ void main() {
           arguments: ['DeviceOrientation.portraitUp'],
         ),
       ],
+    );
+  });
+
+  testWidgets('the app has the tuning panel only when built with the TUNING '
+      'flag', (tester) async {
+    await tester.pumpWidget(RingToyApp(params: PhysicsParams()));
+    await tester.pump();
+
+    expect(find.text('Bơm trái'), findsOneWidget);
+    expect(
+      find.text('Chỉnh'),
+      const bool.fromEnvironment('TUNING') ? findsOneWidget : findsNothing,
     );
   });
 }
