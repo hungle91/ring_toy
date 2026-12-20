@@ -1,20 +1,24 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'game/physics_params.dart';
+import 'ui/game_screen.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await lockPortrait();
-  runApp(const RingToyApp());
+  runApp(RingToyApp(params: PhysicsParams()));
 }
 
 Future<void> lockPortrait() =>
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
 class RingToyApp extends StatelessWidget {
-  const RingToyApp({super.key});
+  const RingToyApp({super.key, required this.params});
 
-  // The game screen replaces this empty scaffold in the first milestone-1 slice.
+  final PhysicsParams params;
+
   @override
   Widget build(BuildContext context) =>
-      const MaterialApp(title: 'Ring Toy', home: Scaffold());
+      MaterialApp(title: 'Ring Toy', home: GameScreen(params: params));
 }
