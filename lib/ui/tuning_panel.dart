@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -22,20 +23,35 @@ class TuningPanel extends StatefulWidget {
 
 class _TuningPanelState extends State<TuningPanel> {
   var _open = false;
+  var _copied = false;
+  Timer? _copiedTimer;
 
   void _change(VoidCallback write) {
     setState(write);
     widget.onChanged();
   }
 
+  // The copy is confirmed on the button itself: a snack bar would cover the
+  // pump buttons.
   Future<void> _copyJson() async {
-    final messenger = ScaffoldMessenger.of(context);
     final json = const JsonEncoder.withIndent(
       '  ',
     ).convert(widget.params.tunedValues());
     debugPrint('ring_toy tuning JSON:\n$json');
     await Clipboard.setData(ClipboardData(text: json));
-    messenger.showSnackBar(const SnackBar(content: Text('Đã chép')));
+    if (!mounted) return;
+    setState(() => _copied = true);
+    _copiedTimer?.cancel();
+    _copiedTimer = Timer(
+      const Duration(seconds: 2),
+      () => setState(() => _copied = false),
+    );
+  }
+
+  @override
+  void dispose() {
+    _copiedTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -66,7 +82,7 @@ class _TuningPanelState extends State<TuningPanel> {
                       children: [
                         FilledButton.tonal(
                           onPressed: _copyJson,
-                          child: const Text('Chép JSON'),
+                          child: Text(_copied ? 'Đã chép' : 'Chép JSON'),
                         ),
                         for (final toggle in params.toggles)
                           SwitchListTile(
@@ -92,8 +108,13 @@ class _TuningPanelState extends State<TuningPanel> {
                                   tunable.min,
                                   tunable.max,
                                 ),
-                                onChanged: (value) =>
-                                    _change(() => tunable.write(value)),
+                                // Rounded to the two decimals shown, so the
+                                // copied JSON holds what the label says.
+                                onChanged: (value) => _change(
+                                  () => tunable.write(
+                                    (value * 100).roundToDouble() / 100,
+                                  ),
+                                ),
                               ),
                             ],
                           ),

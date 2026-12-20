@@ -111,6 +111,33 @@ void main() {
     expect(json['linearDamping'], 1.5);
     expect(json['holdToSpray'], isFalse);
     expect(json, hasLength(params.tunables.length + params.toggles.length));
-    expect(find.text('Đã chép'), findsOneWidget);
+  });
+
+  testWidgets('Chép JSON confirms on its own button, covering nothing', (
+    tester,
+  ) async {
+    await pumpPanel(tester);
+
+    await tester.tap(find.text('Chép JSON'));
+    await tester.pump();
+    expect(find.widgetWithText(FilledButton, 'Đã chép'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Chép JSON'), findsOneWidget);
+  });
+
+  testWidgets('a slider writes the two decimals that it shows', (tester) async {
+    await pumpPanel(tester);
+    final slider = sliderOf('gravity');
+    final size = tester.getSize(slider);
+
+    await tester.tapAt(
+      tester.getTopLeft(slider) + Offset(size.width / 3, size.height / 2),
+    );
+    await tester.pump();
+
+    expect(params.gravity, inExclusiveRange(0, 30));
+    expect(params.gravity, double.parse(params.gravity.toStringAsFixed(2)));
   });
 }
