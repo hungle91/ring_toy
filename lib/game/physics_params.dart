@@ -131,7 +131,10 @@ class PhysicsParams {
 
   /// The current value of everything the tuning panel can change, keyed by
   /// field name so it can be pasted back as the defaults above.
-  Map<String, Object> toJson() => {
+  ///
+  /// Not called `toJson`: JSON encoding calls that name on any object, which
+  /// would keep the two lists above in a build without the tuning panel.
+  Map<String, Object> tunedValues() => {
     for (final tunable in tunables) tunable.name: tunable.read(),
     for (final toggle in toggles) toggle.name: toggle.read(),
   };

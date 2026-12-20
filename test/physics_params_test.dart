@@ -55,12 +55,12 @@ void main() {
     expect(params.holdToSpray, isTrue);
   });
 
-  test('toJson holds the current value of every tunable and toggle', () {
+  test('tunedValues holds the current value of every tunable and toggle', () {
     final params = PhysicsParams()
       ..gravity = 12.5
       ..holdToSpray = true;
 
-    final json = jsonDecode(jsonEncode(params.toJson())) as Map;
+    final json = jsonDecode(jsonEncode(params.tunedValues())) as Map;
 
     expect(json.keys, [
       ...params.tunables.map((tunable) => tunable.name),

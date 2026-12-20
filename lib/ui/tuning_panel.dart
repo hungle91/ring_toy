@@ -32,7 +32,7 @@ class _TuningPanelState extends State<TuningPanel> {
     final messenger = ScaffoldMessenger.of(context);
     final json = const JsonEncoder.withIndent(
       '  ',
-    ).convert(widget.params.toJson());
+    ).convert(widget.params.tunedValues());
     debugPrint('ring_toy tuning JSON:\n$json');
     await Clipboard.setData(ClipboardData(text: json));
     messenger.showSnackBar(const SnackBar(content: Text('Đã chép')));
