@@ -61,6 +61,9 @@ class PhysicsParams {
   bool tiltEnabled = true;
   double tiltFilterTimeConstant = 0.1;
 
+  // How long a ring stays on a peg before it is counted, in seconds.
+  double pegConfirmTime = 0.3;
+
   List<double> pegXs = [4, 6];
   List<double> jetXs = [2, 8];
 
@@ -138,6 +141,13 @@ class PhysicsParams {
       0.5,
       () => tiltFilterTimeConstant,
       (v) => tiltFilterTimeConstant = v,
+    ),
+    Tunable(
+      'pegConfirmTime',
+      0,
+      2,
+      () => pegConfirmTime,
+      (v) => pegConfirmTime = v,
     ),
     for (var index = 0; index < pegXs.length; index++)
       Tunable(

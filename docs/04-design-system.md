@@ -134,13 +134,13 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | --- | --- |
 | Khoảng cách | `space.1` = 4, `space.2` = 8, `space.3` = 12, `space.4` = 16, `space.6` = 24, `space.8` = 32, `space.12` = 48 |
 | Bo góc | `radius.sm` = 8, `radius.md` = 16, `radius.lg` = 24, `radius.shell` = 40, `radius.pill` = 999 |
-| Bề dày viền | `stroke.outline` = 2, `stroke.edge` = 3 |
+| Bề dày viền | `stroke.outline` = 2, `stroke.edge` = 3, `stroke.bubble` = 1 |
 | Đổ bóng | `shadow.sm`: lệch xuống 2, nhòe 4, `ink.900` 20% · `shadow.md`: lệch xuống 4, nhòe 12, `ink.900` 25% |
 | Độ dày nút | `depth.pump` = 6, `depth.pumpPressed` = 1, `depth.button` = 4 |
 | Vùng chạm | `touch.min` = 48, `touch.pump` = 88 |
 | Bố cục màn hình chơi | `layout.hudHeight` = 56, `layout.pumpZoneHeight` = 136, `layout.tankMaxWidth` = 480, theo [05-screens.md](05-screens.md) |
 
-Đơn vị là điểm logic của Flutter. Vật thể trong bể dùng đơn vị của bể theo [02-game-spec.md](02-game-spec.md), trừ bề dày viền: viền luôn dày `stroke.outline` điểm logic, dù bể to hay nhỏ.
+Đơn vị là điểm logic của Flutter. Vật thể trong bể dùng đơn vị của bể theo [02-game-spec.md](02-game-spec.md), trừ bề dày viền và đường kính bọt nước: viền luôn dày `stroke.outline` điểm logic (viền bọt nước dày `stroke.bubble`), và bọt nước luôn có đường kính từ 4 đến 12 điểm logic, dù bể to hay nhỏ.
 
 ## Chuyển động
 
@@ -166,7 +166,7 @@ Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứ
 
 **Nước:** gradient dọc từ `color.water.top` xuống `color.water.bottom`. Thêm ba dải sáng mờ màu trắng, độ đục 10%, trôi chậm theo chiều ngang; chúng chỉ để trang trí.
 
-**Bọt nước:** hình tròn màu `color.bubble`, viền trắng, đường kính từ 4 đến 12, nhỏ dần và mờ dần khi bay lên.
+**Bọt nước:** hình tròn màu `color.bubble`, viền trắng dày `stroke.bubble`, đường kính từ 4 đến 12, nhỏ dần và mờ dần khi bay lên.
 
 ## Component
 

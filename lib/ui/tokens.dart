@@ -25,12 +25,16 @@ abstract final class AppColors {
   static const waterTop = _water200;
   static const waterBottom = _water500;
   static final waterBand = _white.withValues(alpha: 0.1);
+  static final bubble = _white.withValues(alpha: 0.6);
+  static const bubbleOutline = _white;
   static const outline = _ink700;
   static const ringA = _coral500;
   static const ringAShade = _coral700;
   static const ringB = _sun400;
   static const ringBShade = _sun600;
   static const pegNeutral = _cream;
+  static const surface = _cream;
+  static const textPrimary = _ink900;
   static const pumpBase = _orange500;
   static const pumpShade = _orange700;
   static final plasticSheen = _white.withValues(alpha: 0.35);
@@ -38,6 +42,7 @@ abstract final class AppColors {
 }
 
 abstract final class AppSpace {
+  static const s3 = 12.0;
   static const s4 = 16.0;
   static const s6 = 24.0;
 }
@@ -45,11 +50,28 @@ abstract final class AppSpace {
 abstract final class AppRadius {
   static const lg = 24.0;
   static const shell = 40.0;
+  static const pill = 999.0;
+}
+
+abstract final class AppText {
+  static const hud = TextStyle(
+    fontSize: 20,
+    height: 24 / 20,
+    fontWeight: FontWeight.w800,
+    color: AppColors.textPrimary,
+  );
 }
 
 abstract final class AppStroke {
   static const outline = 2.0;
   static const edge = 3.0;
+  static const bubble = 1.0;
+}
+
+/// Bubble diameters in logical pixels, whatever the size of the tank.
+abstract final class AppBubble {
+  static const smallest = 4.0;
+  static const largest = 12.0;
 }
 
 abstract final class AppShadow {
@@ -77,6 +99,7 @@ abstract final class AppMotion {
 /// The fixed parts of the play screen of docs/05-screens.md.
 abstract final class AppLayout {
   static const hudHeight = 56.0;
+  static const hudPillHeight = 36.0;
   static const pumpZoneHeight = 136.0;
   static const tankMaxWidth = 480.0;
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -136,13 +137,22 @@ class _GameScreenState extends State<GameScreen> {
               children: [
                 SizedBox(
                   height: AppLayout.hudHeight,
-                  // Temporary, for checking the slices on a device.
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: _game.resetRings,
-                      child: const Text('Thả lại'),
-                    ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      _RingCounter(
+                        counted: _game.countedRings,
+                        total: params.ringCount,
+                      ),
+                      // Temporary, for checking the slices on a device.
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: _game.resetRings,
+                          child: const Text('Thả lại'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -189,6 +199,35 @@ class _GameScreenState extends State<GameScreen> {
       ),
     );
   }
+}
+
+/// How many rings are counted, out of [total].
+class _RingCounter extends StatelessWidget {
+  const _RingCounter({required this.counted, required this.total});
+
+  final ValueListenable<int> counted;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: counted,
+    builder: (context, count, _) => Semantics(
+      label: '$count trên $total vòng',
+      excludeSemantics: true,
+      child: Container(
+        height: AppLayout.hudPillHeight,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s3),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Center(
+          widthFactor: 1,
+          child: Text('$count/$total', style: AppText.hud),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The tank seen through a rounded window, sunk into the shell. The frame is

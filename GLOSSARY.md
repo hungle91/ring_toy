@@ -51,6 +51,10 @@ _Avoid_: nút bắn, nút phun
 Một lần phun nước, sinh ra từ một lần bấm nút bơm.
 _Avoid_: cú bơm, lần phun
 
+**Bọt nước** (bubble):
+Hình tròn nhỏ bay lên từ vòi ở mỗi nhịp bơm; chỉ là hình vẽ, không va chạm.
+_Avoid_: bong bóng, hạt nước
+
 **Nghiêng máy** (tilt):
 Việc người chơi xoay điện thoại để đổi hướng trọng lực trong bể.
 _Avoid_: lắc máy, xoay máy

@@ -40,6 +40,18 @@ class FixedRandom implements Random {
   int nextInt(int max) => throw UnimplementedError();
 }
 
+/// A canvas that keeps the radius of every circle drawn on it.
+class CircleCanvas implements Canvas {
+  final radii = <double>[];
+
+  @override
+  void drawCircle(Offset center, double radius, Paint paint) =>
+      radii.add(radius);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
 /// Starts a game. With [rings], it holds one ring lying at each of those
 /// spots instead of the scattered ones.
 Future<RingToyGame> startGame(
@@ -725,5 +737,133 @@ void main() {
 
     expect(unspread, inExclusiveRange(weakest, strongest));
     expect(await lift(draw: 1, spread: 0), closeTo(unspread, 1e-6));
+  });
+
+  final confirm = defaults.pegConfirmTime;
+
+  testWidgets('a ring is counted after pegConfirmTime on a peg and uncounted '
+      'as soon as it leaves', (tester) async {
+    final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+    final game = await startGame(tester, rings: [aroundPeg, onJet]);
+
+    run(game, confirm - frame);
+    expect(game.countedRings.value, 0);
+
+    run(game, 2 * frame);
+    expect(game.countedRings.value, 1);
+
+    game.rings[0].moveTo(atTheTop);
+    game.update(frame);
+    expect(game.countedRings.value, 0);
+  });
+
+  testWidgets('a ring that leaves the peg starts its pegConfirmTime again', (
+    tester,
+  ) async {
+    final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+    final game = await startGame(tester, rings: [aroundPeg]);
+
+    run(game, 0.2);
+    game.rings[0].moveTo(onJet);
+    game.update(frame);
+    game.rings[0].moveTo(aroundPeg);
+    run(game, confirm - frame);
+    expect(game.countedRings.value, 0);
+
+    run(game, 2 * frame);
+    expect(game.countedRings.value, 1);
+  });
+
+  testWidgets('resetRings uncounts every ring', (tester) async {
+    final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+    final game = await startGame(tester, rings: [aroundPeg]);
+    run(game, 0.5);
+    expect(game.countedRings.value, 1);
+
+    game.resetRings();
+
+    expect(game.countedRings.value, 0);
+  });
+
+  testWidgets('pumping adds bubbles but no physics body', (tester) async {
+    final game = await startGame(tester);
+    final bodies = game.world.bodies.length;
+
+    game.pump(0);
+    game.pump(1);
+    run(game, 0.5);
+
+    expect(game.bubbles.positions, isNotEmpty);
+    expect(game.world.bodies.length, bodies);
+  });
+
+  testWidgets('a pulse of the left jet sends bubbles up from its mouth that '
+      'are gone after 1.5 s', (tester) async {
+    final game = await startGame(tester);
+    final params = game.params;
+    final jetX = params.jetXs[0];
+
+    game.pump(0);
+    run(game, 0.2);
+
+    final bubbles = game.bubbles.positions;
+    expect(bubbles, hasLength(8));
+    for (final bubble in bubbles) {
+      expect(
+        bubble.x,
+        inInclusiveRange(
+          jetX - params.forceZoneMouthWidth / 2,
+          jetX + params.forceZoneMouthWidth / 2,
+        ),
+      );
+      expect(
+        bubble.y,
+        inInclusiveRange(params.tankHeight - 2, params.tankHeight - 0.5),
+      );
+    }
+
+    run(game, 1.3 + frame);
+    expect(game.bubbles.positions, isEmpty);
+  });
+
+  testWidgets('no more than 100 bubbles rise at once', (tester) async {
+    final game = await startGame(tester);
+
+    for (var press = 0; press < 20; press++) {
+      game.pump(press % 2);
+    }
+    run(game, frame);
+
+    expect(game.bubbles.positions, hasLength(100));
+  });
+
+  testWidgets('resetRings clears the bubbles', (tester) async {
+    final game = await startGame(tester);
+    game.pump(0);
+
+    game.resetRings();
+
+    expect(game.bubbles.positions, isEmpty);
+  });
+
+  testWidgets('bubbles are drawn 4 to 12 logical pixels wide, however big '
+      'the tank is on screen', (tester) async {
+    final game = await startGame(tester);
+    final params = game.params;
+    // The tank fills the height of the default 800 x 600 test screen.
+    final pixelsPerUnit = 600 / params.tankHeight;
+    game.pump(0);
+    run(game, frame);
+
+    final canvas = CircleCanvas();
+    game.bubbles.render(canvas);
+
+    expect(canvas.radii, isNotEmpty);
+    for (final radius in canvas.radii) {
+      expect(
+        2 * radius * pixelsPerUnit,
+        inInclusiveRange(AppBubble.smallest * 0.4, AppBubble.largest),
+      );
+    }
   });
 }
