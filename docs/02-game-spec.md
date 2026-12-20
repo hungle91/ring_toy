@@ -27,7 +27,7 @@ Thuật ngữ của Ring Toy nằm ở [GLOSSARY.md](../GLOSSARY.md): bể, vòn
 **Cọc.** Có 2 cọc, dựng từ đáy bể.
 
 - Vị trí: x = 4 và x = 6. Cao 3 đơn vị (đỉnh ở y = 13), dày 0,3 đơn vị.
-- Đỉnh cọc bo tròn, để mép vòng trượt sang một bên thay vì đứng yên trên đỉnh.
+- Đỉnh cọc bo tròn và cọc không có ma sát, để mép vòng trượt sang một bên thay vì đứng yên trên đỉnh. Khi cọc có ma sát 0,3 như các vật khác, vòng rơi ngang lệch tâm cọc khoảng 0,32 đến 0,33 đơn vị bị ma sát giữ lại trên đỉnh cọc (đo trong mô phỏng).
 - Vòng đã vào cọc nằm chồng lên nhau, vòng dưới cùng tựa lên đáy bể. Bán kính mép và độ dày cọc được chọn để điều này xảy ra: một vòng trên cọc chỉ xê dịch ngang được 0,3 đơn vị, ít hơn bề rộng một mép (0,4 đơn vị), nên hai vòng không nằm cạnh nhau ở cùng độ cao được. Trong mô phỏng, một cọc chứa được 9 đến 10 vòng.
 
 **Vòi.** Có 2 vòi ở đáy bể, tại x = 2 và x = 8, phun thẳng lên. Nút bơm trái điều khiển vòi trái, nút bơm phải điều khiển vòi phải.
@@ -66,7 +66,7 @@ Không mô phỏng chất lỏng. Cảm giác “trong nước” đến từ ba
 | Lực cản tịnh tiến | 1,5 | Tốc độ rơi tối đa khoảng 5,3 đơn vị/s |
 | Lực cản xoay | 2,0 | |
 | Độ nảy | 0,2 | |
-| Ma sát | 0,3 | |
+| Ma sát | 0,3 | Của vòng và thành bể. Cọc không có ma sát; xem mục “Vật thể” |
 | Gia tốc đỉnh của nhịp bơm | 100 đơn vị/s² | Ngay tại vòi, lúc vừa bấm |
 | Thời lượng nhịp bơm | 0,35 s | |
 | Bề rộng vùng lực tại miệng vòi | 1,6 đơn vị | Rộng hơn một vòng (1,4 đơn vị) |

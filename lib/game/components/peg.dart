@@ -3,8 +3,8 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 import '../physics_params.dart';
 import 'body_params.dart';
 
-/// A peg: a bar standing on the tank floor, with a round top so that a rim
-/// landing on it slides off to one side.
+/// A peg: a bar standing on the tank floor, with a round top and no friction
+/// so that a rim landing on it slides off to one side.
 class Peg extends BodyComponent {
   Peg(this.params, this.index);
 
@@ -26,11 +26,15 @@ class Peg extends BodyComponent {
         radius: radius,
       ),
     );
-    applyParamsToBody(body, params);
+    applyParamsToBody(body, params, friction: params.pegFriction);
     return body;
   }
 
-  /// Moves the peg to where [PhysicsParams.pegXs] now puts it. A sleeping
-  /// ring that the peg lands on stays inside it until the ring is woken.
-  void applyPosition() => body.setTransform(_foot, const Rot.identity());
+  /// Moves the peg to where [PhysicsParams.pegXs] now puts it and sets its
+  /// surface again. A sleeping ring that the peg lands on stays inside it
+  /// until the ring is woken.
+  void applyParams() {
+    body.setTransform(_foot, const Rot.identity());
+    applyParamsToBody(body, params, friction: params.pegFriction);
+  }
 }

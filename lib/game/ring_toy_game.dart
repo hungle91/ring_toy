@@ -106,15 +106,16 @@ class RingToyGame extends Forge2DGame {
   /// Makes the current [params] take effect on the bodies that already exist.
   /// The pulse and force zone numbers are read every frame and need no call.
   void applyParams() {
+    for (final body in world.bodies) {
+      applyParamsToBody(body, params);
+    }
+    // After the loop above, which gave the pegs the friction of the rings.
     for (final peg in pegs) {
-      peg.applyPosition();
+      peg.applyParams();
     }
     // Setting the gravity also wakes every ring, so one that a moved peg
     // landed on is pushed out of it.
     world.gravity = Vector2(0, params.gravity);
-    for (final body in world.bodies) {
-      applyParamsToBody(body, params);
-    }
   }
 
   @override

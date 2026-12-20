@@ -34,6 +34,8 @@ class PhysicsParams {
   double angularDamping = 2;
   double restitution = 0.2;
   double friction = 0.3;
+  // Zero, so that friction cannot hold a rim on the top of a peg.
+  double pegFriction = 0;
 
   int ringCount = 10;
   double rimDistance = 1;

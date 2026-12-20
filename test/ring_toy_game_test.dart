@@ -225,6 +225,50 @@ void main() {
     }
   });
 
+  testWidgets('no ring that lands flat on the top of a peg stays there', (
+    tester,
+  ) async {
+    final params = PhysicsParams();
+    final pegX = params.pegXs[0];
+    final game = await startGame(tester, params: params, rings: [atTheTop]);
+    final ring = game.rings.single;
+    // From a ring centered on the peg to one that just misses it.
+    final reach =
+        params.rimDistance / 2 + params.rimRadius + params.pegThickness / 2;
+
+    for (final dropY in [8.0, 12.0]) {
+      for (var offset = 0.0; offset < reach; offset += 0.0025) {
+        ring.moveTo(Vector2(pegX + offset, dropY));
+        for (var i = 0; ring.body.isAwake && i < 15 * 60; i++) {
+          game.update(frame);
+        }
+
+        for (final rim in ring.rims) {
+          expect(
+            rim.y,
+            greaterThan(params.pegTopY + 1),
+            reason: 'offset $offset from y = $dropY',
+          );
+        }
+      }
+    }
+  });
+
+  testWidgets('applyParams leaves the pegs their own friction', (tester) async {
+    final game = await startGame(tester);
+
+    game.params.friction = 1;
+    game.applyParams();
+
+    for (final peg in game.pegs) {
+      // Box2D keeps it in single precision.
+      expect(
+        peg.body.shapes.single.friction,
+        closeTo(game.params.pegFriction, 1e-6),
+      );
+    }
+  });
+
   testWidgets('a ring that lands standing on end on a peg slides off its '
       'round top', (tester) async {
     final params = PhysicsParams();
