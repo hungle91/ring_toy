@@ -58,6 +58,12 @@ class PhysicsParams {
   List<double> pegXs = [4, 6];
   List<double> jetXs = [2, 8];
 
+  /// The y of the top of every peg.
+  double get pegTopY => tankHeight - pegHeight;
+
+  /// The y of the center of a ring that lies flat on the floor.
+  double get lyingRingY => tankHeight - rimRadius;
+
   /// The sliders of the tuning panel, in order. A new tunable number needs
   /// its field above and one line here.
   late final tunables = <Tunable>[
@@ -143,7 +149,8 @@ class PhysicsParams {
   ];
 
   /// The current value of everything the tuning panel can change, keyed by
-  /// field name so it can be pasted back as the defaults above.
+  /// field name, with an index for an entry of a list, so it can be copied
+  /// back into the defaults above.
   ///
   /// Not called `toJson`: JSON encoding calls that name on any object, which
   /// would keep the two lists above in a build without the tuning panel.

@@ -10,8 +10,6 @@ import 'game_loading.dart';
 
 const frame = Duration(milliseconds: 16);
 
-double floorY(PhysicsParams params) => params.tankHeight - params.rimRadius;
-
 Future<RingToyGame> pumpScreen(WidgetTester tester, GameScreen screen) async {
   await tester.pumpWidget(MaterialApp(home: screen));
   final game = tester
@@ -60,7 +58,7 @@ void main() {
       ..ringCount = 1;
     final game = await pumpScreen(tester, GameScreen(params: params));
     final ring = game.rings.single;
-    ring.moveTo(Vector2(params.jetXs[0], floorY(params)));
+    ring.moveTo(Vector2(params.jetXs[0], params.lyingRingY));
     final restingY = ring.body.position.y;
 
     final gesture = await tester.startGesture(
@@ -79,13 +77,23 @@ void main() {
     expect(ring.body.position.y, closeTo(restingY, 0.05));
   });
 
+  testWidgets('Thả lại scatters the rings again', (tester) async {
+    final game = await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+    List<double> xs() => [for (final ring in game.rings) ring.body.position.x];
+    final before = xs();
+
+    await tester.tap(find.text('Thả lại'));
+
+    expect(xs(), isNot(before));
+  });
+
   testWidgets('both pump buttons can be pressed at the same time', (
     tester,
   ) async {
     final params = PhysicsParams()..ringCount = 2;
     final game = await pumpScreen(tester, GameScreen(params: params));
     for (final (index, ring) in game.rings.indexed) {
-      ring.moveTo(Vector2(params.jetXs[index], floorY(params)));
+      ring.moveTo(Vector2(params.jetXs[index], params.lyingRingY));
     }
 
     final left = await tester.startGesture(
@@ -103,7 +111,7 @@ void main() {
     await right.up();
 
     for (final ring in game.rings) {
-      expect(floorY(params) - ring.body.position.y, greaterThan(1));
+      expect(params.lyingRingY - ring.body.position.y, greaterThan(1));
     }
   });
 }

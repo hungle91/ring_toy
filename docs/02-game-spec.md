@@ -82,7 +82,7 @@ Toàn bộ thông số trên, cùng vị trí cọc và vòi, phải chỉnh đ�
 
 ### Vùng chết
 
-Với các thông số khởi điểm, hai vùng lực chỉ phủ đáy bể ở khoảng x từ 1,2 đến 2,8 và từ 7,2 đến 8,8. Một vòng nằm ngang ở đáy có tâm trong khoảng x từ 3,3 đến 6,7, hoặc nằm sát một thành bể, không có mép nào trong vùng lực. Khi nghiêng máy đang bật, người chơi nghiêng để vòng trôi về phía vòi. Khi nghiêng máy tắt, vòng đó không nhận lực nào và ván không thắng được.
+Với các thông số khởi điểm, hai vùng lực chỉ phủ đáy bể ở khoảng x từ 1,2 đến 2,8 và từ 7,2 đến 8,8. Một vòng nằm ngang ở đáy có tâm trong khoảng x từ 3,3 đến 6,7 không có mép nào trong vùng lực. Vòng nằm sát một thành bể thì có mép trong vừa chạm rìa vùng lực (x = 1,2 hoặc x = 8,8), nên vẫn nhận lực ở mép đó. Khi nghiêng máy đang bật, người chơi nghiêng để vòng trôi về phía vòi. Khi nghiêng máy tắt, vòng đó không nhận lực nào và ván không thắng được.
 
 Cách xử lý chưa chốt. Phương án thử đầu tiên là làm đáy bể dốc về phía hai vòi, giống đồ chơi thật, để vòng tự trượt vào vùng lực. Đây là câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”.
 

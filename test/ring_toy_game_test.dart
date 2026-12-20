@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flame/game.dart';
+import 'package:flame_forge2d/flame_forge2d.dart' show Rot;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ring_toy/game/components/ring.dart';
@@ -11,15 +12,14 @@ import 'game_loading.dart';
 
 const frame = 1 / 60;
 
-// With the default parameters.
-final floorY = PhysicsParams().tankHeight - PhysicsParams().rimRadius;
-final pegTopY = PhysicsParams().tankHeight - PhysicsParams().pegHeight;
+final defaults = PhysicsParams();
+final lyingY = defaults.lyingRingY;
 
-// Places for a ring: with both rims in the force zone of the left jet, with
+// Spots for a ring: with both rims in the force zone of the left jet, with
 // one rim in it, and at the top of the tank between the pegs.
-final onJet = Vector2(2, floorY);
-final halfInZone = Vector2(3, floorY);
-final atTheTop = Vector2(5, 1);
+final onJet = Vector2(defaults.jetXs[0], lyingY);
+final halfInZone = Vector2(defaults.jetXs[0] + 1, lyingY);
+final atTheTop = Vector2(defaults.tankWidth / 2, 1);
 
 /// A random source whose every draw is [value].
 class FixedRandom implements Random {
@@ -38,7 +38,7 @@ class FixedRandom implements Random {
 }
 
 /// Starts a game. With [rings], it holds one ring lying at each of those
-/// places instead of the scattered ones.
+/// spots instead of the scattered ones.
 Future<RingToyGame> startGame(
   WidgetTester tester, {
   PhysicsParams? params,
@@ -51,8 +51,8 @@ Future<RingToyGame> startGame(
   await tester.pumpWidget(GameWidget(key: ObjectKey(game), game: game));
   await pumpUntilLoaded(tester, game);
   if (rings != null) {
-    for (final (index, place) in rings.indexed) {
-      game.rings[index].moveTo(place);
+    for (final (index, spot) in rings.indexed) {
+      game.rings[index].moveTo(spot);
     }
   }
   return game;
@@ -72,8 +72,7 @@ List<double> pegsThrough(Ring ring) {
   return [
     for (final pegX in params.pegXs)
       if ((a.x - pegX) * (b.x - pegX) < 0 &&
-          a.y + (b.y - a.y) * (pegX - a.x) / (b.x - a.x) >=
-              params.tankHeight - params.pegHeight)
+          a.y + (b.y - a.y) * (pegX - a.x) / (b.x - a.x) >= params.pegTopY)
         pegX,
   ];
 }
@@ -96,7 +95,7 @@ double liftOfRing(RingToyGame game) {
 /// How long the only ring takes to reach the floor.
 double secondsToSink(RingToyGame game) {
   final ring = game.rings.single;
-  final restingY = game.params.tankHeight - game.params.rimRadius;
+  final restingY = game.params.lyingRingY;
   var seconds = 0.0;
   while (ring.body.position.y < restingY - 0.05 && seconds < 20) {
     game.update(frame);
@@ -114,6 +113,9 @@ void main() {
     for (final group in RingGroup.values) {
       expect(game.rings.where((ring) => ring.group == group), hasLength(5));
     }
+    for (final (index, ring) in game.rings.indexed) {
+      expect(ring.group, index.isEven ? RingGroup.a : RingGroup.b);
+    }
     expect([for (final peg in game.pegs) peg.body.position.x], params.pegXs);
     expect(game.world.bodies.length, lessThanOrEqualTo(30));
   });
@@ -125,7 +127,12 @@ void main() {
     // Box2D keeps positions in single precision.
     const rounding = 1e-4;
 
+    List<double>? previousXs;
     for (var scattering = 0; scattering < 20; scattering++) {
+      final xs = [for (final ring in game.rings) ring.body.position.x];
+      expect(xs, isNot(previousXs));
+      previousXs = xs;
+
       final rims = [for (final ring in game.rings) ring.rims];
       for (final (index, ring) in game.rings.indexed) {
         expect(pegsThrough(ring), isEmpty);
@@ -140,7 +147,10 @@ void main() {
           );
           expect(
             rim.y,
-            inInclusiveRange(pegTopY + params.rimRadius, floorY + rounding),
+            inInclusiveRange(
+              params.pegTopY + params.rimRadius,
+              lyingY + rounding,
+            ),
           );
           for (final other in rims.skip(index + 1).expand((pair) => pair)) {
             expect(
@@ -183,25 +193,53 @@ void main() {
     run(game, 8);
 
     expect(pegsThrough(ring), [pegX]);
-    expect(ring.body.position.y, closeTo(floorY, 0.05));
+    expect(ring.body.position.y, closeTo(lyingY, 0.05));
+    // The peg pushed the ring until it fits between the rims.
+    final play =
+        (params.rimDistance - params.pegThickness) / 2 - params.rimRadius;
+    expect((ring.body.position.x - pegX).abs(), lessThan(play + 0.01));
   });
 
   testWidgets('a ring that lands with a rim on the top of a peg does not '
       'stay there', (tester) async {
     for (final offset in [-0.05, 0.0, 0.05]) {
       final params = PhysicsParams();
-      final rimOnPegX = params.pegXs[0] + params.rimDistance / 2 + offset;
+      final pegX = params.pegXs[0];
       final game = await startGame(
         tester,
         params: params,
-        rings: [Vector2(rimOnPegX, 8)],
+        rings: [Vector2(pegX + params.rimDistance / 2 + offset, 8)],
       );
 
       run(game, 10);
 
+      final touching = params.rimRadius + params.pegThickness / 2;
       for (final rim in game.rings.single.rims) {
-        expect(rim.y, closeTo(floorY, 0.05), reason: 'offset $offset');
+        expect(rim.y, closeTo(lyingY, 0.05), reason: 'offset $offset');
+        expect(
+          (rim.x - pegX).abs(),
+          greaterThan(touching - 0.02),
+          reason: 'offset $offset',
+        );
       }
+    }
+  });
+
+  testWidgets('a ring that lands standing on end on a peg slides off its '
+      'round top', (tester) async {
+    final params = PhysicsParams();
+    final game = await startGame(tester, params: params, rings: [atTheTop]);
+    final ring = game.rings.single;
+    // Its lower rim comes down a little off the axis of the peg.
+    ring.body.setTransform(
+      Vector2(params.pegXs[0] + 0.05, 8),
+      Rot.fromAngle(pi / 2),
+    );
+
+    run(game, 10);
+
+    for (final rim in ring.rims) {
+      expect(rim.y, greaterThan(params.pegTopY + 1));
     }
   });
 
@@ -295,7 +333,7 @@ void main() {
   testWidgets('applyParams makes a new friction take effect', (tester) async {
     Future<double> slide(double friction) async {
       // Left of the pegs, with room to slide to the right.
-      final game = await startGame(tester, rings: [Vector2(0.8, floorY)]);
+      final game = await startGame(tester, rings: [Vector2(0.8, lyingY)]);
       final ring = game.rings.single;
       game.params.friction = friction;
       game.applyParams();
@@ -316,7 +354,7 @@ void main() {
     final game = await startGame(
       tester,
       params: params,
-      rings: [Vector2(2.6, floorY)],
+      rings: [Vector2(2.6, lyingY)],
     );
     final ring = game.rings.single;
     run(game, 5);
@@ -342,7 +380,7 @@ void main() {
       tester,
       params: params,
       // Between the pegs, out of reach of both jets.
-      rings: [Vector2(5, floorY)],
+      rings: [Vector2(5, lyingY)],
     );
     run(game, 1);
     expect(liftOfRing(game), lessThan(0.01));
@@ -429,7 +467,7 @@ void main() {
     final game = await startGame(
       tester,
       params: params,
-      rings: [Vector2(params.jetXs[1], floorY)],
+      rings: [Vector2(params.jetXs[1], lyingY)],
     );
     final ring = game.rings.single;
     run(game, 1);
@@ -498,7 +536,7 @@ void main() {
     // Back on the jet, the pulse that was in flight no longer lifts it.
     ring.moveTo(onJet);
     run(game, 0.2);
-    expect(ring.body.position.y, closeTo(floorY, 0.01));
+    expect(ring.body.position.y, closeTo(lyingY, 0.01));
   });
 
   testWidgets('in 30 seconds of random pumping no rim leaves the tank or '
@@ -522,7 +560,7 @@ void main() {
         expect(rim.x, inInclusiveRange(nearest, params.tankWidth - nearest));
         expect(rim.y, inInclusiveRange(nearest, params.tankHeight - nearest));
         // A rim changes sides of a peg only by going over its top.
-        if (before[index].y > pegTopY && rim.y > pegTopY) {
+        if (before[index].y > params.pegTopY && rim.y > params.pegTopY) {
           for (final pegX in params.pegXs) {
             expect((rim.x - pegX).sign, (before[index].x - pegX).sign);
           }

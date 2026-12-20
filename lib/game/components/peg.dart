@@ -31,6 +31,6 @@ class Peg extends BodyComponent {
   }
 
   /// Moves the peg to where [PhysicsParams.pegXs] now puts it. A sleeping
-  /// ring that the peg lands on stays inside it until something wakes it.
+  /// ring that the peg lands on stays inside it until the ring is woken.
   void applyPosition() => body.setTransform(_foot, const Rot.identity());
 }

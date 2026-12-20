@@ -35,7 +35,7 @@ class RingToyGame extends Forge2DGame {
         Peg(params, index),
     ]);
     rings.addAll([
-      for (final (index, spot) in _scatterRings().indexed)
+      for (final (index, spot) in _scatterRings(params.ringCount).indexed)
         Ring(params, index.isEven ? RingGroup.a : RingGroup.b, spot),
     ]);
     await world.addAll([
@@ -46,16 +46,17 @@ class RingToyGame extends Forge2DGame {
     ]);
   }
 
-  /// Where each ring starts: lying flat near the floor, lower than the peg
-  /// tops and to one side of every peg, so that no ring starts on a peg.
-  List<Vector2> _scatterRings() {
+  /// Where each of [count] rings starts: lying flat near the floor, lower
+  /// than the peg tops and to one side of every peg, so that no ring starts
+  /// on a peg.
+  List<Vector2> _scatterRings(int count) {
     final halfWidth = params.rimDistance / 2 + params.rimRadius;
     final thickness = 2 * params.rimRadius;
     final pegClearance = halfWidth + params.pegThickness / 2;
-    final lowest = params.tankHeight - params.rimRadius;
-    final highest = params.tankHeight - params.pegHeight + thickness;
+    final lowest = params.lyingRingY;
+    final highest = params.pegTopY + thickness;
     final spots = <Vector2>[];
-    for (var ring = 0; ring < params.ringCount; ring++) {
+    for (var ring = 0; ring < count; ring++) {
       late Vector2 spot;
       // shortcut: after 100 draws a ring takes its last spot, even on a peg
       // or on another ring. Upgrade when a layout leaves the rings less room.
@@ -93,7 +94,7 @@ class RingToyGame extends Forge2DGame {
 
   /// Scatters the rings near the floor again and stops the pulses.
   void resetRings() {
-    for (final (index, spot) in _scatterRings().indexed) {
+    for (final (index, spot) in _scatterRings(rings.length).indexed) {
       rings[index].moveTo(spot);
     }
     for (var jet = 0; jet < _pulses.length; jet++) {
@@ -108,7 +109,7 @@ class RingToyGame extends Forge2DGame {
     for (final peg in pegs) {
       peg.applyPosition();
     }
-    // After the pegs have moved: this wakes every ring, so one that a peg
+    // Setting the gravity also wakes every ring, so one that a moved peg
     // landed on is pushed out of it.
     world.gravity = Vector2(0, params.gravity);
     for (final body in world.bodies) {
