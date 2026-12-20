@@ -37,6 +37,12 @@ class PhysicsParams {
   // Zero, so that friction cannot hold a rim on the top of a peg.
   double pegFriction = 0;
 
+  // The floor is a V at every jet, so that a ring slides into a force zone.
+  // Zero is a flat floor. The friction of the floor decides how steep a
+  // slope a ring at rest starts to slide on.
+  double floorSlopeDegrees = 0;
+  double floorFriction = 0.3;
+
   int ringCount = 10;
   double rimDistance = 1;
   // With these two sizes a ring on a peg has less sideways play than a rim is
@@ -70,7 +76,7 @@ class PhysicsParams {
   /// The y of the top of every peg.
   double get pegTopY => tankHeight - pegHeight;
 
-  /// The y of the center of a ring that lies flat on the floor.
+  /// The y of the center of a ring that lies flat on a flat floor.
   double get lyingRingY => tankHeight - rimRadius;
 
   /// The sliders of the tuning panel, in order. A new tunable number needs
@@ -93,6 +99,20 @@ class PhysicsParams {
     ),
     Tunable('restitution', 0, 1, () => restitution, (v) => restitution = v),
     Tunable('friction', 0, 1, () => friction, (v) => friction = v),
+    Tunable(
+      'floorSlopeDegrees',
+      0,
+      30,
+      () => floorSlopeDegrees,
+      (v) => floorSlopeDegrees = v,
+    ),
+    Tunable(
+      'floorFriction',
+      0,
+      1,
+      () => floorFriction,
+      (v) => floorFriction = v,
+    ),
     Tunable(
       'pulsePeakAcceleration',
       0,

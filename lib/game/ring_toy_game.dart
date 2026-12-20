@@ -10,6 +10,8 @@ import 'components/bubbles.dart';
 import 'components/peg.dart';
 import 'components/ring.dart';
 import 'components/tank.dart';
+import 'components/tank_floor.dart';
+import 'floor.dart';
 import 'jet.dart';
 import 'peg_detection.dart';
 import 'physics_params.dart';
@@ -27,6 +29,7 @@ class RingToyGame extends Forge2DGame {
   final Random _random;
   final List<Ring> rings = [];
   final List<Peg> pegs = [];
+  late final tankFloor = TankFloor(params);
   late final bubbles = Bubbles(params);
 
   /// How many rings are counted: on a peg for [PhysicsParams.pegConfirmTime]
@@ -59,18 +62,18 @@ class RingToyGame extends Forge2DGame {
       if (showForceZones) _ForceZoneOutlines(params),
       ...pegs,
       ...rings,
+      tankFloor,
       bubbles,
     ]);
   }
 
-  /// Where each of [count] rings starts: lying flat near the floor, lower
-  /// than the peg tops and to one side of every peg, so that no ring starts
-  /// on a peg.
+  /// Where each of [count] rings starts: lying flat near the floor and clear
+  /// of it, lower than the peg tops and to one side of every peg, so that no
+  /// ring starts on a peg.
   List<Vector2> _scatterRings(int count) {
     final halfWidth = params.rimDistance / 2 + params.rimRadius;
     final thickness = 2 * params.rimRadius;
     final pegClearance = halfWidth + params.pegThickness / 2;
-    final lowest = params.lyingRingY;
     final highest = params.pegTopY + thickness;
     final spots = <Vector2>[];
     for (var ring = 0; ring < count; ring++) {
@@ -78,10 +81,13 @@ class RingToyGame extends Forge2DGame {
       // shortcut: after 100 draws a ring takes its last spot, even on a peg
       // or on another ring. Upgrade when a layout leaves the rings less room.
       for (var draw = 0; draw < 100; draw++) {
-        spot = Vector2(
-          halfWidth + _random.nextDouble() * (params.tankWidth - 2 * halfWidth),
-          highest + _random.nextDouble() * (lowest - highest),
-        );
+        final x =
+            halfWidth +
+            _random.nextDouble() * (params.tankWidth - 2 * halfWidth);
+        final lowest = lowestLyingRingY(x, params);
+        // A floor that a steep slope lifts over the peg tops leaves one y.
+        final top = min(highest, lowest);
+        spot = Vector2(x, top + _random.nextDouble() * (lowest - top));
         final clearOfPegs = params.pegXs.every(
           (pegX) => (spot.x - pegX).abs() >= pegClearance,
         );
@@ -139,10 +145,12 @@ class RingToyGame extends Forge2DGame {
     for (final body in world.bodies) {
       applyParamsToBody(body, params);
     }
-    // After the loop above, which gave the pegs the friction of the rings.
+    // After the loop above, which gave the pegs and the floor the friction
+    // of the rings.
     for (final peg in pegs) {
       peg.applyParams();
     }
+    tankFloor.applyParams();
     // Setting the gravity also wakes every ring, so one that a moved peg
     // landed on is pushed out of it.
     world.gravity = Vector2(0, params.gravity);

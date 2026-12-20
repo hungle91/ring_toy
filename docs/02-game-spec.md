@@ -66,7 +66,9 @@ Không mô phỏng chất lỏng. Cảm giác “trong nước” đến từ ba
 | Lực cản tịnh tiến | 1,5 | Tốc độ rơi tối đa khoảng 5,3 đơn vị/s |
 | Lực cản xoay | 2,0 | |
 | Độ nảy | 0,2 | |
-| Ma sát | 0,3 | Của vòng và thành bể. Cọc không có ma sát; xem mục “Vật thể” |
+| Ma sát | 0,3 | Của vòng, hai thành bên và đỉnh bể. Cọc không có ma sát; xem mục “Vật thể” |
+| Độ dốc đáy bể | 0° | 0 là đáy phẳng; xem mục “Vùng chết” |
+| Ma sát đáy bể | 0,3 | |
 | Gia tốc đỉnh của nhịp bơm | 100 đơn vị/s² | Ngay tại vòi, lúc vừa bấm |
 | Thời lượng nhịp bơm | 0,35 s | |
 | Bề rộng vùng lực tại miệng vòi | 1,6 đơn vị | Rộng hơn một vòng (1,4 đơn vị) |
@@ -82,9 +84,23 @@ Toàn bộ thông số trên, cùng vị trí cọc và vòi, phải chỉnh đ�
 
 ### Vùng chết
 
-Với các thông số khởi điểm, hai vùng lực chỉ phủ đáy bể ở khoảng x từ 1,2 đến 2,8 và từ 7,2 đến 8,8. Một vòng nằm ngang ở đáy có tâm trong khoảng x từ 3,3 đến 6,7 không có mép nào trong vùng lực. Vòng nằm sát một thành bể thì có mép trong vừa chạm rìa vùng lực (x = 1,2 hoặc x = 8,8), nên vẫn nhận lực ở mép đó. Khi nghiêng máy đang bật, người chơi nghiêng để vòng trôi về phía vòi. Khi nghiêng máy tắt, vòng đó không nhận lực nào và ván không thắng được.
+Với các thông số khởi điểm, hai vùng lực chỉ phủ đáy bể ở khoảng x từ 1,2 đến 2,8 và từ 7,2 đến 8,8. Khi nghiêng máy đang bật, người chơi nghiêng để vòng trôi về phía vòi. Khi nghiêng máy tắt, vòng nằm ngoài mọi vùng lực không nhận lực nào.
 
-Cách xử lý chưa chốt. Phương án thử đầu tiên là làm đáy bể dốc về phía hai vòi, giống đồ chơi thật, để vòng tự trượt vào vùng lực. Đây là câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”.
+Mô phỏng không màn hình, với nghiêng máy tắt, cho thấy vòng nằm ngang ở đáy và ngoài hai cọc không kẹt: ở mọi vị trí từ thành bể đến cọc, ít nhất một mép nằm trong vùng lực, và một nhịp bơm nâng vòng ít nhất 1,9 đơn vị. Vòng chỉ kẹt ở ba thế:
+
+1. Trong khe giữa hai cọc: nằm ngang với tâm ở x từ 4,85 đến 5,15, hoặc dựng nghiêng tựa vào một cọc.
+2. Dựng đứng sát một thành bể.
+3. Dựng đứng tựa vào mặt ngoài của một cọc.
+
+**Đáy bể dốc.** Đáy bể có thể dốc về phía các vòi, giống đồ chơi thật: đáy thấp nhất tại mỗi vòi và cao dần theo khoảng cách tới vòi gần nhất. Đáy vì vậy có dạng chữ V tại mỗi vòi, và đỉnh dốc nằm giữa hai vòi. Độ dốc và ma sát của đáy là hai thông số chỉnh được; độ dốc 0 là đáy phẳng. Chân cọc chìm vào phần đáy nâng lên và đỉnh cọc giữ nguyên độ cao, nên cọc ngắn đi bằng độ cao của đáy tại chân cọc: 0,35 đơn vị ở 10°. Thả lần lượt 10 vòng vào một cọc trong mô phỏng, với ma sát đáy 0, thì số vòng được tính là 8 trên đáy phẳng, 10 ở 10°, 8 ở 20° và 6 ở 30°.
+
+Kết quả đo trong mô phỏng:
+
+- Ma sát giữa vòng và đáy là trung bình nhân của ma sát vòng và ma sát đáy. Với ma sát đáy 0,3, vòng đang nằm yên chỉ tự trượt khi dốc từ khoảng 17°. Với ma sát đáy 0, vòng trượt từ thành bể tới vòi trong 3,4 giây ở 5° và 2,1 giây ở 10°.
+- Đáy dốc 10° với ma sát đáy 0 gỡ được thế 2 và thế 3: vòng trượt vào vùng lực.
+- Đáy dốc không gỡ được thế 1, vì hai cọc chắn hai bên khe. Cho một bot bấm ngẫu nhiên 8 ván, mỗi ván 5 phút: trên đáy phẳng, trung bình 4,3 vòng kết thúc ở thế kẹt, trong đó 1,9 vòng ở trong khe; trên đáy dốc 10° với ma sát đáy 0, còn 2,5 vòng, tất cả ở trong khe.
+
+Cách xử lý khe giữa hai cọc chưa chốt; phương án thử tiếp theo được ghi ở [issue #17](https://github.com/hungle91/ring_toy/issues/17). Đây là câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”; câu trả lời chờ buổi thử trên máy thật.
 
 ## Vòng vào cọc
 
