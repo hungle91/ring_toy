@@ -8,11 +8,12 @@ Mỗi phần được đánh dấu theo mốc mà nó thuộc về: **(mốc 1)*
 
 ## Stack
 
-Phiên bản dưới đây là bản mới nhất trên pub.dev vào ngày 20/12/2026. Ràng buộc SDK của từng gói đều khớp với Flutter đang cài trên máy phát triển. Chưa chạy `flutter pub get` với cả bộ, nên chưa biết các gói có xung đột phụ thuộc với nhau hay không.
+Phiên bản dưới đây là bản mới nhất trên pub.dev vào ngày 20/12/2026. Ràng buộc SDK của từng gói đều khớp với Flutter đang cài trên máy phát triển. Các gói của mốc 1 đã được thêm vào dự án và `flutter pub get` giải ra đúng các phiên bản trong bảng, không có xung đột; `pubspec.lock` ghi lại phiên bản thực dùng.
 
 | Thành phần | Lựa chọn | Phiên bản | Mốc |
 | --- | --- | --- | --- |
 | SDK | Flutter, Dart | 3.50.1, 3.14.0 | Mốc 1 |
+| Widget Material | `material_ui`, mặc định của `flutter create` từ Flutter 3.50 | 1.14.0 | Mốc 1 |
 | Game engine | `flame` | 1.38.2 | Mốc 1 |
 | Vật lý 2D | `flame_forge2d` (kéo theo `forge2d` 0.15) | 0.20.0 | Mốc 1 |
 | Gia tốc kế | `sensors_plus` | 7.1.1 | Mốc 1 |
@@ -25,7 +26,7 @@ Phiên bản dưới đây là bản mới nhất trên pub.dev vào ngày 20/12
 
 Không dùng gói quản lý trạng thái, gói điều hướng, Firebase hay máy chủ.
 
-Phiên bản Android và iOS tối thiểu sẽ ghi lại khi tạo dự án, theo mặc định của Flutter 3.50 và yêu cầu của `google_mobile_ads`. Android được làm trước; phần iOS của dự án được dựng ở mốc 5, khi có máy Mac.
+Application id là `com.xocami.ringtoy`, tên package Dart là `ring_toy`. Phiên bản Android tối thiểu là API 24 (Android 7.0), theo mặc định `flutter.minSdkVersion` của Flutter 3.50; các gói của mốc 1 không đòi cao hơn. Khi thêm `google_mobile_ads` ở mốc 3 thì kiểm lại con số này. Phiên bản iOS tối thiểu ghi lại ở mốc 5, khi phần iOS của dự án được dựng trên máy Mac.
 
 ## Vì sao chọn Flutter + Flame + Forge2D
 
@@ -185,7 +186,6 @@ Cảm giác chơi không test tự động được. Máy ảo không có gia t�
 | `HapticFeedback` chỉ có vài mức rung cố định | Nếu ba mức không đủ phân biệt thì thêm một gói rung | Trong mốc 1 |
 | Màn hình tự tắt khi người chơi chỉ nghiêng máy | Chưa kiểm tra. Nếu xảy ra thì thêm một gói giữ màn hình sáng | Trong mốc 1 |
 | Không có phân tích sử dụng và báo lỗi | Chỉ có số liệu của Play Console và App Store Connect | Xem lại sau khi phát hành |
-| `.gitignore` hiện tại là mẫu của repo Flutter SDK, không phải mẫu cho app; nó bỏ qua `*.lock`, tức là cả `pubspec.lock` | Cần thay bằng `.gitignore` do `flutter create` sinh ra | Khi tạo dự án |
 | Máy phát triển là Windows, không build được iOS | Chờ có máy Mac | Mốc 5 |
 | `asset-house.cmd` chưa nằm trong PATH trên máy phát triển | Asset House đã cài; cần thêm vào PATH hoặc gọi bằng đường dẫn đầy đủ | Trước ticket ảnh đầu tiên của mốc 2 |
 
