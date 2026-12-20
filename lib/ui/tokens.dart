@@ -31,6 +31,8 @@ abstract final class AppColors {
   static const ringB = _sun400;
   static const ringBShade = _sun600;
   static const pegNeutral = _cream;
+  static const surface = _cream;
+  static const textPrimary = _ink900;
   static const pumpBase = _orange500;
   static const pumpShade = _orange700;
   static final plasticSheen = _white.withValues(alpha: 0.35);
@@ -38,6 +40,7 @@ abstract final class AppColors {
 }
 
 abstract final class AppSpace {
+  static const s3 = 12.0;
   static const s4 = 16.0;
   static const s6 = 24.0;
 }
@@ -45,6 +48,16 @@ abstract final class AppSpace {
 abstract final class AppRadius {
   static const lg = 24.0;
   static const shell = 40.0;
+  static const pill = 999.0;
+}
+
+abstract final class AppText {
+  static const hud = TextStyle(
+    fontSize: 20,
+    height: 24 / 20,
+    fontWeight: FontWeight.w800,
+    color: AppColors.textPrimary,
+  );
 }
 
 abstract final class AppStroke {
@@ -77,6 +90,7 @@ abstract final class AppMotion {
 /// The fixed parts of the play screen of docs/05-screens.md.
 abstract final class AppLayout {
   static const hudHeight = 56.0;
+  static const hudPillHeight = 36.0;
   static const pumpZoneHeight = 136.0;
   static const tankMaxWidth = 480.0;
 }

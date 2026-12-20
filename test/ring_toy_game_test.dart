@@ -726,4 +726,50 @@ void main() {
     expect(unspread, inExclusiveRange(weakest, strongest));
     expect(await lift(draw: 1, spread: 0), closeTo(unspread, 1e-6));
   });
+
+  final confirm = defaults.pegConfirmTime;
+
+  testWidgets('a ring is counted after pegConfirmTime on a peg and uncounted '
+      'as soon as it leaves', (tester) async {
+    final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+    final game = await startGame(tester, rings: [aroundPeg, onJet]);
+
+    run(game, confirm - frame);
+    expect(game.countedRings.value, 0);
+
+    run(game, 2 * frame);
+    expect(game.countedRings.value, 1);
+
+    game.rings[0].moveTo(atTheTop);
+    game.update(frame);
+    expect(game.countedRings.value, 0);
+  });
+
+  testWidgets('a ring that leaves the peg starts its pegConfirmTime again', (
+    tester,
+  ) async {
+    final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+    final game = await startGame(tester, rings: [aroundPeg]);
+
+    run(game, 0.2);
+    game.rings[0].moveTo(onJet);
+    game.update(frame);
+    game.rings[0].moveTo(aroundPeg);
+    run(game, confirm - frame);
+    expect(game.countedRings.value, 0);
+
+    run(game, 2 * frame);
+    expect(game.countedRings.value, 1);
+  });
+
+  testWidgets('resetRings uncounts every ring', (tester) async {
+    final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+    final game = await startGame(tester, rings: [aroundPeg]);
+    run(game, 0.5);
+    expect(game.countedRings.value, 1);
+
+    game.resetRings();
+
+    expect(game.countedRings.value, 0);
+  });
 }

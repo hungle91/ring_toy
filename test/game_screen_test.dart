@@ -35,6 +35,21 @@ void main() {
     expect(find.bySemanticsLabel('Bơm phải'), findsOneWidget);
   });
 
+  testWidgets('the HUD shows the counted rings, read out as a sentence', (
+    tester,
+  ) async {
+    final game = await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+
+    expect(find.text('0/10'), findsOneWidget);
+    expect(find.bySemanticsLabel('0 trên 10 vòng'), findsOneWidget);
+
+    game.countedRings.value = 7;
+    await tester.pump();
+
+    expect(find.text('7/10'), findsOneWidget);
+    expect(find.bySemanticsLabel('7 trên 10 vòng'), findsOneWidget);
+  });
+
   testWidgets('the open tuning panel leaves the pump and reset buttons in '
       'reach', (tester) async {
     final params = PhysicsParams();

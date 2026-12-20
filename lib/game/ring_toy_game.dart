@@ -3,12 +3,14 @@ import 'dart:ui';
 
 import 'package:flame/components.dart' show Anchor, Component;
 import 'package:flame_forge2d/flame_forge2d.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 
 import 'components/body_params.dart';
 import 'components/peg.dart';
 import 'components/ring.dart';
 import 'components/tank.dart';
 import 'jet.dart';
+import 'peg_detection.dart';
 import 'physics_params.dart';
 import 'tilt.dart';
 
@@ -24,6 +26,12 @@ class RingToyGame extends Forge2DGame {
   final Random _random;
   final List<Ring> rings = [];
   final List<Peg> pegs = [];
+
+  /// How many rings are counted: on a peg for [PhysicsParams.pegConfirmTime]
+  /// without a break.
+  final countedRings = ValueNotifier(0);
+  // Only the rings that are on a peg now.
+  final _secondsOnPeg = <Ring, double>{};
   late final _pulses = [for (final _ in params.jetXs) Pulse()];
   // By jet index.
   final _heldPumpButtons = <int>{};
@@ -115,6 +123,8 @@ class RingToyGame extends Forge2DGame {
       _pulses[jet] = Pulse();
     }
     _heldPumpButtons.clear();
+    _secondsOnPeg.clear();
+    countedRings.value = 0;
   }
 
   /// Makes the current [params] take effect on the bodies that already exist.
@@ -148,6 +158,33 @@ class RingToyGame extends Forge2DGame {
     for (final pulse in _pulses) {
       pulse.advance(step);
     }
+    _countRings(step);
+  }
+
+  void _countRings(double step) {
+    for (final ring in rings.where((ring) => ring.isMounted)) {
+      final [a, b] = ring.rims;
+      final onPeg = params.pegXs.any(
+        (pegX) => isOnPeg(
+          (x: a.x, y: a.y),
+          (x: b.x, y: b.y),
+          (x: pegX, y: params.tankHeight),
+          (x: pegX, y: params.pegTopY),
+        ),
+      );
+      if (onPeg) {
+        _secondsOnPeg.update(
+          ring,
+          (seconds) => seconds + step,
+          ifAbsent: () => step,
+        );
+      } else {
+        _secondsOnPeg.remove(ring);
+      }
+    }
+    countedRings.value = _secondsOnPeg.values
+        .where((seconds) => seconds >= params.pegConfirmTime)
+        .length;
   }
 
   void _setGravity(double step) {
