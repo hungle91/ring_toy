@@ -4,20 +4,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ring_toy/game/physics_params.dart';
 
 void main() {
-  test('the tunables are the spec parameters that exist so far', () {
-    expect(PhysicsParams().tunables.map((tunable) => tunable.name), [
-      'gravity',
-      'linearDamping',
-      'angularDamping',
-      'restitution',
-      'friction',
-      'pulsePeakAcceleration',
-      'pulseDuration',
-      'forceZoneMouthWidth',
-      'forceZoneHalfAngleDegrees',
-      'forceZoneRange',
-      'pulseStrengthSpread',
-    ]);
+  test('the spec parameters of the first slices are all tunable', () {
+    expect(
+      PhysicsParams().tunables.map((tunable) => tunable.name),
+      containsAll([
+        'gravity',
+        'linearDamping',
+        'angularDamping',
+        'restitution',
+        'friction',
+        'pulsePeakAcceleration',
+        'pulseDuration',
+        'forceZoneMouthWidth',
+        'forceZoneHalfAngleDegrees',
+        'forceZoneRange',
+        'pulseStrengthSpread',
+      ]),
+    );
   });
 
   test('every default lies inside the range of its slider', () {

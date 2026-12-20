@@ -124,7 +124,6 @@ class PhysicsParams {
     ),
   ];
 
-  /// The switches of the tuning panel, in order.
   late final toggles = <Toggle>[
     Toggle('holdToSpray', () => holdToSpray, (v) => holdToSpray = v),
   ];

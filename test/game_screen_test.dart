@@ -6,6 +6,8 @@ import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/ui/game_screen.dart';
 import 'package:ring_toy/ui/tuning_panel.dart';
 
+import 'game_loading.dart';
+
 const frame = Duration(milliseconds: 16);
 
 Future<RingToyGame> pumpScreen(WidgetTester tester, GameScreen screen) async {
@@ -13,12 +15,7 @@ Future<RingToyGame> pumpScreen(WidgetTester tester, GameScreen screen) async {
   final game = tester
       .widget<GameWidget<RingToyGame>>(find.byType(GameWidget<RingToyGame>))
       .game!;
-  bool loaded() =>
-      game.rings.isNotEmpty && game.rings.every((ring) => ring.isMounted);
-  for (var i = 0; i < 10 && !loaded(); i++) {
-    await tester.pump();
-  }
-  expect(loaded(), isTrue);
+  await pumpUntilLoaded(tester, game);
   return game;
 }
 

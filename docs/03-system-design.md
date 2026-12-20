@@ -56,6 +56,7 @@ lib/
     peg_detection.dart       Kiểm tra vòng trên cọc, hàm thuần                (mốc 1)
     components/
       tank.dart              Bốn thành bể                                     (mốc 1)
+      body_params.dart       Đặt lực cản và bề mặt của một thân theo thông số (mốc 1)
       ring.dart              Thân vòng hai mép, vẽ hai lớp                    (mốc 1)
       peg.dart               Cọc                                              (mốc 1)
       bubbles.dart           Bọt nước, chỉ là hình vẽ                         (mốc 1)
@@ -131,7 +132,7 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 ## Trạng thái
 
 - Trạng thái của ván (vị trí vòng, đồng hồ, số vòng được tính) nằm trong lớp game và chế độ chơi, không lưu xuống máy. Thoát giữa ván là mất ván.
-- Phần HUD của Flutter đọc trạng thái qua `ValueNotifier`. HUD không ghi ngược vào game, trừ ba lệnh: bấm nút bơm, tạm dừng, chơi lại.
+- Phần HUD của Flutter đọc trạng thái qua `ValueNotifier`. HUD không ghi ngược vào game, trừ ba lệnh: bấm và nhả nút bơm, tạm dừng, chơi lại.
 - Cài đặt là một `ChangeNotifier` đọc và ghi qua `storage.dart`.
 
 ## Dữ liệu lưu trên máy (mốc 2 và mốc 3)

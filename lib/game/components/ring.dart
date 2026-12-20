@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flame_forge2d/flame_forge2d.dart';
 
 import '../physics_params.dart';
+import 'body_params.dart';
 
 /// A ring seen from the side: one rigid body made of two rims, with nothing
 /// in between.
@@ -14,20 +15,9 @@ class Ring extends BodyComponent {
 
   @override
   Body createBody() {
-    final definition = ShapeDef(
-      density: params.ringDensity,
-      material: SurfaceMaterial(
-        friction: params.friction,
-        restitution: params.restitution,
-      ),
-    );
+    final definition = ShapeDef(density: params.ringDensity);
     final body = world.createBody(
-      BodyDef(
-        type: BodyType.dynamic,
-        position: spawn,
-        linearDamping: params.linearDamping,
-        angularDamping: params.angularDamping,
-      ),
+      BodyDef(type: BodyType.dynamic, position: spawn),
     );
     for (final offset in _rimOffsets) {
       body.createShape(
@@ -35,6 +25,7 @@ class Ring extends BodyComponent {
         definition,
       );
     }
+    applyParamsToBody(body, params);
     return body;
   }
 

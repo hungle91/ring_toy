@@ -9,7 +9,6 @@ class GameScreen extends StatefulWidget {
 
   final PhysicsParams params;
 
-  /// Builds a widget laid over the tank, such as the tuning panel.
   final Widget Function(RingToyGame game)? tankOverlayBuilder;
 
   @override
@@ -57,8 +56,8 @@ class _GameScreenState extends State<GameScreen> {
                 // game decides what holding the button does.
                 child: Listener(
                   onPointerDown: (_) => _game.pump(0),
-                  onPointerUp: (_) => _game.release(0),
-                  onPointerCancel: (_) => _game.release(0),
+                  onPointerUp: (_) => _game.releasePump(0),
+                  onPointerCancel: (_) => _game.releasePump(0),
                   child: FilledButton(
                     onPressed: () {},
                     child: const Text('Bơm trái'),

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 
+import 'game_loading.dart';
+
 const frame = 1 / 60;
 
 // Rings by their place in PhysicsParams.ringSpawns.
@@ -36,12 +38,7 @@ Future<RingToyGame> startGame(
 }) async {
   final game = RingToyGame(params ?? PhysicsParams(), random: random);
   await tester.pumpWidget(GameWidget(key: ObjectKey(game), game: game));
-  bool loaded() =>
-      game.rings.isNotEmpty && game.rings.every((ring) => ring.isMounted);
-  for (var i = 0; i < 10 && !loaded(); i++) {
-    await tester.pump();
-  }
-  expect(loaded(), isTrue);
+  await pumpUntilLoaded(tester, game);
   return game;
 }
 
@@ -52,14 +49,19 @@ void run(RingToyGame game, double seconds, {void Function()? eachFrame}) {
   }
 }
 
-/// How far pumping the left jet lifts the ring resting on it.
-double liftOfRingOnJet(RingToyGame game, {bool alreadyPumped = false}) {
+/// How far the ring resting on the left jet rises in the next two seconds.
+double riseOfRingOnJet(RingToyGame game) {
   final ring = game.rings[onJet];
   final restingY = ring.body.position.y;
-  if (!alreadyPumped) game.pump(0);
   var highestY = restingY;
   run(game, 2, eachFrame: () => highestY = min(highestY, ring.body.position.y));
   return restingY - highestY;
+}
+
+/// How far pumping the left jet lifts the ring resting on it.
+double liftOfRingOnJet(RingToyGame game) {
+  game.pump(0);
+  return riseOfRingOnJet(game);
 }
 
 /// How long the ring dropped from the top takes to reach the floor.
@@ -127,17 +129,15 @@ void main() {
         random: FixedRandom(0.5),
       );
       run(game, 5);
-      if (!held) {
-        game.pump(0);
-        game.release(0);
-      }
-      return liftOfRingOnJet(game, alreadyPumped: !held);
+      game.pump(0);
+      if (!held) game.releasePump(0);
+      return riseOfRingOnJet(game);
     }
 
     final onePulse = await lift(holdToSpray: false, held: false);
     expect(await lift(holdToSpray: false, held: true), closeTo(onePulse, 1e-6));
     expect(await lift(holdToSpray: true, held: false), closeTo(onePulse, 1e-6));
-    // A held jet pushes all the way up its 12 units of range.
+    // The jet of a held button pushes all the way up its 12 units of range.
     expect(await lift(holdToSpray: true, held: true), greaterThan(10));
   });
 
@@ -154,7 +154,7 @@ void main() {
 
     game.pump(0);
     run(game, 0.5);
-    game.release(0);
+    game.releasePump(0);
     run(game, 10);
 
     expect(ring.body.position.y, closeTo(restingY, 0.05));
