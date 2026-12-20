@@ -15,7 +15,7 @@ Các tệp lấy từ bản nghe thử MP3 128 kbps mà Freesound phát không c
 Các bước xử lý, theo từng tệp:
 
 - `bup.wav`: cắt 85 ms bắt đầu ở giây 89,755 của bản nghe thử (dài 144,7 s). Hạ tông bằng cách đổi tốc độ mẫu ×0,85, nên đoạn dài ra thành 100 ms. Lọc thông thấp 1,4 kHz, fade in 4 ms, fade out 30 ms.
-- `tach.wav`: cắt 40 ms bắt đầu ở giây 6,165 của bản nghe thử (dài 12,2 s), một tiếng gõ đứng riêng. Fade out 12 ms.
+- `tach.wav`: cắt 40 ms bắt đầu ở giây 6,165 của bản nghe thử (dài 12,2 s), một tiếng gõ đứng riêng. Tiếng gõ gốc chỉ kéo dài khoảng 6 ms và nằm ở 2 đến 8 kHz, quá mỏng nên gần như không nghe thấy trên loa điện thoại. Vì vậy mỗi tiếng gõ được trộn thêm một phần thân tổng hợp cho Ring Toy: hai sóng sin tắt dần (1,1 kHz, tắt trong khoảng 8 ms; 2,3 kHz, tắt trong khoảng 5 ms), rồi qua `tanh` để nén mềm và chuẩn hóa lại. Fade out 12 ms.
 - `cach.wav`: bản nghe thử dài 154 ms có hai tiếng click cách nhau khoảng 70 ms. Chỉ giữ tiếng click thứ hai: cắt 80 ms từ giây 0,082, fade in 1 ms, fade out 20 ms. Tệp thật dài 72 ms vì bản nghe thử hết ở đó.
 
 Nhạc thắng của mốc 2 chưa có; khi thêm sẽ ghi vào bảng này.
