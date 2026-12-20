@@ -13,6 +13,9 @@ class Pulse {
     _strength = strength;
   }
 
+  /// Starts the pulse over at the strength it already has.
+  void restart() => _elapsed = 0;
+
   void advance(double dt) => _elapsed += dt;
 
   double accelerationAt({

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 
+import 'game_loading.dart';
+
 const frame = 1 / 60;
 
 // Rings by their place in PhysicsParams.ringSpawns.
@@ -36,12 +38,7 @@ Future<RingToyGame> startGame(
 }) async {
   final game = RingToyGame(params ?? PhysicsParams(), random: random);
   await tester.pumpWidget(GameWidget(key: ObjectKey(game), game: game));
-  bool loaded() =>
-      game.rings.isNotEmpty && game.rings.every((ring) => ring.isMounted);
-  for (var i = 0; i < 10 && !loaded(); i++) {
-    await tester.pump();
-  }
-  expect(loaded(), isTrue);
+  await pumpUntilLoaded(tester, game);
   return game;
 }
 
@@ -52,14 +49,31 @@ void run(RingToyGame game, double seconds, {void Function()? eachFrame}) {
   }
 }
 
-/// How far one pulse of the left jet lifts the ring resting on it.
-double liftOfRingOnJet(RingToyGame game) {
+/// How far the ring resting on the left jet rises in the next two seconds.
+double riseOfRingOnJet(RingToyGame game) {
   final ring = game.rings[onJet];
   final restingY = ring.body.position.y;
-  game.pump(0);
   var highestY = restingY;
   run(game, 2, eachFrame: () => highestY = min(highestY, ring.body.position.y));
   return restingY - highestY;
+}
+
+/// How far pumping the left jet lifts the ring resting on it.
+double liftOfRingOnJet(RingToyGame game) {
+  game.pump(0);
+  return riseOfRingOnJet(game);
+}
+
+/// How long the ring dropped from the top takes to reach the floor.
+double secondsToSink(RingToyGame game) {
+  final ring = game.rings[dropped];
+  final restingY = game.params.tankHeight - game.params.rimRadius;
+  var seconds = 0.0;
+  while (ring.body.position.y < restingY - 0.05 && seconds < 20) {
+    game.update(frame);
+    seconds += frame;
+  }
+  return seconds;
 }
 
 void main() {
@@ -68,18 +82,125 @@ void main() {
     '(spec criterion 7)',
     (tester) async {
       final game = await startGame(tester);
-      final ring = game.rings[dropped];
-      final restingY = game.params.tankHeight - game.params.rimRadius;
 
-      var seconds = 0.0;
-      while (ring.body.position.y < restingY - 0.05 && seconds < 10) {
-        game.update(frame);
-        seconds += frame;
-      }
-
-      expect(seconds, inInclusiveRange(2, 4));
+      expect(secondsToSink(game), inInclusiveRange(2, 4));
     },
   );
+
+  testWidgets('applyParams makes a new gravity and damping take effect on the '
+      'rings already in the tank', (tester) async {
+    final heavier = await startGame(tester);
+    heavier.params.gravity = 16;
+    heavier.applyParams();
+    // Twice the gravity sinks a ring twice as fast as the usual 3.4 seconds.
+    expect(secondsToSink(heavier), inInclusiveRange(1.2, 2.2));
+
+    final thicker = await startGame(tester);
+    thicker.params.linearDamping = 3;
+    thicker.applyParams();
+    // Twice the drag halves the sinking speed.
+    expect(secondsToSink(thicker), inInclusiveRange(5, 8));
+  });
+
+  testWidgets('applyParams makes a new restitution take effect', (
+    tester,
+  ) async {
+    final game = await startGame(tester);
+    final ring = game.rings[dropped];
+    game.params.restitution = 0.9;
+    game.applyParams();
+    secondsToSink(game);
+    final floorY = ring.body.position.y;
+
+    var highestY = floorY;
+    run(game, 2, eachFrame: () => highestY = min(highestY, ring.body.position.y));
+
+    // At the starting restitution of 0.2 the ring hops less than 0.1 units.
+    expect(floorY - highestY, greaterThan(0.4));
+  });
+
+  testWidgets('applyParams makes a new angular damping take effect', (
+    tester,
+  ) async {
+    Future<double> largestTurn(double angularDamping) async {
+      final game = await startGame(tester, random: FixedRandom(0.5));
+      final ring = game.rings[halfInZone];
+      game.params.angularDamping = angularDamping;
+      game.applyParams();
+      run(game, 1);
+
+      game.pump(0);
+      var largest = 0.0;
+      run(
+        game,
+        2,
+        eachFrame: () => largest = max(largest, ring.body.angle.abs()),
+      );
+      return largest;
+    }
+
+    expect(await largestTurn(10), lessThan(await largestTurn(0.5) / 2));
+  });
+
+  testWidgets('applyParams makes a new friction take effect', (tester) async {
+    Future<double> slide(double friction) async {
+      final params = PhysicsParams();
+      params.ringSpawns = [(x: 5, y: params.tankHeight - params.rimRadius)];
+      final game = await startGame(tester, params: params);
+      final ring = game.rings.single;
+      params.friction = friction;
+      game.applyParams();
+      run(game, 1);
+      final startX = ring.body.position.x;
+
+      ring.body.linearVelocity = Vector2(3, 0);
+      run(game, 3);
+      return ring.body.position.x - startX;
+    }
+
+    expect(await slide(1), lessThan(await slide(0) / 2));
+  });
+
+  testWidgets('holding the pump button sprays on only in hold-to-spray mode', (
+    tester,
+  ) async {
+    Future<double> lift({required bool holdToSpray, required bool held}) async {
+      final game = await startGame(
+        tester,
+        params: PhysicsParams()..holdToSpray = holdToSpray,
+        random: FixedRandom(0.5),
+      );
+      run(game, 5);
+      game.pump(0);
+      if (!held) game.releasePump(0);
+      return riseOfRingOnJet(game);
+    }
+
+    final onePulse = await lift(holdToSpray: false, held: false);
+    expect(await lift(holdToSpray: false, held: true), closeTo(onePulse, 1e-6));
+    expect(await lift(holdToSpray: true, held: false), closeTo(onePulse, 1e-6));
+    // The jet of a held button pushes all the way up its 12 units of range.
+    expect(await lift(holdToSpray: true, held: true), greaterThan(10));
+  });
+
+  testWidgets('the spray of a held button ends once the button is let go', (
+    tester,
+  ) async {
+    final game = await startGame(
+      tester,
+      params: PhysicsParams()..holdToSpray = true,
+    );
+    final ring = game.rings[onJet];
+    run(game, 5);
+    final restingY = ring.body.position.y;
+
+    game.pump(0);
+    run(game, 0.5);
+    game.releasePump(0);
+    run(game, 10);
+
+    expect(ring.body.position.y, closeTo(restingY, 0.05));
+  });
 
   testWidgets('a pulse lifts the ring resting on the jet above peg height', (
     tester,

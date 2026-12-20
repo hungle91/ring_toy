@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flame/components.dart' show Anchor, Component;
 import 'package:flame_forge2d/flame_forge2d.dart';
 
+import 'components/body_params.dart';
 import 'components/ring.dart';
 import 'components/tank.dart';
 import 'jet.dart';
@@ -18,6 +19,8 @@ class RingToyGame extends Forge2DGame {
   final Random _random;
   final List<Ring> rings = [];
   late final _pulses = [for (final _ in params.jetXs) Pulse()];
+  // By jet index.
+  final _heldPumpButtons = <int>{};
 
   @override
   Future<void> onLoad() async {
@@ -32,10 +35,17 @@ class RingToyGame extends Forge2DGame {
     await world.addAll([Tank(params), _ForceZoneOutlines(params), ...rings]);
   }
 
-  /// Starts a pulse on a jet of [PhysicsParams.jetXs].
-  void pump(int jetIndex) => _pulses[jetIndex].press(
-    pulseStrength(_random.nextDouble(), params.pulseStrengthSpread),
-  );
+  /// The pump button of a jet of [PhysicsParams.jetXs] went down: starts a
+  /// pulse.
+  void pump(int jetIndex) {
+    _heldPumpButtons.add(jetIndex);
+    _pulses[jetIndex].press(
+      pulseStrength(_random.nextDouble(), params.pulseStrengthSpread),
+    );
+  }
+
+  /// The pump button of a jet of [PhysicsParams.jetXs] was let go.
+  void releasePump(int jetIndex) => _heldPumpButtons.remove(jetIndex);
 
   /// Puts every ring back where it was spawned and stops the pulses.
   void resetRings() {
@@ -45,11 +55,26 @@ class RingToyGame extends Forge2DGame {
     for (var jet = 0; jet < _pulses.length; jet++) {
       _pulses[jet] = Pulse();
     }
+    _heldPumpButtons.clear();
+  }
+
+  /// Makes the current [params] take effect on the bodies that already exist.
+  /// The pulse and force zone numbers are read every frame and need no call.
+  void applyParams() {
+    world.gravity = Vector2(0, params.gravity);
+    for (final body in world.bodies) {
+      applyParamsToBody(body, params);
+    }
   }
 
   @override
   void update(double dt) {
     final step = min(dt, params.maxTimeStep);
+    if (params.holdToSpray) {
+      for (final jetIndex in _heldPumpButtons) {
+        _pulses[jetIndex].restart();
+      }
+    }
     // Box2D keeps the forces of a step that takes no time, so they would add
     // to those of the next frame.
     if (step > 0) _applyJets();

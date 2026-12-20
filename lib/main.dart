@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'game/physics_params.dart';
 import 'ui/game_screen.dart';
+import 'ui/tuning_panel.dart';
+
+// A compile-time constant, so a build without the flag drops the tuning panel.
+const _tuning = bool.fromEnvironment('TUNING');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +23,13 @@ class RingToyApp extends StatelessWidget {
   final PhysicsParams params;
 
   @override
-  Widget build(BuildContext context) =>
-      MaterialApp(title: 'Ring Toy', home: GameScreen(params: params));
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Ring Toy',
+    home: GameScreen(
+      params: params,
+      tankOverlayBuilder: _tuning
+          ? (game) => TuningPanel(params: params, onChanged: game.applyParams)
+          : null,
+    ),
+  );
 }
