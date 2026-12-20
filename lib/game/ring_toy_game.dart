@@ -12,11 +12,14 @@ import 'jet.dart';
 import 'physics_params.dart';
 
 class RingToyGame extends Forge2DGame {
-  RingToyGame(this.params, {Random? random})
+  RingToyGame(this.params, {Random? random, this.showForceZones = false})
     : _random = random ?? Random(),
       super(gravity: Vector2(0, params.gravity));
 
   final PhysicsParams params;
+
+  /// Outlines where each jet pushes, for tuning the force zones.
+  final bool showForceZones;
   final Random _random;
   final List<Ring> rings = [];
   final List<Peg> pegs = [];
@@ -40,7 +43,7 @@ class RingToyGame extends Forge2DGame {
     ]);
     await world.addAll([
       Tank(params),
-      _ForceZoneOutlines(params),
+      if (showForceZones) _ForceZoneOutlines(params),
       ...pegs,
       ...rings,
     ]);
@@ -164,9 +167,10 @@ class RingToyGame extends Forge2DGame {
   }
 }
 
-/// Temporary: shows where a pulse pushes, until the water is drawn.
+/// Shows where a pulse pushes, over everything else. A tuning tool, so its
+/// colour is not a design token.
 class _ForceZoneOutlines extends Component {
-  _ForceZoneOutlines(this.params);
+  _ForceZoneOutlines(this.params) : super(priority: 4);
 
   final PhysicsParams params;
   final _paint = Paint()

@@ -28,7 +28,9 @@ Có hai lớp:
 
 Không có lớp token riêng cho từng component; với một game nhỏ, phần đặc tả component bên dưới là đủ.
 
-Khi có dự án, toàn bộ token nằm trong một file `lib/ui/tokens.dart`. Không giá trị màu, cỡ chữ hay khoảng cách nào được viết trực tiếp ở nơi khác.
+Toàn bộ token nằm trong một file `lib/ui/tokens.dart`. Không giá trị màu, cỡ chữ hay khoảng cách nào được viết trực tiếp ở nơi khác. Ngoại lệ duy nhất là công cụ chỉnh thông số (bảng chỉnh và viền vùng lực), vì chúng chỉ hiện trong bản build có cờ `TUNING`.
+
+Trong code, token gốc là hằng private của file token. Token ngữ nghĩa là hằng tĩnh của các lớp `AppColors`, `AppSpace`, `AppRadius`, `AppStroke`, `AppShadow`, `AppDepth`, `AppTouch`, `AppMotion` và `AppLayout`; ví dụ `color.ring.a.shade` là `AppColors.ringAShade`. Ở mốc 1, file chỉ có những token mà màn hình chơi cần.
 
 ## Màu
 
@@ -56,8 +58,11 @@ Khi có dự án, toàn bộ token nằm trong một file `lib/ui/tokens.dart`. 
 | `color.shell.edge` | `teal.900` | Viền ngoài vỏ máy, khung cửa sổ bể |
 | `color.water.top` | `water.200` | Đầu trên của gradient nước |
 | `color.water.bottom` | `water.500` | Đầu dưới của gradient nước |
+| `color.water.band` | `white`, độ đục 10% | Dải sáng trôi trong nước |
 | `color.bubble` | `white`, độ đục 60% | Bọt nước |
 | `color.outline` | `ink.700` | Viền của vòng, cọc và nút bơm |
+| `color.plastic.sheen` | `white`, độ đục 35% | Đầu đậm của gradient trắng trên nhựa trong |
+| `color.plastic.highlight` | `white`, độ đục 50% | Vệt sáng trên nhựa trong |
 | `color.ring.a` | `coral.500` | Vòng nhóm A |
 | `color.ring.a.shade` | `coral.700` | Nửa sau của vòng nhóm A |
 | `color.ring.b` | `sun.400` | Vòng nhóm B |
@@ -131,10 +136,11 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | Bo góc | `radius.sm` = 8, `radius.md` = 16, `radius.lg` = 24, `radius.shell` = 40, `radius.pill` = 999 |
 | Bề dày viền | `stroke.outline` = 2, `stroke.edge` = 3 |
 | Đổ bóng | `shadow.sm`: lệch xuống 2, nhòe 4, `ink.900` 20% · `shadow.md`: lệch xuống 4, nhòe 12, `ink.900` 25% |
-| Độ dày nút | `depth.pump` = 6, `depth.button` = 4 |
+| Độ dày nút | `depth.pump` = 6, `depth.pumpPressed` = 1, `depth.button` = 4 |
 | Vùng chạm | `touch.min` = 48, `touch.pump` = 88 |
+| Bố cục màn hình chơi | `layout.hudHeight` = 56, `layout.pumpZoneHeight` = 136, `layout.tankMaxWidth` = 480, theo [05-screens.md](05-screens.md) |
 
-Đơn vị là điểm logic của Flutter. Vật thể trong bể dùng đơn vị của bể theo [02-game-spec.md](02-game-spec.md), trừ bề dày viền dùng `stroke.outline`.
+Đơn vị là điểm logic của Flutter. Vật thể trong bể dùng đơn vị của bể theo [02-game-spec.md](02-game-spec.md), trừ bề dày viền: viền luôn dày `stroke.outline` điểm logic, dù bể to hay nhỏ.
 
 ## Chuyển động
 
@@ -166,29 +172,29 @@ Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứ
 
 ### Vỏ máy
 
-Chiếm toàn màn hình chơi. Vỏ máy là ảnh làm bằng Asset House: nhựa trong màu `color.shell.base`, vệt sáng ở phía trên bên trái và cạnh tối ở phía dưới bên phải, cùng hướng sáng với các vật thể vẽ bằng code. Ảnh phải phủ được mọi tỉ lệ màn hình mà không méo; cách cắt và kéo giãn ảnh được chốt trong ticket vỏ máy của mốc 2. Trong mốc 1, vỏ máy là một nền phẳng màu `color.shell.base`, bo góc `radius.shell`, viền `color.shell.edge` dày `stroke.edge`. Vỏ máy chứa ba vùng từ trên xuống: thanh HUD, cửa sổ bể, vùng nút bơm.
+Chiếm toàn màn hình chơi. Vỏ máy là ảnh làm bằng Asset House: nhựa trong màu `color.shell.base`, vệt sáng ở phía trên bên trái và cạnh tối ở phía dưới bên phải, cùng hướng sáng với các vật thể vẽ bằng code. Ảnh phải phủ được mọi tỉ lệ màn hình mà không méo; cách cắt và kéo giãn ảnh được chốt trong ticket vỏ máy của mốc 2. Trong mốc 1, vỏ máy là một nền phẳng màu `color.shell.base`, bo góc `radius.shell`, viền `color.shell.edge` dày `stroke.edge`; nền phía sau góc bo là `color.shell.edge`. Vỏ máy nằm cả dưới thanh trạng thái và thanh điều hướng của hệ thống, và biểu tượng trên hai thanh này màu tối. Vỏ máy chứa ba vùng từ trên xuống: thanh HUD, cửa sổ bể, vùng nút bơm.
 
 ### Cửa sổ bể
 
-Hình chữ nhật tỉ lệ 10:16, bo góc `radius.lg`, khung `color.shell.edge` dày `stroke.edge`. Mép trong có bóng đổ vào trong, để bể trông như lõm xuống so với vỏ máy.
+Hình chữ nhật tỉ lệ 10:16, bo góc `radius.lg`, khung `color.shell.edge` dày `stroke.edge`. Khung nằm phía ngoài hình chữ nhật của bể, để không che vòng nằm sát thành bể. Mép trong có bóng đổ vào trong, dùng giá trị của `shadow.sm`, để bể trông như lõm xuống so với vỏ máy.
 
 ### Vòng và cọc
 
-- **Vòng:** vẽ thành hình elip dẹt theo cách vẽ nhựa trong, viền `color.outline`. Nửa sau dùng màu `shade` của nhóm, nửa trước dùng màu chính của nhóm.
-- **Cọc:** màu `color.peg.neutral`, hoặc màu của nhóm ở Xếp màu; viền `color.outline`; đầu bo tròn.
+- **Vòng:** vẽ thành hình elip dẹt có lỗ ở giữa, như nhìn từ hơi cao, nên elip cao hơn thân va chạm: nửa trục đứng của elip là 0,3 đơn vị bể, của lỗ là 0,1, chốt sau khi thử trên điện thoại thật. Vòng được cắt theo trục dài thành hai nửa; đường cắt không có viền. Nửa sau chỉ tô màu `shade` của nhóm và có viền `color.outline`. Nửa trước vẽ đủ cách vẽ nhựa trong, với màu chính của nhóm và cạnh tối màu `shade`. Khi vòng xoay quá một phần tư vòng, hình được vẽ xoay ngược lại nửa vòng: đường viền không đổi, và nửa sau luôn là nửa ở trên.
+- **Cọc:** màu `color.peg.neutral`, hoặc màu của nhóm ở Xếp màu; vẽ theo cách vẽ nhựa trong nhưng không có cạnh tối, vì cọc không có màu `shade`; viền `color.outline`; đầu bo tròn.
 - Thứ tự vẽ: nửa sau của vòng, cọc, nửa trước của vòng.
 
 ### Nút bơm
 
-Hình tròn, đường kính `touch.pump`. Mặt nút màu `color.pump.base` theo cách vẽ nhựa trong, nằm trên một thành nút màu `color.pump.shade` cao `depth.pump`.
+Hình tròn, đường kính `touch.pump`. Mặt nút màu `color.pump.base` theo cách vẽ nhựa trong, nằm trên một thành nút màu `color.pump.shade` cao `depth.pump`. Thành nút chạy từ mặt nút xuống chân nút, nên khi mặt nút lún thì thành nút thấp lại. Cả hộp chứa mặt nút và thành nút là vùng chạm. Nút lún ngay khi ngón tay chạm, và chỉ bật lên khi ngón cuối cùng trên nút nhấc ra.
 
 | Trạng thái | Hình thức |
 | --- | --- |
 | Bình thường | Mặt nút nổi cao `depth.pump` |
-| Đang bấm | Mặt nút lún xuống còn 1, màu chuyển sang `color.pump.shade`, trong `motion.press` |
+| Đang bấm | Mặt nút lún xuống còn `depth.pumpPressed`, màu chuyển sang `color.pump.shade`, trong `motion.press` |
 | Tạm dừng | Độ đục 50%, không nhận chạm |
 
-Nút bơm không có chữ. Nhãn cho trình đọc màn hình là “Bơm trái” và “Bơm phải”.
+Nút bơm không có chữ. Nhãn cho trình đọc màn hình là “Bơm trái” và “Bơm phải”. Một lần chạm của trình đọc màn hình là một nhịp bơm.
 
 ### Nút chính và nút phụ
 
@@ -268,7 +274,6 @@ Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên
 
 ## Những gì chưa có
 
-- Chưa có hình vẽ thật; mọi thứ ở đây là mô tả bằng lời.
 - Màu chưa được nhìn thử trên màn hình điện thoại ngoài trời.
 - Chưa có ảnh nào từ Asset House: vỏ máy, hình minh họa của thẻ chế độ, nền màn hình chính, biểu tượng app và ảnh cho trang store đều chưa được tạo.
 - `docs/credits.md` chưa có; file này được tạo cùng asset đầu tiên.

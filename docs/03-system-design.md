@@ -46,7 +46,7 @@ Quyết định này đã chốt và được ghi ở [ADR 0001](adr/0001-flutte
 
 ```
 lib/
-  main.dart                  Khởi động, khóa chiều dọc
+  main.dart                  Khởi động, khóa chiều dọc, vẽ dưới thanh hệ thống
   app.dart                   MaterialApp, theme, ngôn ngữ, điều hướng        (mốc 2)
   game/
     ring_toy_game.dart       Lớp game Forge2D: dựng bể, nối input với vật lý  (mốc 1)
@@ -55,9 +55,9 @@ lib/
     tilt.dart                Bộ lọc nghiêng và đổi gia tốc kế thành trọng lực (mốc 1)
     peg_detection.dart       Kiểm tra vòng trên cọc, hàm thuần                (mốc 1)
     components/
-      tank.dart              Bốn thành bể                                     (mốc 1)
+      tank.dart              Bốn thành bể; vẽ nước                            (mốc 1)
       body_params.dart       Đặt lực cản và bề mặt của một thân theo thông số (mốc 1)
-      ring.dart              Thân vòng hai mép, vẽ hai lớp                    (mốc 1)
+      ring.dart              Thân vòng hai mép; RingFront vẽ nửa trước        (mốc 1)
       peg.dart               Cọc                                              (mốc 1)
       bubbles.dart           Bọt nước, chỉ là hình vẽ                         (mốc 1)
     modes/
@@ -73,6 +73,7 @@ lib/
     ads.dart                 Banner, quảng cáo toàn màn hình, xin đồng ý      (mốc 3)
   ui/
     tokens.dart              Mọi token màu, chữ, khoảng cách, chuyển động     (mốc 1)
+    plastic.dart             Cách vẽ nhựa trong cho vòng, cọc, nút bơm        (mốc 1)
     game_screen.dart         GameWidget, hai nút bơm, HUD                     (mốc 1)
     tuning_panel.dart        Bảng chỉnh thông số, bật bằng cờ build           (mốc 1)
     home_screen.dart         Chọn chế độ                                      (mốc 2)
@@ -109,7 +110,7 @@ Trong mốc 1, `main.dart` mở thẳng `game_screen.dart`.
 
 **Bảng chỉnh thông số.** Bật bằng cờ lúc build, `--dart-define=TUNING=true`, nên chạy được ở cả bản debug lẫn bản profile. Bản phát hành không bật cờ này và không chứa bảng chỉnh. Việc chỉnh cảm giác và đo khung hình làm ở bản profile, vì bản debug của Flutter chậm hơn bản thật. Mỗi thông số có một thanh trượt, thay đổi có hiệu lực ngay. Vị trí của từng cọc và từng vòi có thanh trượt riêng, tên theo chỉ số, ví dụ `pegXs[0]`. Có một công tắc đổi giữa nhịp bơm theo lần bấm và phun liên tục khi giữ, một công tắc tắt nghiêng máy, và một nút chép toàn bộ giá trị hiện tại ra clipboard dạng JSON. Khi đã ưng, giá trị được dán lại thành giá trị mặc định trong `physics_params.dart`.
 
-Bảng dựng thanh trượt từ danh sách `tunables` và công tắc từ danh sách `toggles` của `PhysicsParams`. Thêm một thông số chỉnh được là thêm một trường và một dòng trong danh sách đó; code của bảng không đổi. Sau mỗi lần đổi, bảng gọi `applyParams()` của lớp game để dời cọc tới vị trí mới và đẩy trọng lực, lực cản, ma sát và độ nảy vào các thân đang có. Cọc giữ ma sát riêng của nó, không nhận ma sát của thanh trượt. Vị trí vòi và các thông số của nhịp bơm được đọc mỗi khung hình nên không cần bước này. JSON dùng tên thanh trượt làm khóa: tên trường, kèm chỉ số với phần tử của list. Cờ là hằng số lúc compile và chỉ `main.dart` nhắc tới `TuningPanel`, nên bản build không có cờ loại bỏ toàn bộ bảng. Bảng mở ra phủ nửa trên của bể, để nút bơm và các vòng ở đáy vẫn dùng được trong lúc chỉnh.
+Bảng dựng thanh trượt từ danh sách `tunables` và công tắc từ danh sách `toggles` của `PhysicsParams`. Thêm một thông số chỉnh được là thêm một trường và một dòng trong danh sách đó; code của bảng không đổi. Sau mỗi lần đổi, bảng gọi `applyParams()` của lớp game để dời cọc tới vị trí mới và đẩy trọng lực, lực cản, ma sát và độ nảy vào các thân đang có. Cọc giữ ma sát riêng của nó, không nhận ma sát của thanh trượt. Vị trí vòi và các thông số của nhịp bơm được đọc mỗi khung hình nên không cần bước này. JSON dùng tên thanh trượt làm khóa: tên trường, kèm chỉ số với phần tử của list. Cờ là hằng số lúc compile và chỉ `main.dart` nhắc tới `TuningPanel`, nên bản build không có cờ loại bỏ toàn bộ bảng. Bảng mở ra phủ nửa trên của bể, để nút bơm và các vòng ở đáy vẫn dùng được trong lúc chỉnh. Bản có cờ này còn vẽ viền vùng lực của hai vòi lên trên bể, để thấy tác dụng của các thanh trượt `forceZone*`.
 
 **Chế độ chơi.** Mỗi chế độ nhận số vòng đang được tính từ lớp game và quyết định trạng thái ván: khi nào chạy đồng hồ, khi nào thắng, khi nào xáo lại. Chế độ không chạm vào vật lý, trừ hai việc: yêu cầu lớp game đặt lại vị trí các vòng, và báo cho lớp game khi ván đang ở trạng thái Sẵn sàng để lớp game giữ trọng lực hướng xuống đáy bể.
 
@@ -197,6 +198,7 @@ Cảm giác chơi không test tự động được. Máy ảo không có gia t�
 | Vòng dựng nghiêng tựa vào cọc | Vòng rơi ngang, lệch tâm một cọc khoảng 0,58 đến 0,72 đơn vị về phía cọc kia thì trượt khỏi đỉnh cọc rồi dừng ở thế dựng nghiêng: một mép trên đáy bể, mép kia tựa vào cọc kia, do ma sát của đáy bể giữ. Thế này nằm giữa hai cọc, ngoài vùng lực của cả hai vòi. Có cả khi cọc có ma sát (đo trong mô phỏng) | Buổi thử máy thật sau khi có nghiêng máy |
 | Vòng dựng đứng đúng trục cọc | Mép dưới nằm đúng trục cọc thì vòng đứng cân bằng trên đỉnh cọc rồi ngủ; lệch 0,0005 đơn vị là đã trượt xuống | Chấp nhận |
 | Rải vòng bằng cách thử lại | Mỗi vòng thử tối đa 100 vị trí; hết lượt thì nhận vị trí cuối, có thể đè lên vòng khác hoặc cắt trục cọc. Với bố cục mặc định chưa gặp | Khi có kiểu máy chật hơn |
+| Elip của vòng cao hơn thân va chạm | Vòng được vẽ như nhìn từ hơi cao: nửa trục đứng của elip là 0,3 đơn vị, trong khi thân va chạm chỉ cao 0,4 (hai mép bán kính 0,2). Vì vậy vòng nằm ở đáy lấn xuống dưới đáy bể khoảng 0,1 đơn vị, và phần đó bị cửa sổ bể cắt | Chấp nhận: đã thử trên máy thật, giữ 0,3 và 0,1 |
 | Độ trễ của `flame_audio` trên Android | Chưa đo. Nếu tiếng “bụp” trễ thấy rõ thì đổi sang gói âm thanh độ trễ thấp | Trong mốc 1 |
 | `HapticFeedback` chỉ có vài mức rung cố định | Nếu ba mức không đủ phân biệt thì thêm một gói rung | Trong mốc 1 |
 | Màn hình tự tắt khi người chơi chỉ nghiêng máy | Chưa kiểm tra. Nếu xảy ra thì thêm một gói giữ màn hình sáng | Trong mốc 1 |

@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:flame/game.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/ui/game_screen.dart';
+import 'package:ring_toy/ui/tokens.dart';
 import 'package:ring_toy/ui/tuning_panel.dart';
 
 import 'game_loading.dart';
@@ -26,8 +29,8 @@ void main() {
     await pumpScreen(tester, GameScreen(params: PhysicsParams()));
 
     expect(find.text('Chỉnh'), findsNothing);
-    expect(find.text('Bơm trái'), findsOneWidget);
-    expect(find.text('Bơm phải'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bơm trái'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bơm phải'), findsOneWidget);
   });
 
   testWidgets('the open tuning panel leaves the pump and reset buttons in '
@@ -46,8 +49,8 @@ void main() {
     await tester.pump();
 
     expect(find.byType(Slider), findsWidgets);
-    expect(find.text('Bơm trái').hitTestable(), findsOneWidget);
-    expect(find.text('Bơm phải').hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Bơm trái').hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Bơm phải').hitTestable(), findsOneWidget);
     expect(find.text('Thả lại').hitTestable(), findsOneWidget);
   });
 
@@ -82,7 +85,7 @@ void main() {
 
     await slideToTheMiddle('jetXs[0]');
     final gesture = await tester.startGesture(
-      tester.getCenter(find.text('Bơm trái')),
+      tester.getCenter(find.bySemanticsLabel('Bơm trái')),
     );
     for (var i = 0; i < 30; i++) {
       await tester.pump(frame);
@@ -105,7 +108,7 @@ void main() {
     final restingY = ring.body.position.y;
 
     final gesture = await tester.startGesture(
-      tester.getCenter(find.text('Bơm trái')),
+      tester.getCenter(find.bySemanticsLabel('Bơm trái')),
     );
     for (var i = 0; i < 60; i++) {
       await tester.pump(frame);
@@ -140,11 +143,11 @@ void main() {
     }
 
     final left = await tester.startGesture(
-      tester.getCenter(find.text('Bơm trái')),
+      tester.getCenter(find.bySemanticsLabel('Bơm trái')),
       pointer: 1,
     );
     final right = await tester.startGesture(
-      tester.getCenter(find.text('Bơm phải')),
+      tester.getCenter(find.bySemanticsLabel('Bơm phải')),
       pointer: 2,
     );
     for (var i = 0; i < 30; i++) {
@@ -156,5 +159,69 @@ void main() {
     for (final ring in game.rings) {
       expect(params.lyingRingY - ring.body.position.y, greaterThan(1));
     }
+  });
+
+  testWidgets('each pump button is a button at least as big as the pump '
+      'touch target, named for the screen reader', (tester) async {
+    await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+
+    for (final label in ['Bơm trái', 'Bơm phải']) {
+      final button = find.bySemanticsLabel(label);
+      final size = tester.getSize(button);
+      expect(size.width, greaterThanOrEqualTo(AppTouch.pump));
+      expect(size.height, greaterThanOrEqualTo(AppTouch.pump));
+      expect(
+        tester.getSemantics(button),
+        isSemantics(label: label, isButton: true, hasTapAction: true),
+      );
+      expect(find.text(label), findsNothing);
+    }
+  });
+
+  testWidgets('a tap from the screen reader on Bơm trái gives one pulse, even '
+      'in hold-to-spray mode', (tester) async {
+    final params = PhysicsParams()
+      ..holdToSpray = true
+      ..ringCount = 1;
+    final game = await pumpScreen(tester, GameScreen(params: params));
+    final ring = game.rings.single;
+    ring.moveTo(Vector2(params.jetXs[0], params.lyingRingY));
+    final restingY = ring.body.position.y;
+
+    tester.semantics.tap(find.semantics.byLabel('Bơm trái'));
+    var highestY = restingY;
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(frame);
+      highestY = min(highestY, ring.body.position.y);
+    }
+
+    // One pulse lifts the ring 5 to 6 units; spraying on lifts it further.
+    expect(restingY - highestY, inInclusiveRange(1, 8));
+  });
+
+  testWidgets('Bơm trái stays down in hold-to-spray mode until the last of '
+      'two fingers on it lifts', (tester) async {
+    final params = PhysicsParams()
+      ..holdToSpray = true
+      ..ringCount = 1;
+    final game = await pumpScreen(tester, GameScreen(params: params));
+    final ring = game.rings.single;
+    ring.moveTo(Vector2(params.jetXs[0], params.lyingRingY));
+    final restingY = ring.body.position.y;
+    final button = tester.getCenter(find.bySemanticsLabel('Bơm trái'));
+
+    final first = await tester.startGesture(button, pointer: 1);
+    final second = await tester.startGesture(button, pointer: 2);
+    await first.up();
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(frame);
+    }
+    expect(restingY - ring.body.position.y, greaterThan(10));
+
+    await second.up();
+    for (var i = 0; i < 600; i++) {
+      await tester.pump(frame);
+    }
+    expect(ring.body.position.y, closeTo(restingY, 0.05));
   });
 }
