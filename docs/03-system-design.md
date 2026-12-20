@@ -88,6 +88,7 @@ assets/
 test/
   jet_test.dart, tilt_test.dart, peg_detection_test.dart                     (mốc 1)
   ring_toy_game_test.dart    Mô phỏng vật lý thật, không cần màn hình         (mốc 1)
+  physics_params_test.dart, tuning_panel_test.dart, game_screen_test.dart    (mốc 1)
   classic_mode_test.dart, storage_test.dart                                  (mốc 2)
 ```
 
@@ -106,6 +107,8 @@ Trong mốc 1, `main.dart` mở thẳng `game_screen.dart`.
 **Thông số.** `physics_params.dart` là một lớp duy nhất chứa mọi con số trong bảng “Thông số khởi điểm” của spec, cùng vị trí cọc và vòi. Không con số vật lý nào được viết ở nơi khác. Lớp này còn giữ vài con số không thuộc bảng của spec vì chúng không đổi cảm giác chơi: độ dày thành bể, mật độ vòng, bước thời gian tối đa và tọa độ thả vòng.
 
 **Bảng chỉnh thông số.** Bật bằng cờ lúc build, `--dart-define=TUNING=true`, nên chạy được ở cả bản debug lẫn bản profile. Bản phát hành không bật cờ này và không chứa bảng chỉnh. Việc chỉnh cảm giác và đo khung hình làm ở bản profile, vì bản debug của Flutter chậm hơn bản thật. Mỗi thông số có một thanh trượt, thay đổi có hiệu lực ngay. Có một công tắc đổi giữa nhịp bơm theo lần bấm và phun liên tục khi giữ, một công tắc tắt nghiêng máy, và một nút chép toàn bộ giá trị hiện tại ra clipboard dạng JSON. Khi đã ưng, giá trị được dán lại thành giá trị mặc định trong `physics_params.dart`.
+
+Bảng dựng thanh trượt từ danh sách `tunables` và công tắc từ danh sách `toggles` của `PhysicsParams`. Thêm một thông số chỉnh được là thêm một trường và một dòng trong danh sách đó; code của bảng không đổi. Sau mỗi lần đổi, bảng gọi `applyParams()` của lớp game để đẩy trọng lực, lực cản, ma sát và độ nảy vào các thân đang có. Các thông số của nhịp bơm được đọc mỗi khung hình nên không cần bước này. JSON dùng tên trường làm khóa. Cờ là hằng số lúc compile và chỉ `main.dart` nhắc tới `TuningPanel`, nên bản build không có cờ loại bỏ toàn bộ bảng. Bảng mở ra phủ nửa trên của bể, để nút bơm và các vòng ở đáy vẫn dùng được trong lúc chỉnh.
 
 **Chế độ chơi.** Mỗi chế độ nhận số vòng đang được tính từ lớp game và quyết định trạng thái ván: khi nào chạy đồng hồ, khi nào thắng, khi nào xáo lại. Chế độ không chạm vào vật lý, trừ hai việc: yêu cầu lớp game đặt lại vị trí các vòng, và báo cho lớp game khi ván đang ở trạng thái Sẵn sàng để lớp game giữ trọng lực hướng xuống đáy bể.
 

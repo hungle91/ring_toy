@@ -1,3 +1,23 @@
+/// A number that the tuning panel can change, between [min] and [max].
+class Tunable {
+  const Tunable(this.name, this.min, this.max, this.read, this.write);
+
+  final String name;
+  final double min;
+  final double max;
+  final double Function() read;
+  final void Function(double value) write;
+}
+
+/// A switch that the tuning panel can flip.
+class Toggle {
+  const Toggle(this.name, this.read, this.write);
+
+  final String name;
+  final bool Function() read;
+  final void Function(bool value) write;
+}
+
 /// Every physics and layout number of the game. Lengths are tank units, the
 /// origin is the tank's top-left corner and y points down.
 class PhysicsParams {
@@ -26,6 +46,10 @@ class PhysicsParams {
   double forceZoneHalfAngleDegrees = 20;
   double forceZoneRange = 12;
 
+  // While a pump button is held, its jet keeps spraying at full force. Off
+  // means one pulse per press.
+  bool holdToSpray = false;
+
   List<double> jetXs = [2, 8];
 
   // First-slice layout: one ring resting on the left jet, one with a single
@@ -35,4 +59,80 @@ class PhysicsParams {
     (x: 3.15, y: 15.88),
     (x: 6, y: 1),
   ];
+
+  /// The sliders of the tuning panel, in order. A new tunable number needs
+  /// its field above and one line here.
+  late final tunables = <Tunable>[
+    Tunable('gravity', 0, 30, () => gravity, (v) => gravity = v),
+    Tunable(
+      'linearDamping',
+      0,
+      10,
+      () => linearDamping,
+      (v) => linearDamping = v,
+    ),
+    Tunable(
+      'angularDamping',
+      0,
+      10,
+      () => angularDamping,
+      (v) => angularDamping = v,
+    ),
+    Tunable('restitution', 0, 1, () => restitution, (v) => restitution = v),
+    Tunable('friction', 0, 1, () => friction, (v) => friction = v),
+    Tunable(
+      'pulsePeakAcceleration',
+      0,
+      300,
+      () => pulsePeakAcceleration,
+      (v) => pulsePeakAcceleration = v,
+    ),
+    Tunable(
+      'pulseDuration',
+      0.05,
+      1.5,
+      () => pulseDuration,
+      (v) => pulseDuration = v,
+    ),
+    Tunable(
+      'forceZoneMouthWidth',
+      0.2,
+      6,
+      () => forceZoneMouthWidth,
+      (v) => forceZoneMouthWidth = v,
+    ),
+    Tunable(
+      'forceZoneHalfAngleDegrees',
+      0,
+      60,
+      () => forceZoneHalfAngleDegrees,
+      (v) => forceZoneHalfAngleDegrees = v,
+    ),
+    Tunable(
+      'forceZoneRange',
+      1,
+      16,
+      () => forceZoneRange,
+      (v) => forceZoneRange = v,
+    ),
+    Tunable(
+      'pulseStrengthSpread',
+      0,
+      0.5,
+      () => pulseStrengthSpread,
+      (v) => pulseStrengthSpread = v,
+    ),
+  ];
+
+  /// The switches of the tuning panel, in order.
+  late final toggles = <Toggle>[
+    Toggle('holdToSpray', () => holdToSpray, (v) => holdToSpray = v),
+  ];
+
+  /// The current value of everything the tuning panel can change, keyed by
+  /// field name so it can be pasted back as the defaults above.
+  Map<String, Object> toJson() => {
+    for (final tunable in tunables) tunable.name: tunable.read(),
+    for (final toggle in toggles) toggle.name: toggle.read(),
+  };
 }
