@@ -1,3 +1,45 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Ring Toy: a water ring toss toy game (fill pegs with rings by pumping water jets and tilting the phone). Flutter + Flame + Forge2D, Android first (app id `com.xocami.ringtoy`, Dart package `ring_toy`); iOS waits for a Mac (milestone 5). Why this stack: `docs/adr/0001-flutter-flame-forge2d.md`.
+
+The code is still a scaffold (`lib/main.dart` only locks portrait). The design docs in `docs/` are the source of truth for what to build; they are written in Vietnamese:
+
+- `docs/01-product-brief.md`: scope, the five MVP milestones and the milestone 1 sign-off conditions. A milestone starts only after the previous one is signed off.
+- `docs/02-game-spec.md`: rules, physics model, starting parameters, acceptance criteria (numbered; referenced by issues and tests).
+- `docs/03-system-design.md`: target folder layout, per-file responsibilities, data flow, storage keys, milestone 1 build order. Read before adding any file under `lib/`.
+- `docs/04-design-system.md`, `docs/05-screens.md`, `docs/06-release.md`: tokens/components, screens and strings, store/ads/consent rules.
+
+`GLOSSARY.md` gives each domain term in Vietnamese (docs, issues) with its English name (code): tank, ring, rim, peg, jet, force zone, etc. Use those English names in code.
+
+## Commands
+
+Flutter 3.50.1 / Dart 3.14 (pinned in CI). Run analyze and test before each commit; CI (`.github/workflows/ci.yml`) runs the same on PRs and pushes to `main`.
+
+```
+flutter pub get
+flutter analyze
+flutter test
+flutter test test/main_test.dart                 # one file
+flutter test --plain-name "locks the screen"     # one test by name
+flutter run --profile --dart-define=TUNING=true  # on a real device, with the tuning panel
+```
+
+## Architecture (planned, per docs/03-system-design.md)
+
+- **Pure functions hold all spec formulas**: `lib/game/jet.dart`, `tilt.dart`, `peg_detection.dart` take numbers and return numbers, with no Flame/Forge2D/sensor imports. They are the automatically tested part; each is written together with its test in the first slice that needs it.
+- **`lib/game/physics_params.dart` is the only place for physics and layout numbers.** Never hard-code a physics value elsewhere.
+- **Game class** (`ring_toy_game.dart`) per frame, in order: set gravity from tilt, apply jet force to each ring rim, step physics (dt capped at 1/30 s), run peg detection.
+- **Modes** (`lib/game/modes/`, milestone 2) read counted rings and own round state; they touch physics only to reset rings and to hold gravity down while Ready.
+- **UI ↔ game**: HUD reads state via `ValueNotifier`; it writes back only pump press, pause, replay. Services (`lib/services/`) are small classes created once at startup and passed down by constructor. No state-management, routing, Firebase or backend packages.
+- **Tuning panel** exists only when built with `--dart-define=TUNING=true`; release builds never set it. Tune and measure frame rate in profile builds on a real phone. Tuned values are copied as JSON and pasted back as defaults in `physics_params.dart`.
+- Feel, tilt, haptics and audio latency cannot be tested on an emulator; issues mark such criteria "(kiểm trên máy thật)" (check on a real device).
+
+Conventions: Material widgets come from the `material_ui` package (`import 'package:material_ui/material_ui.dart'`), not `package:flutter/material.dart`. Each ticket gets its own branch and a PR into `main`.
+
 ## Agent skills
 
 ### Issue tracker
