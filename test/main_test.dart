@@ -31,7 +31,7 @@ void main() {
     await tester.pumpWidget(RingToyApp(params: PhysicsParams()));
     await tester.pump();
 
-    expect(find.text('Bơm trái'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bơm trái'), findsOneWidget);
     expect(
       find.text('Chỉnh'),
       const bool.fromEnvironment('TUNING') ? findsOneWidget : findsNothing,

@@ -1,12 +1,15 @@
 import 'dart:math';
 
+import 'package:flame/components.dart' show Component;
 import 'package:flame/game.dart';
 import 'package:flame_forge2d/flame_forge2d.dart' show Rot;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ring_toy/game/components/ring.dart';
+import 'package:ring_toy/game/components/tank.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
+import 'package:ring_toy/ui/tokens.dart';
 
 import 'game_loading.dart';
 
@@ -118,6 +121,39 @@ void main() {
     }
     expect([for (final peg in game.pegs) peg.body.position.x], params.pegXs);
     expect(game.world.bodies.length, lessThanOrEqualTo(30));
+  });
+
+  testWidgets('the water is drawn first, then the back halves of the rings, '
+      'then the pegs, then the front halves of the rings', (tester) async {
+    final game = await startGame(tester);
+    await tester.pump();
+    final order = game.world.children.toList();
+    List<int> places(Iterable<Component> components) =>
+        [for (final component in components) order.indexOf(component)];
+    final water = order.indexWhere((component) => component is Tank);
+    final backs = places(game.rings);
+    final pegs = places(game.pegs);
+    final fronts = places([for (final ring in game.rings) ring.front]);
+
+    expect(fronts, everyElement(isNonNegative));
+    expect(water, lessThan(backs.reduce(min)));
+    expect(backs.reduce(max), lessThan(pegs.reduce(min)));
+    expect(pegs.reduce(max), lessThan(fronts.reduce(min)));
+  });
+
+  testWidgets('a ring has the main colour of its group in front and the shade '
+      'of its group behind', (tester) async {
+    final game = await startGame(tester);
+    final colours = {
+      RingGroup.a: (AppColors.ringA, AppColors.ringAShade),
+      RingGroup.b: (AppColors.ringB, AppColors.ringBShade),
+    };
+
+    for (final ring in game.rings) {
+      final (main, shade) = colours[ring.group]!;
+      expect(ring.frontHalf.base, main);
+      expect(ring.backHalf.base, shade);
+    }
   });
 
   testWidgets('every scattering puts the rings near the floor, apart from '

@@ -11,6 +11,8 @@ const _tuning = bool.fromEnvironment('TUNING');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await lockPortrait();
+  // The shell is drawn under the status and navigation bars.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(RingToyApp(params: PhysicsParams()));
 }
 
@@ -30,6 +32,7 @@ class RingToyApp extends StatelessWidget {
       tankOverlayBuilder: _tuning
           ? (game) => TuningPanel(params: params, onChanged: game.applyParams)
           : null,
+      showForceZones: _tuning,
     ),
   );
 }
