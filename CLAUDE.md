@@ -2,6 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Rules
+
+- Communicate with the user in Vietnamese. Use another language only when the user requests it.
+- All generated documents should be saved in the `docs/` folder. If you need to save them elsewhere, ask the user before saving.
+- Limit comments in the code. Only include comments when necessary to explain something the code does not make clear on its own.
+
 ## Project
 
 Ring Toy: a water ring toss toy game (fill pegs with rings by pumping water jets and tilting the phone). Flutter + Flame + Forge2D, Android first (app id `com.xocami.ringtoy`, Dart package `ring_toy`); iOS waits for a Mac (milestone 5). Why this stack: `docs/adr/0001-flutter-flame-forge2d.md`.
