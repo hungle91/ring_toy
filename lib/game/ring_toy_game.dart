@@ -10,6 +10,7 @@ import 'components/ring.dart';
 import 'components/tank.dart';
 import 'jet.dart';
 import 'physics_params.dart';
+import 'tilt.dart';
 
 class RingToyGame extends Forge2DGame {
   RingToyGame(this.params, {Random? random, this.showForceZones = false})
@@ -26,6 +27,8 @@ class RingToyGame extends Forge2DGame {
   late final _pulses = [for (final _ in params.jetXs) Pulse()];
   // By jet index.
   final _heldPumpButtons = <int>{};
+  Xy? _accelerometer;
+  Xy? _filteredTilt;
 
   @override
   Future<void> onLoad() async {
@@ -95,6 +98,14 @@ class RingToyGame extends Forge2DGame {
   /// The pump button of a jet of [PhysicsParams.jetXs] was let go.
   void releasePump(int jetIndex) => _heldPumpButtons.remove(jetIndex);
 
+  /// The latest reading of the accelerometer along the screen, in m/s²: x to
+  /// the right edge of the phone, y to its top edge.
+  void setAccelerometer(Xy reading) => _accelerometer = reading;
+
+  /// The accelerometer is no longer read: the gravity points to the tank
+  /// floor until the next reading.
+  void clearAccelerometer() => _accelerometer = _filteredTilt = null;
+
   /// Scatters the rings near the floor again and stops the pulses.
   void resetRings() {
     for (final (index, spot) in _scatterRings(rings.length).indexed) {
@@ -124,6 +135,7 @@ class RingToyGame extends Forge2DGame {
   @override
   void update(double dt) {
     final step = min(dt, params.maxTimeStep);
+    _setGravity(step);
     if (params.holdToSpray) {
       for (final jetIndex in _heldPumpButtons) {
         _pulses[jetIndex].restart();
@@ -136,6 +148,21 @@ class RingToyGame extends Forge2DGame {
     for (final pulse in _pulses) {
       pulse.advance(step);
     }
+  }
+
+  void _setGravity(double step) {
+    final reading = params.tiltEnabled ? _accelerometer : null;
+    _filteredTilt = reading == null
+        ? null
+        : filterTilt(_filteredTilt, reading, step, params);
+    final tilt = _filteredTilt;
+    final (:x, :y) = tilt == null
+        ? (x: 0.0, y: params.gravity)
+        : tankGravity(tilt, params);
+    final gravity = world.gravity;
+    // Setting the gravity wakes every ring, so an unchanged one is left alone
+    // and the rings can sleep.
+    if (gravity.x != x || gravity.y != y) world.gravity = Vector2(x, y);
   }
 
   void _applyJets() {

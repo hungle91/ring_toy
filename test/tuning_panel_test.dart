@@ -80,7 +80,7 @@ void main() {
   testWidgets('the switch turns hold-to-spray on', (tester) async {
     await pumpPanel(tester);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.widgetWithText(SwitchListTile, 'holdToSpray'));
     await tester.pump();
 
     expect(params.holdToSpray, isTrue);

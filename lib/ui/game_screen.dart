@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/physics_params.dart';
 import '../game/ring_toy_game.dart';
+import '../game/tilt.dart';
 import 'plastic.dart';
 import 'tokens.dart';
 
@@ -22,13 +25,22 @@ class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
     required this.params,
+    this.accelerometer,
     this.tankOverlayBuilder,
     this.showForceZones = false,
   });
 
   final PhysicsParams params;
 
-  final Widget Function(RingToyGame game)? tankOverlayBuilder;
+  /// The readings that tilt the gravity in the tank; see
+  /// [RingToyGame.setAccelerometer]. Listened to only while the app is in the
+  /// foreground and [PhysicsParams.tiltEnabled] is on. Without it, or once it
+  /// gives an error, the gravity points to the tank floor.
+  final Stream<Xy>? accelerometer;
+
+  /// Builds what lies over the tank. To be given [params] and to call
+  /// `onParamsChanged` after changing them.
+  final Widget Function(VoidCallback onParamsChanged)? tankOverlayBuilder;
 
   /// See [RingToyGame.showForceZones].
   final bool showForceZones;
@@ -42,6 +54,65 @@ class _GameScreenState extends State<GameScreen> {
     widget.params,
     showForceZones: widget.showForceZones,
   );
+  late final AppLifecycleListener _lifecycle;
+  late bool _foreground;
+  // The stream gave an error, as it does on a phone without the sensor.
+  var _noAccelerometer = false;
+  StreamSubscription<Xy>? _accelerometer;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (state) {
+        _foreground = _onScreen(state);
+        _listenToAccelerometer();
+      },
+    );
+    _foreground = _onScreen(WidgetsBinding.instance.lifecycleState);
+    _listenToAccelerometer();
+  }
+
+  // An inactive app, under a system dialog for one, is still on screen. The
+  // state is not known before the platform first reports it.
+  static bool _onScreen(AppLifecycleState? state) =>
+      state == null ||
+      state == AppLifecycleState.resumed ||
+      state == AppLifecycleState.inactive;
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _accelerometer?.cancel();
+    super.dispose();
+  }
+
+  void _onParamsChanged() {
+    _game.applyParams();
+    _listenToAccelerometer();
+  }
+
+  /// Listens to the accelerometer, or stops listening, as the app and the
+  /// tilt switch now ask.
+  void _listenToAccelerometer() {
+    if (_foreground && widget.params.tiltEnabled && !_noAccelerometer) {
+      _accelerometer ??= widget.accelerometer?.listen(
+        _game.setAccelerometer,
+        onError: (_) {
+          _noAccelerometer = true;
+          _stopAccelerometer();
+        },
+      );
+    } else {
+      _stopAccelerometer();
+    }
+  }
+
+  void _stopAccelerometer() {
+    _accelerometer?.cancel();
+    _accelerometer = null;
+    _game.clearAccelerometer();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +154,7 @@ class _GameScreenState extends State<GameScreen> {
                       child: _TankWindow(
                         aspectRatio: params.tankWidth / params.tankHeight,
                         game: GameWidget(game: _game),
-                        overlay: tankOverlayBuilder?.call(_game),
+                        overlay: tankOverlayBuilder?.call(_onParamsChanged),
                       ),
                     ),
                   ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flame/game.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
+import 'package:ring_toy/game/tilt.dart';
 import 'package:ring_toy/ui/game_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
 import 'package:ring_toy/ui/tuning_panel.dart';
@@ -40,8 +42,8 @@ void main() {
       tester,
       GameScreen(
         params: params,
-        tankOverlayBuilder: (game) =>
-            TuningPanel(params: params, onChanged: game.applyParams),
+        tankOverlayBuilder: (onParamsChanged) =>
+            TuningPanel(params: params, onChanged: onParamsChanged),
       ),
     );
 
@@ -61,8 +63,8 @@ void main() {
       tester,
       GameScreen(
         params: params,
-        tankOverlayBuilder: (game) =>
-            TuningPanel(params: params, onChanged: game.applyParams),
+        tankOverlayBuilder: (onParamsChanged) =>
+            TuningPanel(params: params, onChanged: onParamsChanged),
       ),
     );
     final ring = game.rings.single;
@@ -223,5 +225,140 @@ void main() {
       await tester.pump(frame);
     }
     expect(ring.body.position.y, closeTo(restingY, 0.05));
+  });
+
+  group('the accelerometer', () {
+    late StreamController<Xy> accelerometer;
+    setUp(() => accelerometer = StreamController.broadcast());
+    tearDown(() => accelerometer.close());
+
+    // The app passes through every state on its way to the background and
+    // back.
+    const toBackground = [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ];
+    const toForeground = [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ];
+
+    Future<void> pass(WidgetTester tester, List<AppLifecycleState> states) {
+      states.forEach(tester.binding.handleAppLifecycleStateChanged);
+      return tester.pump();
+    }
+
+    testWidgets('tilts the gravity in the tank', (tester) async {
+      final game = await pumpScreen(
+        tester,
+        GameScreen(
+          params: PhysicsParams(),
+          accelerometer: accelerometer.stream,
+        ),
+      );
+
+      accelerometer.add((x: 9.80665, y: 0));
+      await tester.pump(frame);
+      await tester.pump(frame);
+
+      expect(game.world.gravity.x, closeTo(-8, 0.01));
+      expect(game.world.gravity.y, closeTo(0, 0.01));
+    });
+
+    testWidgets('is let go while the app is in the background and listened '
+        'to again when the app comes back', (tester) async {
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await pass(tester, [AppLifecycleState.resumed]);
+      final params = PhysicsParams();
+      final game = await pumpScreen(
+        tester,
+        GameScreen(params: params, accelerometer: accelerometer.stream),
+      );
+      accelerometer.add((x: 9.80665, y: 0));
+      await tester.pump(frame);
+      expect(accelerometer.hasListener, isTrue);
+
+      await pass(tester, toBackground);
+      expect(accelerometer.hasListener, isFalse);
+
+      await pass(tester, toForeground);
+      expect(accelerometer.hasListener, isTrue);
+      // The reading from before the pause is forgotten.
+      await tester.pump(frame);
+      expect(game.world.gravity, Vector2(0, params.gravity));
+    });
+
+    testWidgets('is let go when the screen closes', (tester) async {
+      await pumpScreen(
+        tester,
+        GameScreen(
+          params: PhysicsParams(),
+          accelerometer: accelerometer.stream,
+        ),
+      );
+      expect(accelerometer.hasListener, isTrue);
+
+      await tester.pumpWidget(const SizedBox());
+
+      expect(accelerometer.hasListener, isFalse);
+    });
+
+    testWidgets('is listened to only while the tilt switch of the tuning '
+        'panel is on', (tester) async {
+      final params = PhysicsParams()..tiltEnabled = false;
+      final game = await pumpScreen(
+        tester,
+        GameScreen(
+          params: params,
+          accelerometer: accelerometer.stream,
+          tankOverlayBuilder: (onParamsChanged) =>
+              TuningPanel(params: params, onChanged: onParamsChanged),
+        ),
+      );
+      expect(accelerometer.hasListener, isFalse);
+      await tester.tap(find.text('Chỉnh'));
+      await tester.pump();
+      final tiltSwitch = find.widgetWithText(SwitchListTile, 'tiltEnabled');
+      await tester.ensureVisible(tiltSwitch);
+      await tester.pump();
+
+      await tester.tap(tiltSwitch);
+      await tester.pump();
+      expect(accelerometer.hasListener, isTrue);
+
+      accelerometer.add((x: 9.80665, y: 0));
+      await tester.pump(frame);
+      await tester.tap(tiltSwitch);
+      await tester.pump(frame);
+      expect(accelerometer.hasListener, isFalse);
+      expect(game.world.gravity, Vector2(0, params.gravity));
+    });
+
+    testWidgets('of a phone that has none leaves the gravity pointing to the '
+        'tank floor', (tester) async {
+      final params = PhysicsParams();
+      final game = await pumpScreen(
+        tester,
+        GameScreen(params: params, accelerometer: accelerometer.stream),
+      );
+
+      accelerometer.addError(Exception('NO_SENSOR'));
+      await tester.pump(frame);
+
+      expect(tester.takeException(), isNull);
+      expect(accelerometer.hasListener, isFalse);
+      expect(game.world.gravity, Vector2(0, params.gravity));
+
+      await pass(tester, [AppLifecycleState.resumed]);
+      await pass(tester, toBackground);
+      await pass(tester, toForeground);
+      expect(accelerometer.hasListener, isFalse);
+    });
   });
 }
