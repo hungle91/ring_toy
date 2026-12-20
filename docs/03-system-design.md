@@ -15,7 +15,7 @@ Phiên bản dưới đây là bản mới nhất trên pub.dev vào ngày 20/12
 | SDK | Flutter, Dart | 3.50.1, 3.14.0 | Mốc 1 |
 | Widget Material | `material_ui`, mặc định của `flutter create` từ Flutter 3.50 | 1.14.0 | Mốc 1 |
 | Game engine | `flame` | 1.38.2 | Mốc 1 |
-| Vật lý 2D | `flame_forge2d` (kéo theo `forge2d` 0.15) | 0.20.0 | Mốc 1 |
+| Vật lý 2D | `flame_forge2d` (kéo theo `forge2d` 0.15, binding FFI tới Box2D v3 viết bằng C) | 0.20.0 | Mốc 1 |
 | Gia tốc kế | `sensors_plus` | 7.1.1 | Mốc 1 |
 | Âm thanh | `flame_audio` | 2.12.2 | Mốc 1 |
 | Rung | `HapticFeedback` có sẵn của Flutter | không cần gói | Mốc 1 |
@@ -34,7 +34,7 @@ Quyết định này đã chốt và được ghi ở [ADR 0001](adr/0001-flutte
 
 | Tiêu chí | Flutter + Flame + Forge2D | Unity |
 | --- | --- | --- |
-| Vật lý 2D cho khoảng 12 vật thể | Đủ dùng; Forge2D là bản Dart của Box2D | Mạnh hơn mức cần |
+| Vật lý 2D cho khoảng 12 vật thể | Đủ dùng; Forge2D gọi thẳng Box2D v3 native | Mạnh hơn mức cần |
 | Chỉnh cảm giác | Bảng thanh trượt trong app, chỉnh ngay trên máy thật | Chỉnh trực quan trong Editor, nhưng nghiêng máy và rung không thử được trong Editor |
 | Làm việc với Claude Code | Toàn bộ là code | Nhiều thao tác trong Editor |
 | Dung lượng app | Nhỏ hơn | Lớn hơn |
@@ -87,6 +87,7 @@ assets/
   fonts/                     Nunito                                           (mốc 2)
 test/
   jet_test.dart, tilt_test.dart, peg_detection_test.dart                     (mốc 1)
+  ring_toy_game_test.dart    Mô phỏng vật lý thật, không cần màn hình         (mốc 1)
   classic_mode_test.dart, storage_test.dart                                  (mốc 2)
 ```
 
@@ -98,11 +99,11 @@ Trong mốc 1, `main.dart` mở thẳng `game_screen.dart`.
 
 **Ba hàm thuần.** `jet.dart`, `tilt.dart` và `peg_detection.dart` không phụ thuộc Flame, Forge2D hay cảm biến; chúng chỉ nhận số và trả số. Đây là nơi chứa mọi công thức của spec, và là phần được test tự động.
 
-- `jet.dart`: nhận vị trí một điểm, vị trí vòi, thời gian từ lúc bấm và các thông số; trả về gia tốc tại điểm đó.
+- `jet.dart`: nhận vị trí một điểm, vị trí vòi, thời gian từ lúc bấm và các thông số; trả về gia tốc tại điểm đó. File này cũng chứa lớp `Pulse`, giữ thời gian đã trôi và độ mạnh của nhịp bơm ở một vòi. Mỗi vòi chỉ có một `Pulse`, nên bấm lại là bắt đầu lại từ đầu và lực không cộng dồn.
 - `tilt.dart`: nhận số đọc gia tốc kế và trạng thái bộ lọc; trả về vectơ trọng lực trong bể.
 - `peg_detection.dart`: nhận hai tâm mép vòng và hai đầu trục cọc; trả về vòng có ở trên cọc hay không. Phần đếm 0,3 giây liên tục nằm trong lớp game.
 
-**Thông số.** `physics_params.dart` là một lớp duy nhất chứa mọi con số trong bảng “Thông số khởi điểm” của spec, cùng vị trí cọc và vòi. Không con số vật lý nào được viết ở nơi khác.
+**Thông số.** `physics_params.dart` là một lớp duy nhất chứa mọi con số trong bảng “Thông số khởi điểm” của spec, cùng vị trí cọc và vòi. Không con số vật lý nào được viết ở nơi khác. Lớp này còn giữ vài con số không thuộc bảng của spec vì chúng không đổi cảm giác chơi: độ dày thành bể, mật độ vòng, bước thời gian tối đa và tọa độ thả vòng.
 
 **Bảng chỉnh thông số.** Bật bằng cờ lúc build, `--dart-define=TUNING=true`, nên chạy được ở cả bản debug lẫn bản profile. Bản phát hành không bật cờ này và không chứa bảng chỉnh. Việc chỉnh cảm giác và đo khung hình làm ở bản profile, vì bản debug của Flutter chậm hơn bản thật. Mỗi thông số có một thanh trượt, thay đổi có hiệu lực ngay. Có một công tắc đổi giữa nhịp bơm theo lần bấm và phun liên tục khi giữ, một công tắc tắt nghiêng máy, và một nút chép toàn bộ giá trị hiện tại ra clipboard dạng JSON. Khi đã ưng, giá trị được dán lại thành giá trị mặc định trong `physics_params.dart`.
 
@@ -171,6 +172,7 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 | Loại | Phạm vi | Chạy bằng |
 | --- | --- | --- |
 | Test tự động | Ba hàm thuần, luật của từng chế độ, đọc ghi kỷ lục. Ứng với tiêu chí 1 đến 6, 14 và 15 của spec. | `flutter test` |
+| Mô phỏng không màn hình | Lớp game chạy trên Box2D thật trong `flutter test`: vòng không lọt ra ngoài bể, thời gian rơi của tiêu chí 7, nhịp bơm đẩy và lộn vòng. Test này bắt lỗi khi đổi thông số, không thay cho việc thử tay. | `flutter test` |
 | Thử tay trên máy thật | Cảm giác, nghiêng máy, rung, độ trễ âm thanh, hiệu năng. Ứng với tiêu chí 7 đến 13 của spec. | Danh sách kiểm trong spec |
 
 Mỗi ticket làm trên một nhánh riêng và mở PR vào `main`. Một workflow GitHub Actions chạy `flutter analyze` và `flutter test` trên mỗi PR và mỗi lần push lên `main`. Trước mỗi commit, hai lệnh này cũng được chạy trên máy phát triển.
@@ -181,7 +183,12 @@ Cảm giác chơi không test tự động được. Máy ảo không có gia t�
 
 | Điểm | Tình trạng | Khi nào xử lý |
 | --- | --- | --- |
-| Tài liệu này chưa đối chiếu với API của `flame_forge2d` 0.20 | Phần đổi trọng lực lúc đang chạy và cách tạo thân hai mép cần đọc tài liệu của gói | Lát đầu tiên của mốc 1 |
+| Đối chiếu với API của `flame_forge2d` 0.20 | Đã xong ở lát đầu. Thân hai mép là một `BodyDef` với hai hình `Circle`. Trọng lực đổi lúc đang chạy bằng setter `Forge2DWorld.gravity`, setter này đánh thức mọi thân | Xong |
+| `forge2d` 0.15 là thư viện C, build bằng hook lúc compile | Build Android cần NDK, build iOS cần Xcode. `flutter test` cần trình biên dịch C trên máy chạy test; máy phát triển và CI đều đã có | Kiểm lại phần iOS ở mốc 5 |
+| Thế giới vật lý native không tự giải phóng | Lớp game hủy nó trong `onDispose`. Hot restart bỏ qua bước này nên rò một thế giới mỗi lần; Box2D cho tối đa 128 thế giới trong một tiến trình. Gặp lỗi tạo thế giới thì chạy lại app | Chỉ ảnh hưởng lúc phát triển |
+| Bước thời gian đi theo khung hình | Chỉ chặn trên ở 1/30 giây, không dùng bước cố định. Cùng một nhịp bơm đẩy vòng lên 6,3 đơn vị ở 30 khung hình mỗi giây, 5,9 ở 60 và 5,7 ở 120 (đo trong mô phỏng không màn hình, độ lệch ngẫu nhiên tắt) | Ticket đo khung hình của mốc 1 |
+| Mặc định của Box2D được giữ nguyên | 4 bước con mỗi khung hình, thân đứng yên thì ngủ, va chạm chậm hơn 1 đơn vị/giây không nảy. Các số này không nằm trong lớp thông số | Xem lại nếu việc chỉnh thông số cần tới |
+| `ChainDef` của Box2D v3 chỉ va chạm một phía | Thành bể dùng bốn hộp dày, không dùng chuỗi đoạn thẳng | Lưu ý khi thêm vật cản tĩnh |
 | Độ trễ của `flame_audio` trên Android | Chưa đo. Nếu tiếng “bụp” trễ thấy rõ thì đổi sang gói âm thanh độ trễ thấp | Trong mốc 1 |
 | `HapticFeedback` chỉ có vài mức rung cố định | Nếu ba mức không đủ phân biệt thì thêm một gói rung | Trong mốc 1 |
 | Màn hình tự tắt khi người chơi chỉ nghiêng máy | Chưa kiểm tra. Nếu xảy ra thì thêm một gói giữ màn hình sáng | Trong mốc 1 |

@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ring Toy: a water ring toss toy game (fill pegs with rings by pumping water jets and tilting the phone). Flutter + Flame + Forge2D, Android first (app id `com.xocami.ringtoy`, Dart package `ring_toy`); iOS waits for a Mac (milestone 5). Why this stack: `docs/adr/0001-flutter-flame-forge2d.md`.
 
-The code is still a scaffold (`lib/main.dart` only locks portrait). The design docs in `docs/` are the source of truth for what to build; they are written in Vietnamese:
+The code is at the first milestone-1 slice: tank, three rings and the left pump button. The design docs in `docs/` are the source of truth for what to build; they are written in Vietnamese:
 
 - `docs/01-product-brief.md`: scope, the five MVP milestones and the milestone 1 sign-off conditions. A milestone starts only after the previous one is signed off.
 - `docs/02-game-spec.md`: rules, physics model, starting parameters, acceptance criteria (numbered; referenced by issues and tests).
