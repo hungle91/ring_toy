@@ -180,7 +180,7 @@ Hình chữ nhật tỉ lệ 10:16, bo góc `radius.lg`, khung `color.shell.edge
 
 ### Vòng và cọc
 
-- **Vòng:** vẽ thành hình elip dẹt có lỗ ở giữa, như nhìn từ hơi cao, nên elip cao hơn thân va chạm. Vòng được cắt theo trục dài thành hai nửa; đường cắt không có viền. Nửa sau chỉ tô màu `shade` của nhóm và có viền `color.outline`. Nửa trước vẽ đủ cách vẽ nhựa trong, với màu chính của nhóm và cạnh tối màu `shade`. Khi vòng xoay quá một phần tư vòng, hình được vẽ xoay ngược lại nửa vòng: đường viền không đổi, và nửa sau luôn là nửa ở trên.
+- **Vòng:** vẽ thành hình elip dẹt có lỗ ở giữa, như nhìn từ hơi cao, nên elip cao hơn thân va chạm: nửa trục đứng của elip là 0,3 đơn vị bể, của lỗ là 0,1, chốt sau khi thử trên điện thoại thật. Vòng được cắt theo trục dài thành hai nửa; đường cắt không có viền. Nửa sau chỉ tô màu `shade` của nhóm và có viền `color.outline`. Nửa trước vẽ đủ cách vẽ nhựa trong, với màu chính của nhóm và cạnh tối màu `shade`. Khi vòng xoay quá một phần tư vòng, hình được vẽ xoay ngược lại nửa vòng: đường viền không đổi, và nửa sau luôn là nửa ở trên.
 - **Cọc:** màu `color.peg.neutral`, hoặc màu của nhóm ở Xếp màu; vẽ theo cách vẽ nhựa trong nhưng không có cạnh tối, vì cọc không có màu `shade`; viền `color.outline`; đầu bo tròn.
 - Thứ tự vẽ: nửa sau của vòng, cọc, nửa trước của vòng.
 
@@ -274,7 +274,6 @@ Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên
 
 ## Những gì chưa có
 
-- Nước, vòng, cọc và nút bơm đã được vẽ bằng code nhưng chưa được nhìn trên điện thoại thật. Chiều cao elip của vòng chưa được chốt.
 - Màu chưa được nhìn thử trên màn hình điện thoại ngoài trời.
 - Chưa có ảnh nào từ Asset House: vỏ máy, hình minh họa của thẻ chế độ, nền màn hình chính, biểu tượng app và ảnh cho trang store đều chưa được tạo.
 - `docs/credits.md` chưa có; file này được tạo cùng asset đầu tiên.
