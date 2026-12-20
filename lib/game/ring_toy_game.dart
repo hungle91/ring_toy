@@ -5,6 +5,8 @@ import 'package:flame/components.dart' show Anchor, Component;
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 
+import '../services/audio.dart';
+import '../services/haptics.dart';
 import 'components/body_params.dart';
 import 'components/bubbles.dart';
 import 'components/peg.dart';
@@ -13,14 +15,30 @@ import 'components/tank.dart';
 import 'jet.dart';
 import 'peg_detection.dart';
 import 'physics_params.dart';
+import 'tach.dart';
 import 'tilt.dart';
 
 class RingToyGame extends Forge2DGame {
-  RingToyGame(this.params, {Random? random, this.showForceZones = false})
-    : _random = random ?? Random(),
-      super(gravity: Vector2(0, params.gravity));
+  RingToyGame(
+    this.params, {
+    Random? random,
+    this.showForceZones = false,
+    this.audio,
+    this.haptics,
+  }) : _random = random ?? Random(),
+       super(
+         world: Forge2DWorld(
+           gravity: Vector2(0, params.gravity),
+           definition: WorldDef(hitEventThreshold: params.hitEventThreshold),
+           contactEventsDispatcher: _RimHits(),
+         ),
+       );
 
   final PhysicsParams params;
+
+  /// Without them the game is silent and does not vibrate.
+  final Audio? audio;
+  final Haptics? haptics;
 
   /// Outlines where each jet pushes, for tuning the force zones.
   final bool showForceZones;
@@ -39,6 +57,7 @@ class RingToyGame extends Forge2DGame {
   final _heldPumpButtons = <int>{};
   Xy? _accelerometer;
   Xy? _filteredTilt;
+  final _tachLimiter = TachLimiter();
 
   @override
   Future<void> onLoad() async {
@@ -100,6 +119,8 @@ class RingToyGame extends Forge2DGame {
   /// The pump button of a jet of [PhysicsParams.jetXs] went down: starts a
   /// pulse.
   void pump(int jetIndex) {
+    audio?.bup();
+    haptics?.light();
     _heldPumpButtons.add(jetIndex);
     _pulses[jetIndex].press(
       pulseStrength(_random.nextDouble(), params.pulseStrengthSpread),
@@ -161,6 +182,9 @@ class RingToyGame extends Forge2DGame {
     // to those of the next frame.
     if (step > 0) _applyJets();
     super.update(step);
+    final hits = (world.contactEventsDispatcher as _RimHits).speeds;
+    final tach = _tachLimiter.next(step, hits, params);
+    if (tach != null) audio?.tach(tach);
     for (final pulse in _pulses) {
       pulse.advance(step);
     }
@@ -179,11 +203,14 @@ class RingToyGame extends Forge2DGame {
         ),
       );
       if (onPeg) {
-        _secondsOnPeg.update(
-          ring,
-          (seconds) => seconds + step,
-          ifAbsent: () => step,
-        );
+        final before = _secondsOnPeg[ring];
+        final seconds = (before ?? 0) + step;
+        _secondsOnPeg[ring] = seconds;
+        final wasCounted = before != null && before >= params.pegConfirmTime;
+        if (seconds >= params.pegConfirmTime && !wasCounted) {
+          audio?.cach();
+          haptics?.medium();
+        }
       } else {
         _secondsOnPeg.remove(ring);
       }
@@ -234,6 +261,22 @@ class RingToyGame extends Forge2DGame {
   void onDispose() {
     world.physicsWorld.destroy();
     super.onDispose();
+  }
+}
+
+/// Keeps the speed of every hit of a rim on a peg or the tank in the last
+/// physics step. Only the rims report hits.
+class _RimHits extends ContactEventsDispatcher {
+  var speeds = <double>[];
+
+  @override
+  void dispatch(ContactEvents contactEvents, SensorEvents sensorEvents) {
+    super.dispatch(contactEvents, sensorEvents);
+    speeds = [
+      for (final hit in contactEvents.hit)
+        if (hit.shapeA.userData is! Ring || hit.shapeB.userData is! Ring)
+          hit.approachSpeed,
+    ];
   }
 }
 

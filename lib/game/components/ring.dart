@@ -87,7 +87,12 @@ class Ring extends BodyComponent {
 
   @override
   Body createBody() {
-    final definition = ShapeDef(density: params.ringDensity);
+    // The rims report their hits, for the tach; see RingToyGame.
+    final definition = ShapeDef(
+      density: params.ringDensity,
+      enableHitEvents: true,
+      userData: this,
+    );
     final body = world.createBody(
       BodyDef(type: BodyType.dynamic, position: spawn),
     );

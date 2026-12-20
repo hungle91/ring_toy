@@ -9,6 +9,8 @@ import 'package:ring_toy/game/components/ring.dart';
 import 'package:ring_toy/game/components/tank.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
+import 'package:ring_toy/services/audio.dart';
+import 'package:ring_toy/services/haptics.dart';
 import 'package:ring_toy/ui/tokens.dart';
 
 import 'game_loading.dart';
@@ -52,6 +54,35 @@ class CircleCanvas implements Canvas {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
+/// Keeps the sounds it is asked to play, in order.
+class FakeAudio implements Audio {
+  final played = <String>[];
+  final tachVolumes = <double>[];
+
+  @override
+  void bup() => played.add('bup');
+
+  @override
+  void tach(double volume) {
+    played.add('tach');
+    tachVolumes.add(volume);
+  }
+
+  @override
+  void cach() => played.add('cach');
+}
+
+/// Keeps the vibrations it is asked to play, in order.
+class FakeHaptics implements Haptics {
+  final played = <String>[];
+
+  @override
+  void light() => played.add('light');
+
+  @override
+  void medium() => played.add('medium');
+}
+
 /// Starts a game. With [rings], it holds one ring lying at each of those
 /// spots instead of the scattered ones.
 Future<RingToyGame> startGame(
@@ -59,10 +90,17 @@ Future<RingToyGame> startGame(
   PhysicsParams? params,
   Random? random,
   List<Vector2>? rings,
+  Audio? audio,
+  Haptics? haptics,
 }) async {
   params ??= PhysicsParams();
   if (rings != null) params.ringCount = rings.length;
-  final game = RingToyGame(params, random: random);
+  final game = RingToyGame(
+    params,
+    random: random,
+    audio: audio,
+    haptics: haptics,
+  );
   await tester.pumpWidget(GameWidget(key: ObjectKey(game), game: game));
   await pumpUntilLoaded(tester, game);
   if (rings != null) {
@@ -865,5 +903,75 @@ void main() {
         inInclusiveRange(AppBubble.smallest * 0.4, AppBubble.largest),
       );
     }
+  });
+
+  testWidgets('a pump button going down plays one bup and one light '
+      'vibration', (tester) async {
+    final audio = FakeAudio();
+    final haptics = FakeHaptics();
+    // Out of reach of both jets, so that no rim hits anything.
+    final game = await startGame(
+      tester,
+      audio: audio,
+      haptics: haptics,
+      rings: [Vector2(5, lyingY)],
+    );
+    run(game, 1);
+    audio.played.clear();
+
+    game.pump(0);
+    run(game, 1);
+    game.releasePump(0);
+
+    expect(audio.played, ['bup']);
+    expect(haptics.played, ['light']);
+  });
+
+  testWidgets('a ring that becomes counted plays one cach and one medium '
+      'vibration, and again after it left the peg and came back', (
+    tester,
+  ) async {
+    final audio = FakeAudio();
+    final haptics = FakeHaptics();
+    final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+    final game = await startGame(
+      tester,
+      audio: audio,
+      haptics: haptics,
+      rings: [aroundPeg],
+    );
+    int caches() => audio.played.where((sound) => sound == 'cach').length;
+
+    run(game, 1);
+    expect(caches(), 1);
+    expect(haptics.played, ['medium']);
+
+    game.rings[0].moveTo(atTheTop);
+    run(game, 1);
+    expect(game.countedRings.value, 0);
+    expect(caches(), 1);
+
+    game.rings[0].moveTo(aroundPeg);
+    run(game, 1);
+    expect(caches(), 2);
+    expect(haptics.played, ['medium', 'medium']);
+  });
+
+  testWidgets('a ring that sinks onto the floor plays a tach, and none once '
+      'it lies still', (tester) async {
+    final audio = FakeAudio();
+    final game = await startGame(tester, audio: audio, rings: [atTheTop]);
+
+    secondsToSink(game);
+    run(game, 0.5);
+    expect(audio.tachVolumes, isNotEmpty);
+    expect(
+      audio.tachVolumes,
+      everyElement(allOf(greaterThan(0), lessThanOrEqualTo(1))),
+    );
+
+    audio.tachVolumes.clear();
+    run(game, 2);
+    expect(audio.tachVolumes, isEmpty);
   });
 }
