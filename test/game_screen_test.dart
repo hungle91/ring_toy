@@ -51,6 +51,49 @@ void main() {
     expect(find.text('Thả lại').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('the position sliders of the tuning panel move a jet and a peg '
+      'in the tank', (tester) async {
+    final params = PhysicsParams()..ringCount = 1;
+    final game = await pumpScreen(
+      tester,
+      GameScreen(
+        params: params,
+        tankOverlayBuilder: (game) =>
+            TuningPanel(params: params, onChanged: game.applyParams),
+      ),
+    );
+    final ring = game.rings.single;
+    final middle = params.tankWidth / 2;
+    // Between the pegs, out of reach of both jets.
+    ring.moveTo(Vector2(middle, params.lyingRingY));
+    await tester.tap(find.text('Chỉnh'));
+    await tester.pump();
+
+    Future<void> slideToTheMiddle(String name) async {
+      final slider = find.descendant(
+        of: find.byKey(ValueKey(name)),
+        matching: find.byType(Slider),
+      );
+      await tester.ensureVisible(slider);
+      await tester.pump();
+      await tester.tap(slider);
+      await tester.pump();
+    }
+
+    await slideToTheMiddle('jetXs[0]');
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('Bơm trái')),
+    );
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(frame);
+    }
+    await gesture.up();
+    expect(params.lyingRingY - ring.body.position.y, greaterThan(1));
+
+    await slideToTheMiddle('pegXs[0]');
+    expect(game.pegs[0].body.position.x, closeTo(middle, 0.1));
+  });
+
   testWidgets('holding Bơm trái in hold-to-spray mode lifts the ring until '
       'the button is let go', (tester) async {
     final params = PhysicsParams()
