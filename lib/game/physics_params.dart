@@ -57,6 +57,10 @@ class PhysicsParams {
   // means one pulse per press.
   bool holdToSpray = false;
 
+  // Off means the gravity points to the tank floor however the phone is held.
+  bool tiltEnabled = true;
+  double tiltFilterTimeConstant = 0.1;
+
   List<double> pegXs = [4, 6];
   List<double> jetXs = [2, 8];
 
@@ -128,6 +132,13 @@ class PhysicsParams {
       () => pulseStrengthSpread,
       (v) => pulseStrengthSpread = v,
     ),
+    Tunable(
+      'tiltFilterTimeConstant',
+      0,
+      0.5,
+      () => tiltFilterTimeConstant,
+      (v) => tiltFilterTimeConstant = v,
+    ),
     for (var index = 0; index < pegXs.length; index++)
       Tunable(
         'pegXs[$index]',
@@ -148,6 +159,7 @@ class PhysicsParams {
 
   late final toggles = <Toggle>[
     Toggle('holdToSpray', () => holdToSpray, (v) => holdToSpray = v),
+    Toggle('tiltEnabled', () => tiltEnabled, (v) => tiltEnabled = v),
   ];
 
   /// The current value of everything the tuning panel can change, keyed by

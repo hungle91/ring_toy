@@ -452,6 +452,62 @@ void main() {
     }
   });
 
+  testWidgets('a phone tilted to the left makes a sleeping ring drift to the '
+      'left wall', (tester) async {
+    // Left of the pegs, so that none is in the way.
+    final game = await startGame(tester, rings: [Vector2(3, lyingY)]);
+    final ring = game.rings.single;
+    run(game, 5);
+    expect(ring.body.isAwake, isFalse);
+
+    // 30 degrees to the left.
+    game.setAccelerometer((x: 4.9, y: 8.5));
+    run(game, 0.5);
+    expect(game.world.gravity.x, closeTo(-4, 0.1));
+    expect(game.world.gravity.y, closeTo(6.93, 0.1));
+    run(game, 10);
+
+    expect(ring.body.position.x, lessThan(1));
+  });
+
+  testWidgets('the gravity follows the phone through the tilt filter', (
+    tester,
+  ) async {
+    final game = await startGame(tester, rings: [atTheTop]);
+    game.setAccelerometer((x: 0, y: 9.80665));
+    run(game, frame);
+    expect(game.world.gravity.x, 0);
+
+    game.setAccelerometer((x: 9.80665, y: 0));
+    run(game, 0.1);
+
+    // One time constant after the phone was laid on its left edge.
+    expect(game.world.gravity.x, closeTo(-8 * 0.632, 0.1));
+  });
+
+  testWidgets('with tilt turned off the gravity points to the tank floor '
+      'however the phone is held', (tester) async {
+    final params = PhysicsParams()..tiltEnabled = false;
+    final game = await startGame(tester, params: params, rings: [atTheTop]);
+
+    game.setAccelerometer((x: 9.80665, y: -9.80665));
+    run(game, 1);
+
+    expect(game.world.gravity, Vector2(0, params.gravity));
+  });
+
+  testWidgets('without a reading of the accelerometer the gravity points to '
+      'the tank floor', (tester) async {
+    final game = await startGame(tester, rings: [atTheTop]);
+    game.setAccelerometer((x: 9.80665, y: 0));
+    run(game, 1);
+
+    game.clearAccelerometer();
+    run(game, frame);
+
+    expect(game.world.gravity, Vector2(0, game.params.gravity));
+  });
+
   testWidgets('a jet pushes from the place that its slider gives it', (
     tester,
   ) async {
