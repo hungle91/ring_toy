@@ -40,6 +40,18 @@ class FixedRandom implements Random {
   int nextInt(int max) => throw UnimplementedError();
 }
 
+/// A canvas that keeps the radius of every circle drawn on it.
+class CircleCanvas implements Canvas {
+  final radii = <double>[];
+
+  @override
+  void drawCircle(Offset center, double radius, Paint paint) =>
+      radii.add(radius);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
 /// Starts a game. With [rings], it holds one ring lying at each of those
 /// spots instead of the scattered ones.
 Future<RingToyGame> startGame(
@@ -832,5 +844,26 @@ void main() {
     game.resetRings();
 
     expect(game.bubbles.positions, isEmpty);
+  });
+
+  testWidgets('bubbles are drawn 4 to 12 logical pixels wide, however big '
+      'the tank is on screen', (tester) async {
+    final game = await startGame(tester);
+    final params = game.params;
+    // The tank fills the height of the default 800 x 600 test screen.
+    final pixelsPerUnit = 600 / params.tankHeight;
+    game.pump(0);
+    run(game, frame);
+
+    final canvas = CircleCanvas();
+    game.bubbles.render(canvas);
+
+    expect(canvas.radii, isNotEmpty);
+    for (final radius in canvas.radii) {
+      expect(
+        2 * radius * pixelsPerUnit,
+        inInclusiveRange(AppBubble.smallest * 0.4, AppBubble.largest),
+      );
+    }
   });
 }

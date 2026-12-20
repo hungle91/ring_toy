@@ -86,7 +86,9 @@ class Bubbles extends Component with HasGameReference {
 
   @override
   void render(Canvas canvas) {
-    final unitsPerPixel = 1 / game.camera.viewfinder.zoom;
+    // The scale the tank is drawn at. The zoom of a Forge2D viewfinder leaves
+    // out its metersToPixels.
+    final unitsPerPixel = 1 / game.camera.viewfinder.transform.scale.x;
     _outline.strokeWidth = AppStroke.bubble * unitsPerPixel;
     for (final bubble in _bubbles) {
       final progress = bubble.age / bubble.life;
