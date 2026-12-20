@@ -1,8 +1,8 @@
 # Ring Toy: Phát hành và tuân thủ
 
-20/12/2026 · Trạng thái: bản nháp, viết trước bản thử cảm giác
+20/12/2026 · Trạng thái: bản nháp, đã sửa theo kế hoạch build năm mốc
 
-Tài liệu này chốt sản phẩm mua trong app, quy tắc quảng cáo, và danh sách việc phải xong trước khi nộp lên Google Play và App Store.
+Tài liệu này chốt sản phẩm mua trong app, quy tắc quảng cáo, và danh sách việc phải xong trước khi nộp lên Google Play và App Store. Android phát hành trước, ở mốc 4. iOS phát hành sau, ở mốc 5, khi có máy Mac để build.
 
 Chính sách của store thay đổi thường xuyên. Các yêu cầu có ghi nguồn đã được tra vào ngày 20/12/2026; mọi yêu cầu cần được kiểm tra lại ngay trước khi nộp.
 
@@ -25,7 +25,7 @@ Chính sách của store thay đổi thường xuyên. Các yêu cầu có ghi n
 | Loại | Mua một lần, không tiêu hao (non-consumable) |
 | Giá gốc | 2,99 USD; các nước khác theo bảng giá tự quy đổi của store |
 | Tên hiển thị | Bản đầy đủ / Full version |
-| Mô tả | Gỡ toàn bộ quảng cáo và mở kiểu máy Xếp màu / Remove all ads and unlock Color Match |
+| Mô tả | Gỡ toàn bộ quảng cáo và mở chế độ Xếp màu / Remove all ads and unlock Color Match |
 
 Quy tắc:
 
@@ -107,21 +107,31 @@ Quy tắc viết:
 - Không dùng ảnh chụp đồ chơi thật.
 - Không nêu tên game đối thủ.
 
-Tài nguyên cần chuẩn bị: biểu tượng app, ảnh nổi bật 1024 × 500 cho Google Play, ít nhất 4 ảnh chụp màn hình điện thoại cho mỗi store (màn hình chơi, vòng vào cọc, màn hình chính, Xếp màu), mô tả đầy đủ bằng hai ngôn ngữ. Kích thước ảnh chụp màn hình mà App Store yêu cầu cần xem lại lúc nộp.
+Tài nguyên cần chuẩn bị, làm bằng Asset House theo [04-design-system.md](04-design-system.md): biểu tượng app, ảnh nổi bật 1024 × 500 cho Google Play, ít nhất 4 ảnh chụp màn hình điện thoại cho mỗi store (màn hình chơi, vòng vào cọc, màn hình chính, Xếp màu), mô tả đầy đủ bằng hai ngôn ngữ. Kích thước ảnh chụp màn hình mà App Store yêu cầu cần xem lại lúc nộp.
+
+## Việc làm được ngay
+
+Bốn việc dưới đây không phụ thuộc code và có thời gian chờ, nên được làm song song với mốc 1. Mỗi việc là một issue `ready-for-human`.
+
+- Tra nhãn hiệu “Ring Toy” trên cơ sở dữ liệu của USPTO, WIPO và Cục Sở hữu trí tuệ Việt Nam. Nếu tên bị vướng thì đổi tên trước khi làm biểu tượng và trang store.
+- Kiểm tra tài khoản Google Play của Xocami có thuộc diện phải thử nghiệm kín 12 người trong 14 ngày hay không.
+- Tạo trang chính sách riêng tư và đặt file `app-ads.txt` trên website của Xocami.
+- Hoàn tất thỏa thuận Paid Apps, thông tin thuế và ngân hàng trên App Store Connect.
 
 ## Việc phải xong trước khi nộp
 
 ### Chung
 
-- [ ] Bản thử đã đạt cổng dừng trong [01-product-brief.md](01-product-brief.md).
-- [ ] 13 tiêu chí nghiệm thu trong [02-game-spec.md](02-game-spec.md) đều đạt.
+- [ ] Mốc 1, mốc 2 và mốc 3 đã được ký duyệt; xem [01-product-brief.md](01-product-brief.md).
+- [ ] 15 tiêu chí nghiệm thu trong [02-game-spec.md](02-game-spec.md) đều đạt.
 - [ ] Tra nhãn hiệu “Ring Toy” trên cơ sở dữ liệu của USPTO, WIPO và Cục Sở hữu trí tuệ Việt Nam.
 - [ ] Trang chính sách riêng tư đã công khai.
 - [ ] File `app-ads.txt` đã đặt trên website.
 - [ ] Biểu mẫu đồng ý và thông báo theo dõi của iOS đã cấu hình trong AdMob.
 - [ ] Bản release chỉ chứa mã quảng cáo thật; bản debug chỉ chứa mã thử nghiệm.
-- [ ] Mua, hủy mua và khôi phục giao dịch đã thử bằng tài khoản thử nghiệm trên cả hai store.
+- [ ] Mua, hủy mua và khôi phục giao dịch đã thử bằng tài khoản thử nghiệm trên store sắp nộp.
 - [ ] Người đã mua không thấy quảng cáo nào sau khi cài lại app và khôi phục giao dịch.
+- [ ] `docs/credits.md` ghi đủ nguồn và giấy phép của mọi ảnh và âm thanh, trong app và trên trang store.
 
 ### Google Play
 
@@ -145,9 +155,18 @@ Tài nguyên cần chuẩn bị: biểu tượng app, ảnh nổi bật 1024 × 
 
 ## Thứ tự phát hành
 
-1. Thử nội bộ trên Google Play và TestFlight.
+**Mốc 4: Android**
+
+1. Thử nội bộ trên Google Play.
 2. Thử nghiệm kín 14 ngày trên Google Play, nếu tài khoản thuộc diện bắt buộc.
-3. Nộp duyệt trên cả hai store.
+3. Nộp duyệt.
+4. Phát hành.
+
+**Mốc 5: iOS**, bắt đầu khi có máy Mac
+
+1. Build bản iOS và sửa các khác biệt nền tảng: rung, âm thanh, hộp thoại theo dõi.
+2. Thử qua TestFlight trên ít nhất một iPhone thật.
+3. Nộp duyệt cùng sản phẩm `ringtoy_full_unlock`.
 4. Phát hành.
 
 ## Chưa xác minh

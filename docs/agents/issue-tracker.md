@@ -44,3 +44,63 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Frontier query**: list the map's open children (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop any with an open blocker (`issue_dependencies_summary.blocked_by > 0`, or an open issue in the `Blocked by` line) or an assignee; first in map order wins.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+
+## Epics and sub-issues
+
+The MVP is planned as five **epics**, one per milestone (mốc), in this order:
+
+1. Lõi cảm giác trên Android
+2. Chế độ và màn hình
+3. Kiếm tiền
+4. Phát hành Android
+5. iOS
+
+- An epic is one issue labelled `epic`. Its tickets are GitHub **sub-issues** of it (see **Make an issue a sub-issue of a parent** above).
+- Each epic ends with one `ready-for-human` sub-issue named "Ký duyệt mốc N". The first sub-issues of the next epic are blocked by it, using native issue dependencies (see **Blocking** above).
+- Tasks only a person can do (trademark search, store accounts, privacy policy page, picking sounds) are `ready-for-human` sub-issues of the epic they belong to. They carry no blocker unless they truly depend on code.
+- Sub-issues refer to physics and layout values by parameter name, never by a hard-coded number, so they survive a retune.
+
+## Issue template
+
+Write every issue in Vietnamese, using the vocabulary of `GLOSSARY.md`. A sub-issue has exactly these sections, in this order:
+
+```md
+## Vấn đề
+
+Điều gì đang thiếu hoặc sai, nhìn từ phía người chơi hoặc người phát triển.
+
+## Hướng giải quyết
+
+Cách làm đã chọn. Không ghi đường dẫn file hay đoạn code dễ lỗi thời.
+
+## Tiêu chí hoàn thành
+
+- [ ] Một tiêu chí kiểm được.
+- [ ] (kiểm trên máy thật) Một tiêu chí chỉ kiểm được trên điện thoại.
+
+## Gợi ý model và effort
+
+Model: Sonnet 5.5 · Effort: Medium. Một dòng lý do.
+
+## Bị chặn bởi
+
+#12, #15 — hoặc "Không".
+```
+
+An epic uses the same template without "Gợi ý model và effort", and adds a "Sub-issue" section that lists its children by name.
+
+An issue is closed when every box under "Tiêu chí hoàn thành" is ticked. Criteria marked "(kiểm trên máy thật)" are ticked by the person who ran the build on a real phone.
+
+## Suggesting a model and an effort
+
+Every sub-issue an agent can do names one model and one effort. It is a suggestion; whoever runs the ticket may change it.
+
+| Kind of work | Model | Effort |
+| --- | --- | --- |
+| Mechanical: config, `.gitignore`, strings, `.arb` files | Haiku 5.5 | Low |
+| Well-specified feature: a pure function with its tests, a screen, storage | Sonnet 5.5 | Medium |
+| Feature that joins several parts and can fail at the joins: in-app purchase, ads and consent, app lifecycle | Opus 5.5 | High |
+| Physics and feel, or an API not yet checked against its docs: the two-rim ring body, the pulse, the tuning panel | Fable 5.2 | High or Extra |
+| `ready-for-human` | none | none |
+
+Efforts, lowest to highest: Low, Medium, High, Extra (`xhigh` in Claude Code), Max. Do not suggest Max by default.

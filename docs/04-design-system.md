@@ -1,10 +1,10 @@
 # Ring Toy: Design system và token
 
-20/12/2026 · Trạng thái: bản nháp, viết trước bản thử cảm giác
+20/12/2026 · Trạng thái: bản nháp, đã sửa theo kế hoạch build năm mốc
 
 Tài liệu này định nghĩa nhận diện thị giác của Ring Toy: token màu, chữ, khoảng cách, chuyển động, và đặc tả từng component. Bố cục từng màn hình nằm ở [05-screens.md](05-screens.md).
 
-Kích thước vùng chơi và vòng chỉ được chốt sau bản thử. Các giá trị liên quan tới bể trong tài liệu này có thể phải sửa.
+Kích thước bể và vòng chỉ được khóa khi mốc 1 được ký duyệt. Các giá trị liên quan tới bể trong tài liệu này có thể phải sửa.
 
 ## Hướng thị giác: nhựa trong
 
@@ -12,7 +12,7 @@ Ring Toy trông như một món đồ chơi cầm tay bằng nhựa trong: vỏ 
 
 Bốn quy tắc:
 
-1. **Mọi thứ đều vẽ bằng code.** Dùng gradient, nét viền và vệt sáng. Không dùng ảnh chụp, không dùng texture.
+1. **Vật thể chuyển động vẽ bằng code, phần tĩnh dùng ảnh.** Nước, vòng, cọc, bọt và nút bơm vẽ bằng code, với gradient, nét viền và vệt sáng: vòng phải xoay tự do, tách thành hai lớp để cọc xuyên qua, và nét ở mọi cỡ bể. Vỏ máy, hình minh họa của thẻ chế độ, nền màn hình chính, biểu tượng app và ảnh cho trang store là ảnh làm bằng Asset House. Không dùng ảnh chụp.
 2. **Bóng và trong.** Mỗi bề mặt nhựa có một vệt sáng ở phía trên bên trái và một cạnh tối ở phía dưới bên phải.
 3. **Vật thể trong bể luôn có viền đậm.** Màu vòng và màu nước có độ tương phản thấp (1,3 đến 2,5 lần), nên viền là thứ giúp nhìn rõ vòng.
 4. **Chỉ có một giao diện sáng.** Không có chế độ tối.
@@ -65,7 +65,7 @@ Khi có dự án, toàn bộ token nằm trong một file `lib/ui/tokens.dart`. 
 | `color.peg.neutral` | `cream` | Cọc ở Cổ điển và Thư giãn |
 | `color.pump.base` | `orange.500` | Mặt nút bơm |
 | `color.pump.shade` | `orange.700` | Thành nút bơm, và mặt nút khi đang bấm |
-| `color.surface` | `cream` | Nền màn hình chính, hộp thoại, thẻ |
+| `color.surface` | `cream` | Nền hộp thoại và thẻ; màu nằm dưới ảnh nền của màn hình chính |
 | `color.text.primary` | `ink.900` | Chữ chính |
 | `color.text.secondary` | `ink.600` | Chữ phụ |
 | `color.text.onAction` | `white` | Chữ trên nút chính |
@@ -74,7 +74,7 @@ Khi có dự án, toàn bộ token nằm trong một file `lib/ui/tokens.dart`. 
 | `color.danger` | `coral.800` | Chữ báo lỗi |
 | `color.scrim` | `ink.900`, độ đục 50% | Lớp phủ sau hộp thoại |
 
-Ở Cổ điển và Thư giãn, 10 vòng vẫn chia thành 5 vòng nhóm A và 5 vòng nhóm B, nhưng màu không mang luật. Ở Xếp màu, mỗi cọc lấy màu của một nhóm.
+Ở Cổ điển và Thư giãn, 10 vòng vẫn chia thành 5 vòng nhóm A và 5 vòng nhóm B, nhưng màu không mang luật. Ở Xếp màu, cọc trái lấy màu nhóm A và cọc phải lấy màu nhóm B.
 
 ### Độ tương phản đã kiểm tra
 
@@ -150,7 +150,7 @@ Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứ
 
 ## Cách vẽ từng chất liệu
 
-**Nhựa trong** (vỏ máy, nút bơm, vòng):
+**Nhựa trong** (nút bơm, vòng):
 
 1. Tô màu nền của bề mặt.
 2. Phủ một gradient trắng từ góc trên bên trái, độ đục từ 35% về 0%.
@@ -166,7 +166,7 @@ Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứ
 
 ### Vỏ máy
 
-Chiếm toàn màn hình chơi. Nền `color.shell.base` theo cách vẽ nhựa trong, bo góc `radius.shell`, viền `color.shell.edge` dày `stroke.edge`. Vỏ máy chứa ba vùng từ trên xuống: thanh HUD, cửa sổ bể, vùng nút bơm.
+Chiếm toàn màn hình chơi. Vỏ máy là ảnh làm bằng Asset House: nhựa trong màu `color.shell.base`, vệt sáng ở phía trên bên trái và cạnh tối ở phía dưới bên phải, cùng hướng sáng với các vật thể vẽ bằng code. Ảnh phải phủ được mọi tỉ lệ màn hình mà không méo; cách cắt và kéo giãn ảnh được chốt trong ticket vỏ máy của mốc 2. Trong mốc 1, vỏ máy là một nền phẳng màu `color.shell.base`, bo góc `radius.shell`, viền `color.shell.edge` dày `stroke.edge`. Vỏ máy chứa ba vùng từ trên xuống: thanh HUD, cửa sổ bể, vùng nút bơm.
 
 ### Cửa sổ bể
 
@@ -214,7 +214,7 @@ Mỗi cái là một viên thuốc nền `color.surface`, bo góc `radius.pill`,
 
 ### Thẻ chế độ
 
-Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa nhỏ của chế độ, bên phải là tên (`text.heading`) và một dòng phụ (`text.caption`, ví dụ kỷ lục). Thẻ bị khóa có biểu tượng ổ khóa ở góc và độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ.
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa nhỏ của chế độ (ảnh làm bằng Asset House), bên phải là tên (`text.heading`) và một dòng phụ (`text.caption`, ví dụ kỷ lục). Thẻ bị khóa có biểu tượng ổ khóa ở góc và độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ.
 
 ### Công tắc
 
@@ -227,6 +227,25 @@ Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`,
 ### Ô quảng cáo
 
 Một vùng có chiều cao cố định bằng chiều cao banner, nền `color.surface`. Vùng này được giữ chỗ ngay từ đầu, để bố cục không nhảy khi quảng cáo tải xong. Khi quảng cáo không tải được hoặc người chơi đã mua bản đầy đủ, vùng này biến mất. Ô quảng cáo cách mọi phần tử bấm được ít nhất `space.6`.
+
+## Ảnh làm bằng Asset House
+
+Claude Code điều khiển ứng dụng Asset House qua dòng lệnh để tạo ảnh, theo quy trình đã dùng ở Tile Toy. Ring Toy chỉ dùng lại quy trình; không dùng lại ảnh, prompt hay kiểu dáng của Tile Toy.
+
+| Ảnh | Dùng ở | Mốc |
+| --- | --- | --- |
+| Vỏ máy | Màn hình chơi | 2 |
+| Hình minh họa của ba thẻ chế độ | Màn hình chính | 2 |
+| Nền màn hình chính | Màn hình chính | 2 |
+| Biểu tượng app | Màn hình điện thoại và trang store | 2 |
+| Ảnh nổi bật và hình trang trí cho ảnh chụp màn hình | Trang store | 4 |
+
+Quy tắc:
+
+- Prompt viết riêng cho Ring Toy. Không dùng tác phẩm của bên thứ ba làm ảnh đầu vào, và không mô tả một món đồ chơi có thương hiệu.
+- Ảnh theo hướng nhựa trong và bảng màu ở mục “Màu”. Trong một nhóm ảnh, ảnh đầu tiên được chọn làm ảnh tham chiếu kiểu dáng cho các ảnh còn lại.
+- Chữ đặt trên ảnh vẫn phải đạt mức tương phản nêu ở mục “Độ tương phản đã kiểm tra”.
+- Mỗi đợt tạo ảnh được ghi vào `docs/credits.md`: ngày, model, prompt và giấy phép.
 
 ## Âm thanh
 
@@ -241,12 +260,15 @@ Một vùng có chiều cao cố định bằng chiều cao banner, nền `color
 
 Không có nhạc nền.
 
+Bốn tệp âm thanh lấy từ nguồn miễn phí, do tác giả chọn. Nguồn và giấy phép của từng tệp được ghi ở `docs/credits.md`.
+
 ## Biểu tượng app
 
-Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên nền `teal.500` có vệt sáng theo cách vẽ nhựa trong. Không có chữ. Không vẽ lại hình dáng của món đồ chơi thật nào.
+Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên nền `teal.500` có vệt sáng theo cách vẽ nhựa trong. Không có chữ. Không vẽ lại hình dáng của món đồ chơi thật nào. Biểu tượng làm bằng Asset House.
 
 ## Những gì chưa có
 
 - Chưa có hình vẽ thật; mọi thứ ở đây là mô tả bằng lời.
 - Màu chưa được nhìn thử trên màn hình điện thoại ngoài trời.
-- Hình minh họa của thẻ chế độ và ảnh cho trang store chưa được thiết kế.
+- Chưa có ảnh nào từ Asset House: vỏ máy, hình minh họa của thẻ chế độ, nền màn hình chính, biểu tượng app và ảnh cho trang store đều chưa được tạo.
+- `docs/credits.md` chưa có; file này được tạo cùng asset đầu tiên.

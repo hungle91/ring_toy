@@ -1,35 +1,35 @@
 # Ring Toy: Thiết kế hệ thống
 
-20/12/2026 · Trạng thái: bản nháp, viết trước bản thử cảm giác
+20/12/2026 · Trạng thái: bản nháp, đã sửa theo kế hoạch build năm mốc
 
 Tài liệu này mô tả stack, cấu trúc code và cách các phần nối với nhau. Luật chơi và các con số vật lý nằm ở [02-game-spec.md](02-game-spec.md). Token và component nằm ở [04-design-system.md](04-design-system.md).
 
-Phần đánh dấu **(bản thử)** cần có ngay trong bản thử cảm giác. Phần đánh dấu **(MVP)** chỉ làm sau khi bản thử đạt.
+Mỗi phần được đánh dấu theo mốc mà nó thuộc về: **(mốc 1)** là lõi cảm giác trên Android, **(mốc 2)** là chế độ và màn hình, **(mốc 3)** là kiếm tiền. Năm mốc của MVP nằm ở [01-product-brief.md](01-product-brief.md).
 
 ## Stack
 
 Phiên bản dưới đây là bản mới nhất trên pub.dev vào ngày 20/12/2026. Ràng buộc SDK của từng gói đều khớp với Flutter đang cài trên máy phát triển. Chưa chạy `flutter pub get` với cả bộ, nên chưa biết các gói có xung đột phụ thuộc với nhau hay không.
 
-| Thành phần | Lựa chọn | Phiên bản | Giai đoạn |
+| Thành phần | Lựa chọn | Phiên bản | Mốc |
 | --- | --- | --- | --- |
-| SDK | Flutter, Dart | 3.50.1, 3.14.0 | Bản thử |
-| Game engine | `flame` | 1.38.2 | Bản thử |
-| Vật lý 2D | `flame_forge2d` (kéo theo `forge2d` 0.15) | 0.20.0 | Bản thử |
-| Gia tốc kế | `sensors_plus` | 7.1.1 | Bản thử |
-| Âm thanh | `flame_audio` | 2.12.2 | Bản thử |
-| Rung | `HapticFeedback` có sẵn của Flutter | không cần gói | Bản thử |
-| Lưu trữ | `shared_preferences` | 2.5.6 | MVP |
-| Mua trong app | `in_app_purchase` | 3.3.2 | MVP |
-| Quảng cáo | `google_mobile_ads` | 9.3.0 | MVP |
-| Song ngữ | `flutter_localizations` và công cụ gen-l10n có sẵn | theo SDK | MVP |
+| SDK | Flutter, Dart | 3.50.1, 3.14.0 | Mốc 1 |
+| Game engine | `flame` | 1.38.2 | Mốc 1 |
+| Vật lý 2D | `flame_forge2d` (kéo theo `forge2d` 0.15) | 0.20.0 | Mốc 1 |
+| Gia tốc kế | `sensors_plus` | 7.1.1 | Mốc 1 |
+| Âm thanh | `flame_audio` | 2.12.2 | Mốc 1 |
+| Rung | `HapticFeedback` có sẵn của Flutter | không cần gói | Mốc 1 |
+| Lưu trữ | `shared_preferences` | 2.5.6 | Mốc 2 |
+| Mua trong app | `in_app_purchase` | 3.3.2 | Mốc 3 |
+| Quảng cáo | `google_mobile_ads` | 9.3.0 | Mốc 3 |
+| Song ngữ | `flutter_localizations` và công cụ gen-l10n có sẵn | theo SDK | Mốc 2 |
 
 Không dùng gói quản lý trạng thái, gói điều hướng, Firebase hay máy chủ.
 
-Phiên bản Android và iOS tối thiểu sẽ ghi lại khi tạo dự án, theo mặc định của Flutter 3.50 và yêu cầu của `google_mobile_ads`.
+Phiên bản Android và iOS tối thiểu sẽ ghi lại khi tạo dự án, theo mặc định của Flutter 3.50 và yêu cầu của `google_mobile_ads`. Android được làm trước; phần iOS của dự án được dựng ở mốc 5, khi có máy Mac.
 
 ## Vì sao chọn Flutter + Flame + Forge2D
 
-Lựa chọn còn lại là Unity. Ring Toy không dùng lại gì của Tile Toy, nên lợi thế “đã có sẵn khung” không được tính.
+Quyết định này đã chốt và được ghi ở [ADR 0001](adr/0001-flutter-flame-forge2d.md). Lựa chọn còn lại là Unity. Ring Toy không dùng lại gì của Tile Toy, nên lợi thế “đã có sẵn khung” không được tính.
 
 | Tiêu chí | Flutter + Flame + Forge2D | Unity |
 | --- | --- | --- |
@@ -46,49 +46,50 @@ Lựa chọn còn lại là Unity. Ring Toy không dùng lại gì của Tile To
 ```
 lib/
   main.dart                  Khởi động, khóa chiều dọc
-  app.dart                   MaterialApp, theme, ngôn ngữ, điều hướng        (MVP)
+  app.dart                   MaterialApp, theme, ngôn ngữ, điều hướng        (mốc 2)
   game/
-    ring_toy_game.dart       Lớp game Forge2D: dựng bể, nối input với vật lý  (bản thử)
-    physics_params.dart      Mọi thông số vật lý và bố cục, ở một chỗ         (bản thử)
-    jet.dart                 Tính lực nhịp bơm tại một điểm, hàm thuần        (bản thử)
-    tilt.dart                Bộ lọc nghiêng và đổi gia tốc kế thành trọng lực (bản thử)
-    peg_detection.dart       Kiểm tra vòng trên cọc, hàm thuần                (bản thử)
+    ring_toy_game.dart       Lớp game Forge2D: dựng bể, nối input với vật lý  (mốc 1)
+    physics_params.dart      Mọi thông số vật lý và bố cục, ở một chỗ         (mốc 1)
+    jet.dart                 Tính lực nhịp bơm tại một điểm, hàm thuần        (mốc 1)
+    tilt.dart                Bộ lọc nghiêng và đổi gia tốc kế thành trọng lực (mốc 1)
+    peg_detection.dart       Kiểm tra vòng trên cọc, hàm thuần                (mốc 1)
     components/
-      tank.dart              Bốn thành bể                                     (bản thử)
-      ring.dart              Thân vòng hai mép, vẽ hai lớp                    (bản thử)
-      peg.dart               Cọc                                              (bản thử)
-      bubbles.dart           Bọt nước, chỉ là hình vẽ                         (bản thử)
+      tank.dart              Bốn thành bể                                     (mốc 1)
+      ring.dart              Thân vòng hai mép, vẽ hai lớp                    (mốc 1)
+      peg.dart               Cọc                                              (mốc 1)
+      bubbles.dart           Bọt nước, chỉ là hình vẽ                         (mốc 1)
     modes/
-      game_mode.dart         Trạng thái ván và luật chung                     (MVP)
-      classic_mode.dart      Luật Cổ điển                                     (MVP)
-      relax_mode.dart        Luật Thư giãn                                    (MVP)
-      color_mode.dart        Luật Xếp màu                                     (MVP)
+      game_mode.dart         Trạng thái ván và luật chung                     (mốc 2)
+      classic_mode.dart      Luật Cổ điển                                     (mốc 2)
+      relax_mode.dart        Luật Thư giãn                                    (mốc 2)
+      color_mode.dart        Luật Xếp màu                                     (mốc 2)
   services/
-    audio.dart               Phát âm thanh, giới hạn tần suất                 (bản thử)
-    haptics.dart             Rung theo ba mức                                 (bản thử)
-    storage.dart             Kỷ lục, cài đặt, quyền bản đầy đủ                (MVP)
-    purchases.dart           Mua và khôi phục bản đầy đủ                      (MVP)
-    ads.dart                 Banner, quảng cáo toàn màn hình, xin đồng ý      (MVP)
+    audio.dart               Phát âm thanh, giới hạn tần suất                 (mốc 1)
+    haptics.dart             Rung theo ba mức                                 (mốc 1)
+    storage.dart             Kỷ lục, cài đặt, quyền bản đầy đủ                (mốc 2)
+    purchases.dart           Mua và khôi phục bản đầy đủ                      (mốc 3)
+    ads.dart                 Banner, quảng cáo toàn màn hình, xin đồng ý      (mốc 3)
   ui/
-    tokens.dart              Mọi token màu, chữ, khoảng cách, chuyển động     (MVP)
-    game_screen.dart         GameWidget, hai nút bơm, HUD                     (bản thử)
-    tuning_panel.dart        Bảng chỉnh thông số, chỉ có ở bản debug          (bản thử)
-    home_screen.dart         Chọn chế độ                                      (MVP)
-    settings_screen.dart     Âm thanh, rung, nghiêng máy, ngôn ngữ            (MVP)
-    pause_dialog.dart        Tạm dừng                                         (MVP)
-    result_dialog.dart       Kết quả ván Cổ điển và Xếp màu                   (MVP)
-    paywall_dialog.dart      Mua và khôi phục bản đầy đủ                      (MVP)
+    tokens.dart              Mọi token màu, chữ, khoảng cách, chuyển động     (mốc 1)
+    game_screen.dart         GameWidget, hai nút bơm, HUD                     (mốc 1)
+    tuning_panel.dart        Bảng chỉnh thông số, bật bằng cờ build           (mốc 1)
+    home_screen.dart         Chọn chế độ                                      (mốc 2)
+    settings_screen.dart     Âm thanh, rung, nghiêng máy, ngôn ngữ            (mốc 2)
+    pause_dialog.dart        Tạm dừng                                         (mốc 2)
+    result_dialog.dart       Kết quả ván Cổ điển và Xếp màu                   (mốc 2)
+    paywall_dialog.dart      Mua và khôi phục bản đầy đủ                      (mốc 3)
   l10n/
-    app_en.arb, app_vi.arb                                                    (MVP)
+    app_en.arb, app_vi.arb                                                    (mốc 2)
 assets/
-  audio/                     Bốn tệp âm thanh                                 (bản thử)
-  fonts/                     Nunito                                           (MVP)
+  audio/                     Ba tệp ở mốc 1, nhạc thắng ở mốc 2               (mốc 1)
+  images/                    Ảnh từ Asset House: vỏ máy, thẻ chế độ, nền      (mốc 2)
+  fonts/                     Nunito                                           (mốc 2)
 test/
-  jet_test.dart, tilt_test.dart, peg_detection_test.dart                     (bản thử)
-  classic_mode_test.dart, storage_test.dart                                  (MVP)
+  jet_test.dart, tilt_test.dart, peg_detection_test.dart                     (mốc 1)
+  classic_mode_test.dart, storage_test.dart                                  (mốc 2)
 ```
 
-Trong bản thử, `main.dart` mở thẳng `game_screen.dart`.
+Trong mốc 1, `main.dart` mở thẳng `game_screen.dart`.
 
 ## Các phần và trách nhiệm
 
@@ -102,9 +103,9 @@ Trong bản thử, `main.dart` mở thẳng `game_screen.dart`.
 
 **Thông số.** `physics_params.dart` là một lớp duy nhất chứa mọi con số trong bảng “Thông số khởi điểm” của spec, cùng vị trí cọc và vòi. Không con số vật lý nào được viết ở nơi khác.
 
-**Bảng chỉnh thông số.** Chỉ có trong bản debug. Mỗi thông số có một thanh trượt, thay đổi có hiệu lực ngay. Có một công tắc đổi giữa nhịp bơm theo lần bấm và phun liên tục khi giữ, và một nút chép toàn bộ giá trị hiện tại ra clipboard dạng JSON. Khi đã ưng, giá trị được dán lại thành giá trị mặc định trong `physics_params.dart`.
+**Bảng chỉnh thông số.** Bật bằng cờ lúc build, `--dart-define=TUNING=true`, nên chạy được ở cả bản debug lẫn bản profile. Bản phát hành không bật cờ này và không chứa bảng chỉnh. Việc chỉnh cảm giác và đo khung hình làm ở bản profile, vì bản debug của Flutter chậm hơn bản thật. Mỗi thông số có một thanh trượt, thay đổi có hiệu lực ngay. Có một công tắc đổi giữa nhịp bơm theo lần bấm và phun liên tục khi giữ, một công tắc tắt nghiêng máy, và một nút chép toàn bộ giá trị hiện tại ra clipboard dạng JSON. Khi đã ưng, giá trị được dán lại thành giá trị mặc định trong `physics_params.dart`.
 
-**Chế độ chơi.** Mỗi chế độ nhận số vòng đang được tính từ lớp game và quyết định trạng thái ván: khi nào chạy đồng hồ, khi nào thắng, khi nào xáo lại. Chế độ không chạm vào vật lý, trừ việc yêu cầu lớp game đặt lại vị trí các vòng.
+**Chế độ chơi.** Mỗi chế độ nhận số vòng đang được tính từ lớp game và quyết định trạng thái ván: khi nào chạy đồng hồ, khi nào thắng, khi nào xáo lại. Chế độ không chạm vào vật lý, trừ hai việc: yêu cầu lớp game đặt lại vị trí các vòng, và báo cho lớp game khi ván đang ở trạng thái Sẵn sàng để lớp game giữ trọng lực hướng xuống đáy bể.
 
 **Dịch vụ.** Mỗi dịch vụ là một lớp nhỏ, được tạo một lần lúc khởi động và truyền xuống qua constructor.
 
@@ -128,7 +129,7 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 - Phần HUD của Flutter đọc trạng thái qua `ValueNotifier`. HUD không ghi ngược vào game, trừ ba lệnh: bấm nút bơm, tạm dừng, chơi lại.
 - Cài đặt là một `ChangeNotifier` đọc và ghi qua `storage.dart`.
 
-## Dữ liệu lưu trên máy (MVP)
+## Dữ liệu lưu trên máy (mốc 2 và mốc 3)
 
 | Khóa | Kiểu | Ý nghĩa |
 | --- | --- | --- |
@@ -141,7 +142,7 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 | `entitlement_full` | bool | Đã mua bản đầy đủ |
 | `rounds_completed` | int | Số ván Cổ điển đã hoàn thành, dùng cho quy tắc tần suất quảng cáo |
 
-## Mua trong app và quảng cáo (MVP)
+## Mua trong app và quảng cáo (mốc 3)
 
 - Có đúng một sản phẩm không tiêu hao, mã `ringtoy_full_unlock`.
 - Quyền bản đầy đủ được lưu ở `entitlement_full` và được đối chiếu lại với store mỗi lần mở app. Có nút khôi phục giao dịch trong cài đặt.
@@ -162,37 +163,41 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 
 - Tổng số vật thể vật lý: 10 vòng, 2 cọc, 4 thành bể. Giới hạn trên cho mọi kiểu máy sau này là 30 vật thể.
 - Bọt nước là hình vẽ, không có thân vật lý.
-- Mục tiêu 60 khung hình mỗi giây trên máy Android giá rẻ dùng để thử.
+- Mục tiêu 60 khung hình mỗi giây ở bản profile, trên máy Android yếu nhất mượn được. Model của máy được ghi lại lúc kiểm.
 
 ## Test
 
 | Loại | Phạm vi | Chạy bằng |
 | --- | --- | --- |
-| Test tự động | Ba hàm thuần, luật của từng chế độ, đọc ghi kỷ lục. Ứng với tiêu chí 1 đến 6 của spec. | `flutter test` |
+| Test tự động | Ba hàm thuần, luật của từng chế độ, đọc ghi kỷ lục. Ứng với tiêu chí 1 đến 6, 14 và 15 của spec. | `flutter test` |
 | Thử tay trên máy thật | Cảm giác, nghiêng máy, rung, độ trễ âm thanh, hiệu năng. Ứng với tiêu chí 7 đến 13 của spec. | Danh sách kiểm trong spec |
 
-Trước mỗi commit chạy `flutter analyze` và `flutter test`. Chưa có CI.
+Mỗi ticket làm trên một nhánh riêng và mở PR vào `main`. Một workflow GitHub Actions chạy `flutter analyze` và `flutter test` trên mỗi PR. Trước mỗi commit, hai lệnh này cũng được chạy trên máy phát triển.
 
-Cảm giác chơi không test tự động được. Máy ảo không có gia tốc kế và rung thật, nên bản thử phải chạy trên điện thoại thật.
+Cảm giác chơi không test tự động được. Máy ảo không có gia tốc kế và rung thật, nên mọi tiêu chí về cảm giác phải kiểm trên điện thoại thật. Trong issue, các tiêu chí này được đánh dấu “(kiểm trên máy thật)”.
 
 ## Giới hạn đã biết và điểm cần kiểm tra
 
 | Điểm | Tình trạng | Khi nào xử lý |
 | --- | --- | --- |
-| Tài liệu này chưa đối chiếu với API của `flame_forge2d` 0.20 | Phần đổi trọng lực lúc đang chạy và cách tạo thân hai mép cần đọc tài liệu của gói | Khi dựng khung bản thử |
-| Độ trễ của `flame_audio` trên Android | Chưa đo. Nếu tiếng “bụp” trễ thấy rõ thì đổi sang gói âm thanh độ trễ thấp | Trong bản thử |
-| `HapticFeedback` chỉ có vài mức rung cố định | Nếu ba mức không đủ phân biệt thì thêm một gói rung | Trong bản thử |
-| Màn hình tự tắt khi người chơi chỉ nghiêng máy | Chưa kiểm tra. Nếu xảy ra thì thêm một gói giữ màn hình sáng | Trong bản thử |
+| Tài liệu này chưa đối chiếu với API của `flame_forge2d` 0.20 | Phần đổi trọng lực lúc đang chạy và cách tạo thân hai mép cần đọc tài liệu của gói | Lát đầu tiên của mốc 1 |
+| Độ trễ của `flame_audio` trên Android | Chưa đo. Nếu tiếng “bụp” trễ thấy rõ thì đổi sang gói âm thanh độ trễ thấp | Trong mốc 1 |
+| `HapticFeedback` chỉ có vài mức rung cố định | Nếu ba mức không đủ phân biệt thì thêm một gói rung | Trong mốc 1 |
+| Màn hình tự tắt khi người chơi chỉ nghiêng máy | Chưa kiểm tra. Nếu xảy ra thì thêm một gói giữ màn hình sáng | Trong mốc 1 |
 | Không có phân tích sử dụng và báo lỗi | Chỉ có số liệu của Play Console và App Store Connect | Xem lại sau khi phát hành |
 | `.gitignore` hiện tại là mẫu của repo Flutter SDK, không phải mẫu cho app; nó bỏ qua `*.lock`, tức là cả `pubspec.lock` | Cần thay bằng `.gitignore` do `flutter create` sinh ra | Khi tạo dự án |
+| Máy phát triển là Windows, không build được iOS | Chờ có máy Mac | Mốc 5 |
+| `asset-house.cmd` chưa nằm trong PATH trên máy phát triển | Asset House đã cài; cần thêm vào PATH hoặc gọi bằng đường dẫn đầy đủ | Trước ticket ảnh đầu tiên của mốc 2 |
 
-## Thứ tự dựng bản thử
+## Thứ tự dựng mốc 1
 
-1. Tạo dự án Flutter với id `com.xocami.ringtoy`, thay `.gitignore`, khóa chiều dọc.
-2. Viết ba hàm thuần cùng test của chúng.
-3. Dựng bể, vòng, cọc; cho vòng rơi dưới trọng lực cố định.
-4. Nối hai nút bơm với nhịp bơm.
-5. Nối gia tốc kế với trọng lực.
-6. Thêm kiểm tra vòng trên cọc và bộ đếm trên màn hình.
-7. Thêm tiếng, rung và bọt nước.
-8. Thêm bảng chỉnh thông số, rồi chỉnh trên máy thật.
+Mốc 1 được dựng theo lát dọc: mỗi lát chạy được trên điện thoại thật khi xong. Mỗi hàm thuần được viết cùng test của nó, trong lát đầu tiên dùng tới nó.
+
+1. Tạo dự án Flutter với id `com.xocami.ringtoy`, thay `.gitignore`, khóa chiều dọc, thêm workflow CI.
+2. Lát đầu: bể, vài vòng rơi dưới trọng lực cố định, và một nút bơm nối với nhịp bơm. `jet.dart` và test của nó được viết ở đây.
+3. Bảng chỉnh thông số. Từ lát này, mọi lát sau đều chỉnh được ngay trên máy.
+4. Đủ 10 vòng, 2 cọc và nút bơm thứ hai; vẽ nước, vòng hai lớp và cọc theo design system.
+5. Nghiêng máy: `tilt.dart` cùng test, nối gia tốc kế với trọng lực.
+6. Vòng trên cọc: `peg_detection.dart` cùng test, và bộ đếm trên màn hình.
+7. Tiếng, rung và bọt nước.
+8. Chỉnh trên máy thật, trả lời bảy câu hỏi của spec, khóa bộ thông số, rồi ký duyệt mốc 1.

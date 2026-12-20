@@ -1,10 +1,10 @@
 # Ring Toy: Màn hình và luồng
 
-20/12/2026 · Trạng thái: bản nháp, viết trước bản thử cảm giác
+20/12/2026 · Trạng thái: bản nháp, đã sửa theo kế hoạch build năm mốc
 
 Tài liệu này liệt kê các màn hình của MVP, bố cục của từng màn hình và cách đi từ màn hình này sang màn hình khác. Token và component nằm ở [04-design-system.md](04-design-system.md); luật chơi nằm ở [02-game-spec.md](02-game-spec.md).
 
-Bản thử cảm giác chỉ có màn hình chơi, không có các màn hình còn lại.
+Mốc 1 chỉ có màn hình chơi. Các màn hình còn lại thuộc mốc 2; hộp thoại bản đầy đủ và các ô quảng cáo thuộc mốc 3.
 
 ## Danh sách màn hình
 
@@ -66,7 +66,7 @@ Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở 
 └──────────────────────────────┘
 ```
 
-- Nền `color.surface`. Tên game dùng `text.title`.
+- Nền là ảnh làm bằng Asset House, đặt trên màu `color.surface`. Ảnh phải đủ nhạt để tên game và chữ trên thẻ vẫn đạt độ tương phản 4,5 lần. Tên game dùng `text.title`.
 - Ba thẻ chế độ xếp dọc, cách nhau `space.3`.
 - Dòng phụ của Cổ điển và Xếp màu hiện kỷ lục. Chưa có kỷ lục thì hiện “Chưa có kỷ lục”.
 - Trước khi mua bản đầy đủ: thẻ Xếp màu có ổ khóa, nút “Mở bản đầy đủ” là nút phụ, có ô quảng cáo ở đáy.
@@ -96,7 +96,7 @@ Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở 
 - **Bể**: hình chữ nhật 10:16 lớn nhất nằm vừa giữa thanh HUD và vùng nút bơm, rộng tối đa 480, canh giữa theo chiều ngang.
 - **Vùng nút bơm**, cao 136: hai nút bơm, mỗi nút cách mép màn hình `space.6`. Hai nút nằm ở vị trí ngón cái khi cầm máy hai tay.
 - Ở Thư giãn, chỗ của đồng hồ là nút “Xáo lại”.
-- Ở trạng thái Sẵn sàng, giữa bể có dòng gợi ý “Bấm để bơm · Nghiêng để vòng trôi”. Dòng này mờ đi ở lần bấm nút bơm đầu tiên. Khi nghiêng máy đang tắt trong cài đặt, dòng gợi ý chỉ còn “Bấm để bơm”.
+- Ở trạng thái Sẵn sàng, giữa bể có dòng gợi ý “Bấm để bơm · Nghiêng để vòng trôi”. Dòng này mờ đi ở lần bấm nút bơm đầu tiên, cũng là lúc nghiêng máy bắt đầu có tác dụng. Khi nghiêng máy đang tắt trong cài đặt, dòng gợi ý chỉ còn “Bấm để bơm”.
 - Màn hình khóa ở chiều dọc. Bố cục tránh vùng tai thỏ và thanh điều hướng của hệ thống.
 
 Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm giữ nguyên kích thước. Ví dụ với màn hình 360 × 640: sau khi trừ thanh trạng thái, thanh HUD, vùng nút bơm và khoảng đệm, bể cao khoảng 420 và rộng khoảng 262. Cần kiểm tra trên máy thật xem bể cỡ này có còn chơi được không.
@@ -175,7 +175,7 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
         │                    │
         │  ✓ Gỡ toàn bộ      │
         │    quảng cáo       │
-        │  ✓ Mở kiểu máy     │
+        │  ✓ Mở chế độ       │
         │    Xếp màu         │
         │                    │
         │  [ Mua · 2,99 US$ ] │
@@ -254,7 +254,7 @@ Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuy
 | `privacyPolicy` | Chính sách riêng tư | Privacy policy |
 | `version` | Phiên bản {version} | Version {version} |
 | `benefitNoAds` | Gỡ toàn bộ quảng cáo | Remove all ads |
-| `benefitColorMode` | Mở kiểu máy Xếp màu | Unlock Color Match |
+| `benefitColorMode` | Mở chế độ Xếp màu | Unlock Color Match |
 | `buy` | Mua · {price} | Buy · {price} |
 | `oneTime` | Mua một lần, dùng mãi. | One-time purchase. Yours forever. |
 | `later` | Để sau | Not now |
