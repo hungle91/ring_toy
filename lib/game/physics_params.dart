@@ -34,9 +34,16 @@ class PhysicsParams {
   double angularDamping = 2;
   double restitution = 0.2;
   double friction = 0.3;
+  // Zero, so that friction cannot hold a rim on the top of a peg.
+  double pegFriction = 0;
 
+  int ringCount = 10;
   double rimDistance = 1;
-  double rimRadius = 0.12;
+  // With these two sizes a ring on a peg has less sideways play than a rim is
+  // wide, so the rings on a peg stack instead of lying side by side.
+  double rimRadius = 0.2;
+  double pegThickness = 0.3;
+  double pegHeight = 3;
   double ringDensity = 1;
 
   double pulsePeakAcceleration = 100;
@@ -50,15 +57,14 @@ class PhysicsParams {
   // means one pulse per press.
   bool holdToSpray = false;
 
+  List<double> pegXs = [4, 6];
   List<double> jetXs = [2, 8];
 
-  // First-slice layout: one ring resting on the left jet, one with a single
-  // rim in its force zone, one dropped from the top.
-  List<({double x, double y})> ringSpawns = [
-    (x: 1.85, y: 15.88),
-    (x: 3.15, y: 15.88),
-    (x: 6, y: 1),
-  ];
+  /// The y of the top of every peg.
+  double get pegTopY => tankHeight - pegHeight;
+
+  /// The y of the center of a ring that lies flat on the floor.
+  double get lyingRingY => tankHeight - rimRadius;
 
   /// The sliders of the tuning panel, in order. A new tunable number needs
   /// its field above and one line here.
@@ -122,6 +128,22 @@ class PhysicsParams {
       () => pulseStrengthSpread,
       (v) => pulseStrengthSpread = v,
     ),
+    for (var index = 0; index < pegXs.length; index++)
+      Tunable(
+        'pegXs[$index]',
+        0,
+        tankWidth,
+        () => pegXs[index],
+        (v) => pegXs[index] = v,
+      ),
+    for (var index = 0; index < jetXs.length; index++)
+      Tunable(
+        'jetXs[$index]',
+        0,
+        tankWidth,
+        () => jetXs[index],
+        (v) => jetXs[index] = v,
+      ),
   ];
 
   late final toggles = <Toggle>[
@@ -129,7 +151,8 @@ class PhysicsParams {
   ];
 
   /// The current value of everything the tuning panel can change, keyed by
-  /// field name so it can be pasted back as the defaults above.
+  /// field name, with an index for an entry of a list, so it can be copied
+  /// back into the defaults above.
   ///
   /// Not called `toJson`: JSON encoding calls that name on any object, which
   /// would keep the two lists above in a build without the tuning panel.

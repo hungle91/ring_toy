@@ -17,6 +17,10 @@ final specFields = <String, double Function(PhysicsParams)>{
   'forceZoneHalfAngleDegrees': (params) => params.forceZoneHalfAngleDegrees,
   'forceZoneRange': (params) => params.forceZoneRange,
   'pulseStrengthSpread': (params) => params.pulseStrengthSpread,
+  'pegXs[0]': (params) => params.pegXs[0],
+  'pegXs[1]': (params) => params.pegXs[1],
+  'jetXs[0]': (params) => params.jetXs[0],
+  'jetXs[1]': (params) => params.jetXs[1],
 };
 
 void main() {

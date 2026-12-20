@@ -19,16 +19,16 @@ Thuật ngữ của Ring Toy nằm ở [GLOSSARY.md](../GLOSSARY.md): bể, vòn
 
 **Vòng.** Mỗi ván có 10 vòng. Vòng được mô phỏng như đang nhìn nghiêng: một thân cứng gồm hai mép hình tròn, không có gì ở giữa.
 
-- Khoảng cách giữa tâm hai mép: 1,0 đơn vị. Bán kính mỗi mép: 0,12 đơn vị.
+- Khoảng cách giữa tâm hai mép: 1,0 đơn vị. Bán kính mỗi mép: 0,2 đơn vị.
 - Chỉ hai mép va chạm với thành bể, cọc và mép của vòng khác. Phần giữa vòng không va chạm.
 - Vì phần giữa rỗng, cọc có thể luồn qua giữa hai mép, và vòng tự trượt xuống dọc cọc.
 - 10 vòng chia thành hai nhóm màu, mỗi nhóm 5 vòng. Màu chỉ mang luật ở chế độ Xếp màu; ở các chế độ khác màu chỉ để trang trí.
 
 **Cọc.** Có 2 cọc, dựng từ đáy bể.
 
-- Vị trí: x = 4 và x = 6. Cao 3 đơn vị (đỉnh ở y = 13), dày 0,2 đơn vị.
-- Đỉnh cọc bo tròn, để mép vòng trượt sang một bên thay vì đứng yên trên đỉnh.
-- Vòng đã vào cọc nằm chồng lên nhau, vòng dưới cùng tựa lên đáy bể.
+- Vị trí: x = 4 và x = 6. Cao 3 đơn vị (đỉnh ở y = 13), dày 0,3 đơn vị.
+- Đỉnh cọc bo tròn và cọc không có ma sát, để mép vòng trượt sang một bên thay vì đứng yên trên đỉnh. Khi cọc có ma sát 0,3 như các vật khác, vòng rơi ngang lệch tâm cọc khoảng 0,32 đến 0,33 đơn vị bị ma sát giữ lại trên đỉnh cọc (đo trong mô phỏng).
+- Vòng đã vào cọc nằm chồng lên nhau, vòng dưới cùng tựa lên đáy bể. Bán kính mép và độ dày cọc được chọn để điều này xảy ra: một vòng trên cọc chỉ xê dịch ngang được 0,3 đơn vị, ít hơn bề rộng một mép (0,4 đơn vị), nên hai vòng không nằm cạnh nhau ở cùng độ cao được. Trong mô phỏng, một cọc chứa được 9 đến 10 vòng.
 
 **Vòi.** Có 2 vòi ở đáy bể, tại x = 2 và x = 8, phun thẳng lên. Nút bơm trái điều khiển vòi trái, nút bơm phải điều khiển vòi phải.
 
@@ -66,10 +66,10 @@ Không mô phỏng chất lỏng. Cảm giác “trong nước” đến từ ba
 | Lực cản tịnh tiến | 1,5 | Tốc độ rơi tối đa khoảng 5,3 đơn vị/s |
 | Lực cản xoay | 2,0 | |
 | Độ nảy | 0,2 | |
-| Ma sát | 0,3 | |
+| Ma sát | 0,3 | Của vòng và thành bể. Cọc không có ma sát; xem mục “Vật thể” |
 | Gia tốc đỉnh của nhịp bơm | 100 đơn vị/s² | Ngay tại vòi, lúc vừa bấm |
 | Thời lượng nhịp bơm | 0,35 s | |
-| Bề rộng vùng lực tại miệng vòi | 1,6 đơn vị | Rộng hơn một vòng (1,24 đơn vị) |
+| Bề rộng vùng lực tại miệng vòi | 1,6 đơn vị | Rộng hơn một vòng (1,4 đơn vị) |
 | Nửa góc mở của vùng lực | 20° | |
 | Tầm của vùng lực | 12 đơn vị | Tính từ đáy bể |
 | Độ lệch ngẫu nhiên của nhịp | ±10% | |
@@ -82,7 +82,7 @@ Toàn bộ thông số trên, cùng vị trí cọc và vòi, phải chỉnh đ�
 
 ### Vùng chết
 
-Với các thông số khởi điểm, hai vùng lực chỉ phủ đáy bể ở khoảng x từ 1,2 đến 2,8 và từ 7,2 đến 8,8. Một vòng nằm ngang ở đáy có tâm trong khoảng x từ 3,3 đến 6,7, hoặc nằm sát một thành bể, không có mép nào trong vùng lực. Khi nghiêng máy đang bật, người chơi nghiêng để vòng trôi về phía vòi. Khi nghiêng máy tắt, vòng đó không nhận lực nào và ván không thắng được.
+Với các thông số khởi điểm, hai vùng lực chỉ phủ đáy bể ở khoảng x từ 1,2 đến 2,8 và từ 7,2 đến 8,8. Một vòng nằm ngang ở đáy có tâm trong khoảng x từ 3,3 đến 6,7 không có mép nào trong vùng lực. Vòng nằm sát một thành bể thì có mép trong vừa chạm rìa vùng lực (x = 1,2 hoặc x = 8,8), nên vẫn nhận lực ở mép đó. Khi nghiêng máy đang bật, người chơi nghiêng để vòng trôi về phía vòi. Khi nghiêng máy tắt, vòng đó không nhận lực nào và ván không thắng được.
 
 Cách xử lý chưa chốt. Phương án thử đầu tiên là làm đáy bể dốc về phía hai vòi, giống đồ chơi thật, để vòng tự trượt vào vùng lực. Đây là câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”.
 
