@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 /// Plays the three sounds of the tank. The audio engine starts and loads them
@@ -8,6 +9,10 @@ import 'package:flutter_soloud/flutter_soloud.dart';
 class Audio {
   Audio() {
     unawaited(_load());
+    AppLifecycleListener(
+      onShow: () => _keepOutputRunning(true),
+      onHide: () => _keepOutputRunning(false),
+    );
   }
 
   ({AudioSource bup, AudioSource tach, AudioSource cach})? _sounds;
@@ -15,6 +20,7 @@ class Audio {
   Future<void> _load() async {
     try {
       final soloud = SoLoud.instance;
+      _keepOutputRunning(true);
       await soloud.init();
       Future<AudioSource> load(String name) =>
           soloud.loadAsset('assets/audio/$name.wav');
@@ -25,6 +31,17 @@ class Audio {
       );
     } catch (error) {
       debugPrint('No sound: $error');
+    }
+  }
+
+  // SoLoud stops the output half a second after the last sound, and starting
+  // it again delayed the next bup by about 185 ms on a Xiaomi 13T. So the
+  // output keeps running, silent, while the app is on screen.
+  void _keepOutputRunning(bool running) {
+    try {
+      SoLoud.instance.setAudioDeviceIdleTimeout(running ? null : Duration.zero);
+    } catch (error) {
+      debugPrint('Audio output not changed: $error');
     }
   }
 
