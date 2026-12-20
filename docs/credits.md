@@ -1,0 +1,21 @@
+# Ghi nguồn
+
+## Âm thanh (`assets/audio/`)
+
+Lấy từ Freesound ngày 2026-12-20. Cả ba âm nguồn đều là CC0 1.0 (tuyên bố trao vào phạm vi công cộng, https://creativecommons.org/publicdomain/zero/1.0/): giấy phép ghi trên trang của từng âm đã được kiểm tra vào ngày đó. CC0 không đòi ghi tên tác giả, nhưng nguồn vẫn được ghi ở đây.
+
+Các tệp lấy từ bản nghe thử MP3 128 kbps mà Freesound phát không cần đăng nhập, không phải từ tệp gốc tác giả tải lên. Mỗi tệp được đổi sang WAV mono 44,1 kHz 16-bit, cắt đúng đoạn cần dùng, thêm fade và chuẩn hóa đỉnh về -1 dBFS. Không có âm nào lấy từ Tile Toy.
+
+| Tệp | Chất âm | Âm nguồn | Tác giả | Trang | Độ dài |
+| --- | --- | --- | --- | --- | --- |
+| `bup.wav` | “Bụp” | balloon movement sounds | Yuval | https://freesound.org/people/Yuval/sounds/210892/ | 100 ms |
+| `tach.wav` | “Tách” | plastic like button | Potapooo | https://freesound.org/people/Potapooo/sounds/719706/ | 40 ms |
+| `cach.wav` | “Cạch” | LEGO Double Click 3 | rioforce | https://freesound.org/people/rioforce/sounds/233656/ | 72 ms |
+
+Các bước xử lý, theo từng tệp:
+
+- `bup.wav`: cắt 85 ms bắt đầu ở giây 89,755 của bản nghe thử (dài 144,7 s). Hạ tông bằng cách đổi tốc độ mẫu ×0,85, nên đoạn dài ra thành 100 ms. Lọc thông thấp 1,4 kHz, fade in 4 ms, fade out 30 ms.
+- `tach.wav`: cắt 40 ms bắt đầu ở giây 6,165 của bản nghe thử (dài 12,2 s), một tiếng gõ đứng riêng. Fade out 12 ms.
+- `cach.wav`: bản nghe thử dài 154 ms có hai tiếng click cách nhau khoảng 70 ms. Chỉ giữ tiếng click thứ hai: cắt 80 ms từ giây 0,082, fade in 1 ms, fade out 20 ms. Tệp thật dài 72 ms vì bản nghe thử hết ở đó.
+
+Nhạc thắng của mốc 2 chưa có; khi thêm sẽ ghi vào bảng này.

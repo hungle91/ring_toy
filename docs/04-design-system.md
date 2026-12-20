@@ -276,4 +276,4 @@ Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên
 
 - Màu chưa được nhìn thử trên màn hình điện thoại ngoài trời.
 - Chưa có ảnh nào từ Asset House: vỏ máy, hình minh họa của thẻ chế độ, nền màn hình chính, biểu tượng app và ảnh cho trang store đều chưa được tạo.
-- `docs/credits.md` chưa có; file này được tạo cùng asset đầu tiên.
+- `docs/credits.md` mới ghi ba âm của mốc 1; ảnh Asset House và nhạc thắng sẽ được thêm khi có.
