@@ -5,6 +5,7 @@ import 'package:flame/components.dart' show Anchor, Component;
 import 'package:flame_forge2d/flame_forge2d.dart';
 
 import 'components/body_params.dart';
+import 'components/peg.dart';
 import 'components/ring.dart';
 import 'components/tank.dart';
 import 'jet.dart';
@@ -18,6 +19,7 @@ class RingToyGame extends Forge2DGame {
   final PhysicsParams params;
   final Random _random;
   final List<Ring> rings = [];
+  final List<Peg> pegs = [];
   late final _pulses = [for (final _ in params.jetXs) Pulse()];
   // By jet index.
   final _heldPumpButtons = <int>{};
@@ -28,11 +30,53 @@ class RingToyGame extends Forge2DGame {
     camera.viewfinder
       ..anchor = Anchor.topLeft
       ..visibleGameSize = Vector2(params.tankWidth, params.tankHeight);
-    rings.addAll([
-      for (final spawn in params.ringSpawns)
-        Ring(params, Vector2(spawn.x, spawn.y)),
+    pegs.addAll([
+      for (var index = 0; index < params.pegXs.length; index++)
+        Peg(params, index),
     ]);
-    await world.addAll([Tank(params), _ForceZoneOutlines(params), ...rings]);
+    rings.addAll([
+      for (final (index, spot) in _scatterRings().indexed)
+        Ring(params, index.isEven ? RingGroup.a : RingGroup.b, spot),
+    ]);
+    await world.addAll([
+      Tank(params),
+      _ForceZoneOutlines(params),
+      ...pegs,
+      ...rings,
+    ]);
+  }
+
+  /// Where each ring starts: lying flat near the floor, lower than the peg
+  /// tops and to one side of every peg, so that no ring starts on a peg.
+  List<Vector2> _scatterRings() {
+    final halfWidth = params.rimDistance / 2 + params.rimRadius;
+    final thickness = 2 * params.rimRadius;
+    final pegClearance = halfWidth + params.pegThickness / 2;
+    final lowest = params.tankHeight - params.rimRadius;
+    final highest = params.tankHeight - params.pegHeight + thickness;
+    final spots = <Vector2>[];
+    for (var ring = 0; ring < params.ringCount; ring++) {
+      late Vector2 spot;
+      // shortcut: after 100 draws a ring takes its last spot, even on a peg
+      // or on another ring. Upgrade when a layout leaves the rings less room.
+      for (var draw = 0; draw < 100; draw++) {
+        spot = Vector2(
+          halfWidth + _random.nextDouble() * (params.tankWidth - 2 * halfWidth),
+          highest + _random.nextDouble() * (lowest - highest),
+        );
+        final clearOfPegs = params.pegXs.every(
+          (pegX) => (spot.x - pegX).abs() >= pegClearance,
+        );
+        final clearOfRings = spots.every(
+          (other) =>
+              (spot.x - other.x).abs() >= 2 * halfWidth ||
+              (spot.y - other.y).abs() >= thickness,
+        );
+        if (clearOfPegs && clearOfRings) break;
+      }
+      spots.add(spot);
+    }
+    return spots;
   }
 
   /// The pump button of a jet of [PhysicsParams.jetXs] went down: starts a
@@ -47,10 +91,10 @@ class RingToyGame extends Forge2DGame {
   /// The pump button of a jet of [PhysicsParams.jetXs] was let go.
   void releasePump(int jetIndex) => _heldPumpButtons.remove(jetIndex);
 
-  /// Puts every ring back where it was spawned and stops the pulses.
+  /// Scatters the rings near the floor again and stops the pulses.
   void resetRings() {
-    for (final ring in rings) {
-      ring.reset();
+    for (final (index, spot) in _scatterRings().indexed) {
+      rings[index].moveTo(spot);
     }
     for (var jet = 0; jet < _pulses.length; jet++) {
       _pulses[jet] = Pulse();
@@ -61,6 +105,11 @@ class RingToyGame extends Forge2DGame {
   /// Makes the current [params] take effect on the bodies that already exist.
   /// The pulse and force zone numbers are read every frame and need no call.
   void applyParams() {
+    for (final peg in pegs) {
+      peg.applyPosition();
+    }
+    // After the pegs have moved: this wakes every ring, so one that a peg
+    // landed on is pushed out of it.
     world.gravity = Vector2(0, params.gravity);
     for (final body in world.bodies) {
       applyParamsToBody(body, params);

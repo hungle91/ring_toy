@@ -19,16 +19,16 @@ Thuật ngữ của Ring Toy nằm ở [GLOSSARY.md](../GLOSSARY.md): bể, vòn
 
 **Vòng.** Mỗi ván có 10 vòng. Vòng được mô phỏng như đang nhìn nghiêng: một thân cứng gồm hai mép hình tròn, không có gì ở giữa.
 
-- Khoảng cách giữa tâm hai mép: 1,0 đơn vị. Bán kính mỗi mép: 0,12 đơn vị.
+- Khoảng cách giữa tâm hai mép: 1,0 đơn vị. Bán kính mỗi mép: 0,2 đơn vị.
 - Chỉ hai mép va chạm với thành bể, cọc và mép của vòng khác. Phần giữa vòng không va chạm.
 - Vì phần giữa rỗng, cọc có thể luồn qua giữa hai mép, và vòng tự trượt xuống dọc cọc.
 - 10 vòng chia thành hai nhóm màu, mỗi nhóm 5 vòng. Màu chỉ mang luật ở chế độ Xếp màu; ở các chế độ khác màu chỉ để trang trí.
 
 **Cọc.** Có 2 cọc, dựng từ đáy bể.
 
-- Vị trí: x = 4 và x = 6. Cao 3 đơn vị (đỉnh ở y = 13), dày 0,2 đơn vị.
+- Vị trí: x = 4 và x = 6. Cao 3 đơn vị (đỉnh ở y = 13), dày 0,3 đơn vị.
 - Đỉnh cọc bo tròn, để mép vòng trượt sang một bên thay vì đứng yên trên đỉnh.
-- Vòng đã vào cọc nằm chồng lên nhau, vòng dưới cùng tựa lên đáy bể.
+- Vòng đã vào cọc nằm chồng lên nhau, vòng dưới cùng tựa lên đáy bể. Bán kính mép và độ dày cọc được chọn để điều này xảy ra: một vòng trên cọc chỉ xê dịch ngang được 0,3 đơn vị, ít hơn bề rộng một mép (0,4 đơn vị), nên hai vòng không nằm cạnh nhau ở cùng độ cao được. Trong mô phỏng, một cọc chứa được 9 đến 10 vòng.
 
 **Vòi.** Có 2 vòi ở đáy bể, tại x = 2 và x = 8, phun thẳng lên. Nút bơm trái điều khiển vòi trái, nút bơm phải điều khiển vòi phải.
 
@@ -69,7 +69,7 @@ Không mô phỏng chất lỏng. Cảm giác “trong nước” đến từ ba
 | Ma sát | 0,3 | |
 | Gia tốc đỉnh của nhịp bơm | 100 đơn vị/s² | Ngay tại vòi, lúc vừa bấm |
 | Thời lượng nhịp bơm | 0,35 s | |
-| Bề rộng vùng lực tại miệng vòi | 1,6 đơn vị | Rộng hơn một vòng (1,24 đơn vị) |
+| Bề rộng vùng lực tại miệng vòi | 1,6 đơn vị | Rộng hơn một vòng (1,4 đơn vị) |
 | Nửa góc mở của vùng lực | 20° | |
 | Tầm của vùng lực | 12 đơn vị | Tính từ đáy bể |
 | Độ lệch ngẫu nhiên của nhịp | ±10% | |

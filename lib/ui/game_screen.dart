@@ -48,21 +48,14 @@ class _GameScreenState extends State<GameScreen> {
                 ),
               ),
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                // A pulse starts when the finger lands, not when it lifts. The
-                // game decides what holding the button does.
-                child: Listener(
-                  onPointerDown: (_) => _game.pump(0),
-                  onPointerUp: (_) => _game.releasePump(0),
-                  onPointerCancel: (_) => _game.releasePump(0),
-                  child: FilledButton(
-                    onPressed: () {},
-                    child: const Text('Bơm trái'),
-                  ),
-                ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _PumpButton(game: _game, jetIndex: 0, label: 'Bơm trái'),
+                  _PumpButton(game: _game, jetIndex: 1, label: 'Bơm phải'),
+                ],
               ),
             ),
           ],
@@ -70,4 +63,27 @@ class _GameScreenState extends State<GameScreen> {
       ),
     );
   }
+}
+
+// Temporary look, until the pump buttons are drawn properly.
+class _PumpButton extends StatelessWidget {
+  const _PumpButton({
+    required this.game,
+    required this.jetIndex,
+    required this.label,
+  });
+
+  final RingToyGame game;
+  final int jetIndex;
+  final String label;
+
+  // A pulse starts when the finger lands, not when it lifts. The game decides
+  // what holding the button does.
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => game.pump(jetIndex),
+    onPointerUp: (_) => game.releasePump(jetIndex),
+    onPointerCancel: (_) => game.releasePump(jetIndex),
+    child: FilledButton(onPressed: () {}, child: Text(label)),
+  );
 }

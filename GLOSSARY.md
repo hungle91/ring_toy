@@ -18,6 +18,10 @@ _Avoid_: nhẫn, khoen
 Một trong hai đầu của vòng khi nhìn nghiêng.
 _Avoid_: đầu vòng, cạnh vòng
 
+**Nhóm màu** (ring group):
+Một trong hai nhóm vòng, A và B; mỗi nhóm có 5 vòng và một màu.
+_Avoid_: đội, loại vòng
+
 **Cọc** (peg):
 Thanh dựng đứng từ đáy bể, đích đến của vòng.
 _Avoid_: cột, trụ, que
