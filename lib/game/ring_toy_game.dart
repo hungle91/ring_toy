@@ -52,6 +52,7 @@ class RingToyGame extends Forge2DGame {
   final countedRings = ValueNotifier(0);
   // Only the rings that are on a peg now.
   final _secondsOnPeg = <Ring, double>{};
+  var _counted = <Ring>{};
   late final _pulses = [for (final _ in params.jetXs) Pulse()];
   // By jet index.
   final _heldPumpButtons = <int>{};
@@ -151,6 +152,7 @@ class RingToyGame extends Forge2DGame {
     _heldPumpButtons.clear();
     bubbles.clear();
     _secondsOnPeg.clear();
+    _counted = {};
     countedRings.value = 0;
   }
 
@@ -203,21 +205,25 @@ class RingToyGame extends Forge2DGame {
         ),
       );
       if (onPeg) {
-        final before = _secondsOnPeg[ring];
-        final seconds = (before ?? 0) + step;
-        _secondsOnPeg[ring] = seconds;
-        final wasCounted = before != null && before >= params.pegConfirmTime;
-        if (seconds >= params.pegConfirmTime && !wasCounted) {
-          audio?.cach();
-          haptics?.medium();
-        }
+        _secondsOnPeg.update(
+          ring,
+          (seconds) => seconds + step,
+          ifAbsent: () => step,
+        );
       } else {
         _secondsOnPeg.remove(ring);
       }
     }
-    countedRings.value = _secondsOnPeg.values
-        .where((seconds) => seconds >= params.pegConfirmTime)
-        .length;
+    final counted = {
+      for (final MapEntry(key: ring, value: seconds) in _secondsOnPeg.entries)
+        if (seconds >= params.pegConfirmTime) ring,
+    };
+    for (final _ in counted.difference(_counted)) {
+      audio?.cach();
+      haptics?.medium();
+    }
+    _counted = counted;
+    countedRings.value = counted.length;
   }
 
   void _setGravity(double step) {

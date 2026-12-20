@@ -974,4 +974,24 @@ void main() {
     run(game, 2);
     expect(audio.tachVolumes, isEmpty);
   });
+
+  testWidgets('a ring that becomes counted because pegConfirmTime was lowered '
+      'plays a cach', (tester) async {
+    final audio = FakeAudio();
+    final params = PhysicsParams()..pegConfirmTime = 2;
+    final game = await startGame(
+      tester,
+      params: params,
+      audio: audio,
+      rings: [Vector2(params.pegXs[0], lyingY)],
+    );
+    run(game, 1);
+    expect(game.countedRings.value, 0);
+
+    params.pegConfirmTime = 0.5;
+    run(game, frame);
+
+    expect(game.countedRings.value, 1);
+    expect(audio.played, contains('cach'));
+  });
 }
