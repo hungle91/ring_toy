@@ -3,7 +3,15 @@ import 'package:ring_toy/game/jet.dart';
 import 'package:ring_toy/game/physics_params.dart';
 
 void main() {
-  final params = PhysicsParams();
+  // The spec's starting values, pinned here so that tuning the defaults does
+  // not move these expectations.
+  final params = PhysicsParams()
+    ..tankHeight = 16
+    ..pulsePeakAcceleration = 100
+    ..pulseDuration = 0.35
+    ..forceZoneMouthWidth = 1.6
+    ..forceZoneHalfAngleDegrees = 20
+    ..forceZoneRange = 12;
 
   double leftJet(
     double x,

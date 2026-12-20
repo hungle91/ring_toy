@@ -35,6 +35,16 @@ void run(RingToyGame game, double seconds, {void Function()? eachFrame}) {
   }
 }
 
+/// How far one pulse of the left jet lifts the ring resting on it.
+double liftOfRingOnJet(RingToyGame game) {
+  final ring = game.rings[onJet];
+  final restingY = ring.body.position.y;
+  game.pump(0);
+  var highestY = restingY;
+  run(game, 2, eachFrame: () => highestY = min(highestY, ring.body.position.y));
+  return restingY - highestY;
+}
+
 void main() {
   testWidgets(
     'a ring dropped from the top reaches the floor in 2 to 4 seconds '
@@ -58,16 +68,10 @@ void main() {
     tester,
   ) async {
     final game = await startGame(tester);
-    final ring = game.rings[onJet];
     run(game, 5);
-    final restingY = ring.body.position.y;
-
-    game.pump(0);
-    var highestY = restingY;
-    run(game, 2, eachFrame: () => highestY = min(highestY, ring.body.position.y));
 
     // Pegs are 3 units tall.
-    expect(restingY - highestY, greaterThan(3));
+    expect(liftOfRingOnJet(game), greaterThan(3));
   });
 
   testWidgets('a pulse flips the ring that has one rim in the force zone', (
@@ -97,7 +101,7 @@ void main() {
     final resting = ring.body.position.clone();
 
     game.pump(0);
-    run(game, 0.35);
+    run(game, game.params.pulseDuration);
 
     expect(ring.body.position.distanceTo(resting), lessThan(0.01));
   });
@@ -149,7 +153,9 @@ void main() {
     final random = Random(7);
 
     for (var i = 0; i < 30 * 60; i++) {
-      if (random.nextDouble() < 0.05) game.pump(random.nextInt(2));
+      if (random.nextDouble() < 0.05) {
+        game.pump(random.nextInt(params.jetXs.length));
+      }
       game.update(random.nextDouble() < 0.02 ? 0.1 : frame);
       for (final rim in game.rings.expand((ring) => ring.rims)) {
         expect(rim.x, inInclusiveRange(0, params.tankWidth));
@@ -167,17 +173,8 @@ void main() {
         params: PhysicsParams()..pulseStrengthSpread = spread,
         seed: seed,
       );
-      final ring = game.rings[onJet];
       run(game, 5);
-      final restingY = ring.body.position.y;
-      game.pump(0);
-      var highestY = restingY;
-      run(
-        game,
-        2,
-        eachFrame: () => highestY = min(highestY, ring.body.position.y),
-      );
-      return restingY - highestY;
+      return liftOfRingOnJet(game);
     }
 
     expect(

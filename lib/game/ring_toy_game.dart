@@ -32,8 +32,8 @@ class RingToyGame extends Forge2DGame {
     await world.addAll([Tank(params), _ForceZoneOutlines(params), ...rings]);
   }
 
-  /// Starts a pulse on the jet at that index of [PhysicsParams.jetXs].
-  void pump(int jet) => _pulses[jet].press(
+  /// Starts a pulse on a jet of [PhysicsParams.jetXs].
+  void pump(int jetIndex) => _pulses[jetIndex].press(
     pulseStrength(_random.nextDouble(), params.pulseStrengthSpread),
   );
 
@@ -59,8 +59,9 @@ class RingToyGame extends Forge2DGame {
 
   void _applyJets() {
     for (final ring in rings.where((ring) => ring.isMounted)) {
-      final rimMass = ring.body.mass / 2;
-      for (final rim in ring.rims) {
+      final rims = ring.rims;
+      final rimMass = ring.body.mass / rims.length;
+      for (final rim in rims) {
         var acceleration = 0.0;
         for (final (jet, pulse) in _pulses.indexed) {
           acceleration += pulse.accelerationAt(
