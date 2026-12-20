@@ -173,7 +173,7 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 | Test tự động | Ba hàm thuần, luật của từng chế độ, đọc ghi kỷ lục. Ứng với tiêu chí 1 đến 6, 14 và 15 của spec. | `flutter test` |
 | Thử tay trên máy thật | Cảm giác, nghiêng máy, rung, độ trễ âm thanh, hiệu năng. Ứng với tiêu chí 7 đến 13 của spec. | Danh sách kiểm trong spec |
 
-Mỗi ticket làm trên một nhánh riêng và mở PR vào `main`. Một workflow GitHub Actions chạy `flutter analyze` và `flutter test` trên mỗi PR. Trước mỗi commit, hai lệnh này cũng được chạy trên máy phát triển.
+Mỗi ticket làm trên một nhánh riêng và mở PR vào `main`. Một workflow GitHub Actions chạy `flutter analyze` và `flutter test` trên mỗi PR và mỗi lần push lên `main`. Trước mỗi commit, hai lệnh này cũng được chạy trên máy phát triển.
 
 Cảm giác chơi không test tự động được. Máy ảo không có gia tốc kế và rung thật, nên mọi tiêu chí về cảm giác phải kiểm trên điện thoại thật. Trong issue, các tiêu chí này được đánh dấu “(kiểm trên máy thật)”.
 
