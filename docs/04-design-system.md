@@ -30,7 +30,7 @@ Không có lớp token riêng cho từng component; với một game nhỏ, ph�
 
 Toàn bộ token nằm trong một file `lib/ui/tokens.dart`. Không giá trị màu, cỡ chữ hay khoảng cách nào được viết trực tiếp ở nơi khác. Ngoại lệ duy nhất là công cụ chỉnh thông số (bảng chỉnh và viền vùng lực), vì chúng chỉ hiện trong bản build có cờ `TUNING`.
 
-Trong code, token gốc là hằng private của file token. Token ngữ nghĩa là hằng tĩnh của các lớp `AppColors`, `AppSpace`, `AppRadius`, `AppStroke`, `AppShadow`, `AppDepth`, `AppTouch`, `AppMotion` và `AppLayout`; ví dụ `color.ring.a.shade` là `AppColors.ringAShade`. Ở mốc 1, file chỉ có những token mà màn hình chơi cần.
+Trong code, token gốc là hằng private của file token. Token ngữ nghĩa là hằng tĩnh của các lớp `AppColors`, `AppSpace`, `AppRadius`, `AppStroke`, `AppShadow`, `AppDepth`, `AppTouch`, `AppMotion` và `AppLayout`; ví dụ `color.ring.a.shade` là `AppColors.ringAShade`. Ngoài ra có `AppText` (kiểu chữ), `AppBubble` (đường kính bọt), `AppOpacity` và `AppSize` (độ đục và kích thước của component).
 
 ## Màu
 
@@ -78,8 +78,11 @@ Trong code, token gốc là hằng private của file token. Token ngữ nghĩa 
 | `color.text.onAction` | `white` | Chữ trên nút chính |
 | `color.action` | `teal.700` | Nền nút chính, công tắc đang bật |
 | `color.action.pressed` | `teal.900` | Nền nút chính khi đang bấm |
+| `color.action.tint` | `color.action`, độ đục 10% | Nền nút phụ và nút biểu tượng khi đang bấm, vòng sáng quanh núm công tắc khi đang bấm |
 | `color.danger` | `coral.800` | Chữ báo lỗi |
 | `color.scrim` | `ink.900`, độ đục 50% | Lớp phủ sau hộp thoại |
+| `color.switch.off` | `ink.600`, độ đục 30% | Nền công tắc đang tắt |
+| `color.switch.thumb` | `white` | Núm công tắc |
 
 Ở Cổ điển và Thư giãn, 10 vòng vẫn chia thành 5 vòng nhóm A và 5 vòng nhóm B, nhưng màu không mang luật. Ở Xếp màu, cọc trái lấy màu nhóm A và cọc phải lấy màu nhóm B.
 
@@ -114,7 +117,7 @@ Hai hệ quả:
 
 ## Chữ
 
-Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới dạng asset. App không tải font qua mạng. Cần kiểm tra hiển thị đủ dấu tiếng Việt khi nhúng.
+Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới dạng asset. App không tải font qua mạng. Font là một tệp biến thiên `assets/fonts/Nunito.ttf` có trục độ đậm 200 đến 1000, độ đậm mặc định là mỏng nhất; mỗi kiểu chữ đặt cả `fontWeight` lẫn trục `wght`, để không phụ thuộc vào cách engine ghép độ đậm với tệp biến thiên. Tệp có đủ chữ cái và dấu tiếng Việt (đã đối chiếu từng ký tự trong bảng mã của tệp); hiển thị thật trên máy vẫn phải kiểm ở mọi cỡ trong bảng.
 
 | Token | Cỡ / chiều cao dòng | Độ đậm | Dùng cho |
 | --- | --- | --- | --- |
@@ -127,7 +130,7 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | `text.caption` | 12 / 16 | 600 | Ghi chú, số phiên bản |
 
 - Cỡ chữ nhỏ nhất là 12.
-- Đồng hồ dùng chữ số có bề rộng bằng nhau, để con số không nhảy ngang khi đang chạy. Nếu Nunito không hỗ trợ sẵn thì đặt mỗi chữ số vào một ô có bề rộng cố định.
+- Đồng hồ dùng chữ số có bề rộng bằng nhau, để con số không nhảy ngang khi đang chạy. Nunito không có tính năng chữ số cùng bề rộng (`tnum`), nên đặt mỗi chữ số vào một ô có bề rộng cố định.
 - Màn hình chính, cài đặt và hộp thoại theo cỡ chữ của hệ thống, tối đa 1,3 lần. HUD trong ván giữ cỡ cố định.
 
 ## Khoảng cách, bo góc, đổ bóng
@@ -139,6 +142,8 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | Bề dày viền | `stroke.outline` = 2, `stroke.edge` = 3, `stroke.bubble` = 1 |
 | Đổ bóng | `shadow.sm`: lệch xuống 2, nhòe 4, `ink.900` 20% · `shadow.md`: lệch xuống 4, nhòe 12, `ink.900` 25% |
 | Độ dày nút | `depth.pump` = 6, `depth.pumpPressed` = 1, `depth.button` = 4 |
+| Kích thước component | `size.button` = 52, `size.icon` = 24, `size.switchWidth` = 56, `size.switchHeight` = 32, `size.dialogMaxWidth` = 360 |
+| Độ đục | `opacity.disabled` = 0,4 |
 | Vùng chạm | `touch.min` = 48, `touch.pump` = 88 |
 | Bố cục màn hình chơi | `layout.hudHeight` = 56, `layout.pumpZoneHeight` = 136, `layout.tankMaxWidth` = 480, theo [05-screens.md](05-screens.md) |
 
@@ -212,11 +217,13 @@ Nút bơm không có chữ. Nhãn cho trình đọc màn hình là “Bơm trái
 | Khi bấm | Nền `color.action.pressed`, lún `depth.button` | Nền `color.action` độ đục 10% |
 | Khi vô hiệu | Độ đục 40% | Độ đục 40% |
 
+Chiều cao 52 là chiều cao mặt nút. Nút chính có thêm thành màu `color.action.pressed` cao `depth.button` ở dưới mặt nút, và mặt nút lún xuống che hết thành; nút phụ chừa sẵn chỗ ấy, để hai nút đặt cạnh nhau thẳng hàng. Hai nút có tổng chiều cao 56.
+
 Mỗi màn hình có nhiều nhất một nút chính.
 
 ### Nút biểu tượng
 
-Vùng chạm `touch.min`, biểu tượng 24, màu `color.text.primary`. Dùng bộ biểu tượng Material kiểu bo tròn có sẵn trong Flutter. Mỗi nút có nhãn cho trình đọc màn hình.
+Vùng chạm `touch.min`, biểu tượng 24, màu `color.text.primary`. Dùng bộ biểu tượng Material kiểu bo tròn có sẵn trong Flutter. Mỗi nút có nhãn cho trình đọc màn hình. Khi bấm, nền là hình tròn `color.action.tint`; khi vô hiệu, độ đục 40%.
 
 ### Bộ đếm và đồng hồ
 
@@ -228,11 +235,11 @@ Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`.
 
 ### Công tắc
 
-Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đục 30%. Núm trắng có bóng `shadow.sm`, chuyển trong `motion.fast`. Cả dòng cài đặt là vùng chạm, không riêng công tắc.
+Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đục 30%. Núm trắng có bóng `shadow.sm`, chuyển trong `motion.fast`. Cả dòng cài đặt là vùng chạm, không riêng công tắc. Bản thân công tắc cao 48 để đủ vùng chạm. Khi bấm, một vòng tròn `color.action.tint` đường kính 40 hiện quanh núm; khi vô hiệu, độ đục 40%.
 
 ### Hộp thoại
 
-Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360. Phía sau là `color.scrim`. Hiện ra trong `motion.base`.
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360. Phía sau là `color.scrim`. Hiện ra trong `motion.base`: mờ dần và trồi lên 5% chiều cao của hộp thoại; khi bật giảm chuyển động thì hiện ngay. Mỗi nút trong hộp thoại rộng bằng hộp thoại, cách nhau `space.3`.
 
 ### Ô quảng cáo
 

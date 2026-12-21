@@ -48,7 +48,7 @@ Quyết định này đã chốt và được ghi ở [ADR 0001](adr/0001-flutte
 ```
 lib/
   main.dart                  Khởi động, khóa chiều dọc, vẽ dưới thanh hệ thống
-  app.dart                   MaterialApp, theme, ngôn ngữ, điều hướng        (mốc 2)
+  app.dart                   MaterialApp, theme, điều hướng bằng Navigator    (mốc 2)
   game/
     ring_toy_game.dart       Lớp game Forge2D: dựng bể, nối input với vật lý  (mốc 1)
     physics_params.dart      Mọi thông số vật lý và bố cục, ở một chỗ         (mốc 1)
@@ -78,6 +78,9 @@ lib/
     ads.dart                 Banner, quảng cáo toàn màn hình, xin đồng ý      (mốc 3)
   ui/
     tokens.dart              Mọi token màu, chữ, khoảng cách, chuyển động     (mốc 1)
+    theme.dart               ThemeData dựng từ token                          (mốc 2)
+    components/              Nút chính và nút phụ, nút biểu tượng, công tắc,  (mốc 2)
+                             hộp thoại (AppDialog, showAppDialog), Pressable
     plastic.dart             Cách vẽ nhựa trong cho vòng, cọc, nút bơm        (mốc 1)
     game_screen.dart         GameWidget, hai nút bơm, HUD                     (mốc 1)
     tuning_panel.dart        Bảng chỉnh thông số, bật bằng cờ build           (mốc 1)
@@ -91,7 +94,7 @@ lib/
 assets/
   audio/                     Ba tệp ở mốc 1, nhạc thắng ở mốc 2               (mốc 1)
   images/                    Ảnh từ Asset House: vỏ máy, thẻ chế độ, nền      (mốc 2)
-  fonts/                     Nunito                                           (mốc 2)
+  fonts/                     Nunito (một tệp biến thiên) và giấy phép OFL     (mốc 2)
 test/
   jet_test.dart, tilt_test.dart, peg_detection_test.dart                     (mốc 1)
   floor_test.dart, tach_test.dart                                           (mốc 1)

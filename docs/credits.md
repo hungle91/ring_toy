@@ -19,3 +19,9 @@ Các bước xử lý, theo từng tệp:
 - `cach.wav`: bản nghe thử dài 154 ms có hai tiếng click cách nhau khoảng 70 ms. Chỉ giữ tiếng click thứ hai: cắt 80 ms từ giây 0,082, fade in 1 ms, fade out 20 ms. Tệp thật dài 72 ms vì bản nghe thử hết ở đó.
 
 Nhạc thắng của mốc 2 chưa có; khi thêm sẽ ghi vào bảng này.
+
+## Font (`assets/fonts/`)
+
+Nunito, giấy phép SIL Open Font License 1.1, lấy từ kho https://github.com/googlefonts/nunito (commit `8c6a9bb`) ngày 2026-12-21. `Nunito.ttf` là tệp `fonts/variable/Nunito[wght].ttf` của kho, chỉ đổi tên, không sửa nội dung. `OFL.txt` là tệp giấy phép của kho, đặt cạnh font và được đóng vào app như một asset. Bản quyền: The Nunito Project Authors.
+
+Giấy phép OFL đòi bản giấy phép đi kèm font trong app; khi có màn hình giới thiệu hoặc giấy phép, hiển thị `OFL.txt` ở đó.

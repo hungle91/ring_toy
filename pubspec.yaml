@@ -67,6 +67,13 @@ flutter:
 
   assets:
     - assets/audio/
+    - assets/fonts/OFL.txt
+
+  # One variable file: the weight axis gives 600, 700 and 800.
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
