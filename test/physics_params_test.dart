@@ -82,6 +82,8 @@ void main() {
     expect(json.keys, [
       ...params.tunables.map((tunable) => tunable.name),
       'holdToSpray',
+      'fanJets',
+      'middleJet',
       'tiltEnabled',
     ]);
     expect(json['gravity'], 12.5);

@@ -63,6 +63,9 @@ void main() {
   ) async {
     await pumpPanel(tester);
     final slider = sliderOf('gravity');
+    // The switches above push the first slider out of the open panel.
+    await tester.ensureVisible(slider);
+    await tester.pump();
     final middle = tester.getSize(slider).height / 2;
 
     await tester.tapAt(tester.getTopLeft(slider) + Offset(1, middle));

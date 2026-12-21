@@ -63,6 +63,21 @@ class PhysicsParams {
   // means one pulse per press.
   bool holdToSpray = false;
 
+  // A jet pushes along the lines of its cone, away from itself, instead of
+  // straight up.
+  bool fanJets = false;
+
+  // A third jet between the pegs, pumped by pressing every pump button
+  // together: for a ring in the gap between the pegs, out of reach of the
+  // jets of jetXs. One button alone leaves it off, so that ordinary pumping
+  // does not blow the rings off the pegs.
+  bool middleJet = false;
+  // The push of the middle jet, as a share of the push of the other jets.
+  double middleJetStrength = 1;
+  // Pump buttons pressed within this many seconds count as pressed together.
+  // Longer apart is ordinary pumping with a thumb still down.
+  double pressedTogetherWindow = 0.15;
+
   // Off means the gravity points to the tank floor however the phone is held.
   bool tiltEnabled = true;
   double tiltFilterTimeConstant = 0.1;
@@ -72,6 +87,9 @@ class PhysicsParams {
 
   List<double> pegXs = [4, 6];
   List<double> jetXs = [2, 8];
+
+  /// The x of the middle jet: halfway between the two pegs.
+  double get middleJetX => (pegXs.first + pegXs.last) / 2;
 
   /// The y of the top of every peg.
   double get pegTopY => tankHeight - pegHeight;
@@ -156,6 +174,13 @@ class PhysicsParams {
       (v) => pulseStrengthSpread = v,
     ),
     Tunable(
+      'middleJetStrength',
+      0,
+      2,
+      () => middleJetStrength,
+      (v) => middleJetStrength = v,
+    ),
+    Tunable(
       'tiltFilterTimeConstant',
       0,
       0.5,
@@ -189,6 +214,8 @@ class PhysicsParams {
 
   late final toggles = <Toggle>[
     Toggle('holdToSpray', () => holdToSpray, (v) => holdToSpray = v),
+    Toggle('fanJets', () => fanJets, (v) => fanJets = v),
+    Toggle('middleJet', () => middleJet, (v) => middleJet = v),
     Toggle('tiltEnabled', () => tiltEnabled, (v) => tiltEnabled = v),
   ];
 

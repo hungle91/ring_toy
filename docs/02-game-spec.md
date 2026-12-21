@@ -69,6 +69,7 @@ Không mô phỏng chất lỏng. Cảm giác “trong nước” đến từ ba
 | Ma sát | 0,3 | Của vòng, hai thành bên và đỉnh bể. Cọc không có ma sát; xem mục “Vật thể” |
 | Độ dốc đáy bể | 0° | 0 là đáy phẳng; xem mục “Vùng chết” |
 | Ma sát đáy bể | 0,3 | |
+| Độ mạnh vòi giữa | 1 | So với hai vòi bên; chỉ có tác dụng khi bật vòi giữa. Xem mục “Vùng chết” |
 | Gia tốc đỉnh của nhịp bơm | 100 đơn vị/s² | Ngay tại vòi, lúc vừa bấm |
 | Thời lượng nhịp bơm | 0,35 s | |
 | Bề rộng vùng lực tại miệng vòi | 1,6 đơn vị | Rộng hơn một vòng (1,4 đơn vị) |
@@ -100,7 +101,19 @@ Kết quả đo trong mô phỏng:
 - Đáy dốc 10° với ma sát đáy 0 gỡ được thế 2 và thế 3: vòng trượt vào vùng lực.
 - Đáy dốc không gỡ được thế 1, vì hai cọc chắn hai bên khe. Cho một bot bấm ngẫu nhiên 8 ván, mỗi ván 5 phút: trên đáy phẳng, trung bình 4,3 vòng kết thúc ở thế kẹt, trong đó 1,9 vòng ở trong khe; trên đáy dốc 10° với ma sát đáy 0, còn 2,5 vòng, tất cả ở trong khe.
 
-Cách xử lý khe giữa hai cọc chưa chốt; phương án thử tiếp theo được ghi ở [issue #17](https://github.com/hungle91/ring_toy/issues/17). Đây là câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”; câu trả lời chờ buổi thử trên máy thật.
+**Vòi giữa và lực xòe.** Đây là phương án đang thử cho khe giữa hai cọc, nằm sau hai công tắc của bảng chỉnh thông số, mặc định tắt:
+
+- Lực xòe: lực của mỗi vòi đi dọc tia của hình nón cụt thay vì thẳng lên, nên có thành phần ngang đẩy vòng ra xa trục vòi. Trên trục vòi lực vẫn thẳng lên; ở rìa vùng lực, lực nghiêng đúng bằng nửa góc mở.
+- Vòi giữa: một vòi thứ ba nằm giữa hai cọc. Nó chỉ phun khi hai nút bơm được bấm cùng lúc, tức cách nhau không quá 0,15 giây. Bấm một nút thì không phun, kể cả khi ngón tay kia còn đè trên nút còn lại. Độ mạnh của nó so với hai vòi bên là một thông số. Trình đọc màn hình bấm từng nút một nên chưa phun được vòi giữa; việc này phải xử lý nếu vòi giữa được giữ lại.
+
+Kết quả đo trong mô phỏng, trên đáy dốc 10° với ma sát đáy 0 và nghiêng máy tắt:
+
+- Vòi giữa phun thẳng không đưa được vòng ra khỏi khe: vòng lên thẳng rồi rơi lại chỗ cũ. Kèm lực xòe, vòng ra khỏi khe sau 16 đến 23 lần bấm cả hai nút.
+- Nếu nút nào cũng làm vòi giữa phun thì bơm thường thổi vòng khỏi cọc: sau 20 nhịp, 5 vòng trên một cọc còn 0 vòng ở độ mạnh 1 và còn 2 vòng ở độ mạnh 0,6. Vì vậy vòi giữa chỉ phun khi bấm cả hai nút. Mỗi lần bấm cả hai nút vẫn thổi vòng trên cọc: 5 vòng còn 1 vòng sau 5 lần.
+- Lực xòe mà không có vòi giữa thì dồn vòng vào khe: bot bấm ngẫu nhiên kết thúc với trung bình 8,6 vòng ở trong khe.
+- Cho bot bấm ngẫu nhiên, và bấm cả hai nút khi có vòng nằm trong khe quá 2 giây: số vòng được tính nhiều nhất trong 5 phút là 5,0 trên 10, tính trung bình 8 ván, và không vòng nào còn ở trong khe. Chỉ với đáy dốc, con số đó là 0,9. Bot chưa thắng ván nào.
+
+Câu “Lực hướng thẳng lên theo trục vòi” ở mục “Mô hình vật lý” chỉ đổi nếu lực xòe được giữ lại sau buổi thử trên máy thật. Đây là câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”; câu trả lời chờ buổi thử đó.
 
 ## Vòng vào cọc
 
