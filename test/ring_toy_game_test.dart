@@ -97,7 +97,9 @@ Future<RingToyGame> startGame(
   Audio? audio,
   Haptics? haptics,
 }) async {
-  params ??= PhysicsParams();
+  params ??= PhysicsParams()
+    ..floorSlopeDegrees = 0
+    ..floorFriction = 0.3;
   if (rings != null) params.ringCount = rings.length;
   final game = RingToyGame(
     params,
@@ -271,7 +273,9 @@ void main() {
 
   testWidgets('a ring dropped over a peg slips onto it and slides down to '
       'the floor', (tester) async {
-    final params = PhysicsParams();
+    final params = PhysicsParams()
+      ..floorSlopeDegrees = 0
+      ..floorFriction = 0.3;
     final pegX = params.pegXs[0];
     final game = await startGame(
       tester,
@@ -293,7 +297,9 @@ void main() {
   testWidgets('a ring that lands with a rim on the top of a peg does not '
       'stay there', (tester) async {
     for (final offset in [-0.05, 0.0, 0.05]) {
-      final params = PhysicsParams();
+      final params = PhysicsParams()
+        ..floorSlopeDegrees = 0
+        ..floorFriction = 0.3;
       final pegX = params.pegXs[0];
       final game = await startGame(
         tester,
@@ -1020,7 +1026,8 @@ void main() {
   ) async {
     final params = PhysicsParams()
       ..tiltEnabled = false
-      ..floorSlopeDegrees = 10;
+      ..floorSlopeDegrees = 10
+      ..floorFriction = 0.3;
     final game = await startGame(tester, params: params, rings: [byTheWall]);
     final ring = game.rings.single;
 
@@ -1330,6 +1337,8 @@ void main() {
 
   testWidgets('resetRings stops the pulse of the middle jet', (tester) async {
     final params = PhysicsParams()
+      ..floorSlopeDegrees = 0
+      ..floorFriction = 0.3
       ..tiltEnabled = false
       ..middleJet = true
       ..ringCount = 1;

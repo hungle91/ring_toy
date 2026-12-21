@@ -40,8 +40,8 @@ class PhysicsParams {
   // The floor is a V at every jet, so that a ring slides into a force zone.
   // Zero is a flat floor. The friction of the floor decides how steep a
   // slope a ring at rest starts to slide on.
-  double floorSlopeDegrees = 0;
-  double floorFriction = 0.3;
+  double floorSlopeDegrees = 10;
+  double floorFriction = 0;
 
   int ringCount = 10;
   double rimDistance = 1;
