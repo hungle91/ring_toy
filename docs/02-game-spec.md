@@ -38,7 +38,7 @@ Thuật ngữ của Ring Toy nằm ở [GLOSSARY.md](../GLOSSARY.md): bể, vòn
 
 **Nút bơm.** Mỗi lần bấm sinh ra một nhịp bơm ở vòi tương ứng. Giữ nút không phun thêm nước, giống đồ chơi thật: muốn phun tiếp phải nhả ra rồi bấm lại. Bấm lại khi nhịp trước chưa tắt sẽ bắt đầu nhịp mới từ đầu, lực không cộng dồn. Hai nút bấm cùng lúc được.
 
-**Nghiêng máy.** Hướng trọng lực trong bể đi theo độ nghiêng của máy: vòng luôn trôi về phía cạnh thấp hơn của máy. Máy dựng đứng thì vòng rơi thẳng xuống đáy. Máy nằm ngang thì vòng gần như lơ lửng. Máy lộn ngược thì vòng rơi về phía đỉnh bể. Ở trạng thái Sẵn sàng, nghiêng máy chưa có tác dụng; xem mục “Trạng thái ván”.
+**Nghiêng máy.** Hướng trọng lực trong bể đi theo độ nghiêng của máy: vòng luôn trôi về phía cạnh thấp hơn của máy. Máy dựng đứng thì vòng rơi thẳng xuống đáy. Máy nằm ngang thì vòng gần như lơ lửng. Máy lộn ngược thì vòng rơi về phía đỉnh bể. Ở trạng thái Sẵn sàng và Hoàn thành, nghiêng máy không có tác dụng; xem mục “Trạng thái ván”.
 
 **Tắt nghiêng máy.** Cài đặt cho phép tắt. Khi tắt, trọng lực luôn hướng thẳng xuống đáy bể. Đây là cách chơi cho người nằm hoặc dùng tablet.
 
@@ -156,7 +156,7 @@ Một vòng được **tính** khi nó ở trên cọc liên tục 0,3 giây. V�
 | Tạm dừng | Bấm tạm dừng, hoặc app vào nền | Bấm tiếp tục → Đang chơi; bấm thoát → màn hình chính |
 | Hoàn thành | Thắng ở Cổ điển hoặc Xếp màu | Bấm chơi lại → Sẵn sàng; bấm thoát → màn hình chính |
 
-Ở trạng thái Tạm dừng, mô phỏng vật lý, đồng hồ và cảm biến nghiêng đều dừng. Ở trạng thái Sẵn sàng, vật lý vẫn chạy nhưng trọng lực luôn hướng thẳng xuống đáy bể, dù máy nghiêng thế nào; đồng hồ chưa chạy. Nghiêng máy có tác dụng từ lần bấm nút bơm đầu tiên. Nhờ vậy mọi ván bắt đầu từ cùng một thế, và không ai đưa được vòng vào cọc trước khi đồng hồ chạy. Luật này áp dụng cho cả ba chế độ. Chế độ Thư giãn không có trạng thái Hoàn thành.
+Ở trạng thái Tạm dừng, mô phỏng vật lý, đồng hồ và cảm biến nghiêng đều dừng. Ở trạng thái Sẵn sàng, vật lý vẫn chạy nhưng trọng lực luôn hướng thẳng xuống đáy bể, dù máy nghiêng thế nào; đồng hồ chưa chạy. Nghiêng máy có tác dụng từ lần bấm nút bơm đầu tiên. Lần bấm đó vừa mở ván vừa là một nhịp bơm bình thường. Nhờ vậy mọi ván bắt đầu từ cùng một thế, và không ai đưa được vòng vào cọc trước khi đồng hồ chạy. Ở trạng thái Hoàn thành, vật lý vẫn chạy, nhưng nút bơm không sinh ra nhịp bơm, nhịp đang đẩy dở cũng tắt, và trọng lực lại hướng thẳng xuống đáy bể, để các vòng đã được tính nằm yên trên cọc. Luật này áp dụng cho cả ba chế độ. Chế độ Thư giãn không có trạng thái Hoàn thành.
 
 ## Âm thanh và rung
 

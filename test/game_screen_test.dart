@@ -58,6 +58,81 @@ void main() {
     expect(find.bySemanticsLabel('7 trên 10 vòng'), findsOneWidget);
   });
 
+  testWidgets('the HUD clock stays at 0:00,0 until the first pump, then runs, '
+      'read out in whole seconds', (tester) async {
+    await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(frame);
+    }
+    expect(find.text('0:00,0'), findsOneWidget);
+    expect(find.bySemanticsLabel('0 phút 0 giây'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    // 1.28 s.
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(frame);
+    }
+
+    expect(find.text('0:01,2'), findsOneWidget);
+    expect(find.bySemanticsLabel('0 phút 1 giây'), findsOneWidget);
+  });
+
+  testWidgets('the hint shows while the round is ready, fades at the first '
+      'pump and comes back with Chơi lại', (tester) async {
+    const hint = 'Bấm để bơm · Nghiêng để vòng trôi';
+    final accelerometer = StreamController<Xy>.broadcast();
+    addTearDown(accelerometer.close);
+    await pumpScreen(
+      tester,
+      GameScreen(params: PhysicsParams(), accelerometer: accelerometer.stream),
+    );
+    expect(find.semantics.byLabel(hint), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    await tester.pump(frame);
+    // Still fading.
+    expect(find.semantics.byLabel(hint), findsOneWidget);
+    await tester.pump(AppMotion.base);
+    expect(find.semantics.byLabel(hint), findsNothing);
+
+    await tester.tap(find.text('Chơi lại'));
+    await tester.pump();
+    expect(find.semantics.byLabel(hint), findsOneWidget);
+  });
+
+  testWidgets('the hint only says Bấm để bơm while the tilt is off', (
+    tester,
+  ) async {
+    const hint = 'Bấm để bơm';
+    final accelerometer = StreamController<Xy>.broadcast();
+    addTearDown(accelerometer.close);
+
+    await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+    expect(find.semantics.byLabel(hint), findsOneWidget);
+
+    await pumpScreen(
+      tester,
+      GameScreen(
+        key: UniqueKey(),
+        params: PhysicsParams()..tiltEnabled = false,
+        accelerometer: accelerometer.stream,
+      ),
+    );
+    expect(find.semantics.byLabel(hint), findsOneWidget);
+
+    await pumpScreen(
+      tester,
+      GameScreen(
+        key: UniqueKey(),
+        params: PhysicsParams(),
+        accelerometer: accelerometer.stream,
+      ),
+    );
+    accelerometer.addError(Exception('NO_SENSOR'));
+    await tester.pump();
+    expect(find.semantics.byLabel(hint), findsOneWidget);
+  });
+
   testWidgets('the open tuning panel leaves the pump and reset buttons in '
       'reach', (tester) async {
     final params = PhysicsParams();
@@ -76,7 +151,7 @@ void main() {
     expect(find.byType(Slider), findsWidgets);
     expect(find.bySemanticsLabel('Bơm trái').hitTestable(), findsOneWidget);
     expect(find.bySemanticsLabel('Bơm phải').hitTestable(), findsOneWidget);
-    expect(find.text('Thả lại').hitTestable(), findsOneWidget);
+    expect(find.text('Chơi lại').hitTestable(), findsOneWidget);
   });
 
   testWidgets('the position sliders of the tuning panel move a jet and a peg '
@@ -150,14 +225,23 @@ void main() {
     expect(ring.body.position.y, closeTo(restingY, 0.05));
   });
 
-  testWidgets('Thả lại scatters the rings again', (tester) async {
+  testWidgets('Chơi lại scatters the rings again and sets the clock back to '
+      'zero until the next first pump', (tester) async {
     final game = await pumpScreen(tester, GameScreen(params: PhysicsParams()));
     List<double> xs() => [for (final ring in game.rings) ring.body.position.x];
+    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(frame);
+    }
     final before = xs();
 
-    await tester.tap(find.text('Thả lại'));
+    await tester.tap(find.text('Chơi lại'));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(frame);
+    }
 
     expect(xs(), isNot(before));
+    expect(find.text('0:00,0'), findsOneWidget);
   });
 
   testWidgets('both pump buttons can be pressed at the same time', (
@@ -325,7 +409,13 @@ void main() {
     setUp(() => accelerometer = StreamController.broadcast());
     tearDown(() => accelerometer.close());
 
-    testWidgets('tilts the gravity in the tank', (tester) async {
+    // The tilt sets the gravity only once the round is played.
+    Future<void> startRound(WidgetTester tester) =>
+        tester.tap(find.bySemanticsLabel('Bơm trái'));
+
+    testWidgets('tilts the gravity in the tank once the round is played', (
+      tester,
+    ) async {
       final game = await pumpScreen(
         tester,
         GameScreen(
@@ -333,8 +423,11 @@ void main() {
           accelerometer: accelerometer.stream,
         ),
       );
-
       accelerometer.add((x: 9.80665, y: 0));
+      await tester.pump(frame);
+      expect(game.world.gravity, Vector2(0, game.params.gravity));
+
+      await startRound(tester);
       await tester.pump(frame);
       await tester.pump(frame);
 
@@ -355,9 +448,12 @@ void main() {
         tester,
         GameScreen(params: params, accelerometer: accelerometer.stream),
       );
+      await startRound(tester);
       accelerometer.add((x: 9.80665, y: 0));
       await tester.pump(frame);
+      await tester.pump(frame);
       expect(accelerometer.hasListener, isTrue);
+      expect(game.world.gravity.x, lessThan(0));
 
       await pass(tester, toBackground);
       expect(accelerometer.hasListener, isFalse);
@@ -407,8 +503,10 @@ void main() {
       await tester.pump();
       expect(accelerometer.hasListener, isTrue);
 
+      await startRound(tester);
       accelerometer.add((x: 9.80665, y: 0));
       await tester.pump(frame);
+      expect(game.world.gravity.x, lessThan(0));
       await tester.tap(tiltSwitch);
       await tester.pump(frame);
       expect(accelerometer.hasListener, isFalse);

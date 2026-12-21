@@ -15,6 +15,7 @@ import 'components/tank.dart';
 import 'components/tank_floor.dart';
 import 'floor.dart';
 import 'jet.dart';
+import 'modes/game_mode.dart';
 import 'peg_detection.dart';
 import 'physics_params.dart';
 import 'tach.dart';
@@ -27,6 +28,7 @@ class RingToyGame extends Forge2DGame {
     this.showForceZones = false,
     this.audio,
     this.haptics,
+    this.mode,
   }) : _random = random ?? Random(),
        super(
          world: Forge2DWorld(
@@ -41,6 +43,10 @@ class RingToyGame extends Forge2DGame {
   /// Without them the game is silent and does not vibrate.
   final Audio? audio;
   final Haptics? haptics;
+
+  /// The rules of the round. Without one the tilt and the pump buttons always
+  /// act and no round starts or ends, as in the physics tests.
+  final GameMode? mode;
 
   /// Outlines where each jet pushes, for tuning the force zones.
   final bool showForceZones;
@@ -132,6 +138,8 @@ class RingToyGame extends Forge2DGame {
   /// pulse of that jet, and one of the middle jet when every pump button has
   /// now gone down within [PhysicsParams.pressedTogetherWindow].
   void pump(int jetIndex) {
+    if (_ignoresPumps) return;
+    mode?.pumped();
     audio?.bup();
     haptics?.light();
     _heldPumpButtons[jetIndex] = _seconds;
@@ -153,6 +161,8 @@ class RingToyGame extends Forge2DGame {
       if (params.middleJet) bubbles.burst(params.middleJetX);
     }
   }
+
+  bool get _ignoresPumps => mode?.ignoresPumps ?? false;
 
   /// The pump button of a jet of [PhysicsParams.jetXs] was let go.
   void releasePump(int jetIndex) {
@@ -186,6 +196,12 @@ class RingToyGame extends Forge2DGame {
     countedRings.value = 0;
   }
 
+  /// Starts the round again: the rings are scattered and the round is ready.
+  void restart() {
+    resetRings();
+    mode?.restart();
+  }
+
   /// Makes the current [params] take effect on the bodies that already exist.
   /// The pulse and force zone numbers are read every frame and need no call.
   void applyParams() {
@@ -214,8 +230,9 @@ class RingToyGame extends Forge2DGame {
       if (_pressedTogether) _middlePulse.restart();
     }
     // Box2D keeps the forces of a step that takes no time, so they would add
-    // to those of the next frame.
-    if (step > 0) _applyJets();
+    // to those of the next frame. A won round also cuts the pulse that was
+    // still pushing.
+    if (step > 0 && !_ignoresPumps) _applyJets();
     super.update(step);
     final hits = (world.contactEventsDispatcher as _RimHits).speeds;
     final tach = _tachLimiter.next(step, hits, params);
@@ -225,6 +242,7 @@ class RingToyGame extends Forge2DGame {
     }
     _seconds += step;
     _countRings(step);
+    mode?.update(step, counted: countedRings.value, total: rings.length);
   }
 
   void _countRings(double step) {
@@ -261,7 +279,9 @@ class RingToyGame extends Forge2DGame {
   }
 
   void _setGravity(double step) {
-    final reading = params.tiltEnabled ? _accelerometer : null;
+    final reading = params.tiltEnabled && !(mode?.holdsGravityDown ?? false)
+        ? _accelerometer
+        : null;
     _filteredTilt = reading == null
         ? null
         : filterTilt(_filteredTilt, reading, step, params);

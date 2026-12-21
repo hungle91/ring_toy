@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ring_toy/game/components/ring.dart';
 import 'package:ring_toy/game/components/tank.dart';
+import 'package:ring_toy/game/modes/classic_mode.dart';
+import 'package:ring_toy/game/modes/game_mode.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/services/audio.dart';
@@ -96,6 +98,7 @@ Future<RingToyGame> startGame(
   List<Vector2>? rings,
   Audio? audio,
   Haptics? haptics,
+  GameMode? mode,
 }) async {
   params ??= PhysicsParams()
     ..floorSlopeDegrees = 0
@@ -106,6 +109,7 @@ Future<RingToyGame> startGame(
     random: random,
     audio: audio,
     haptics: haptics,
+    mode: mode,
   );
   await tester.pumpWidget(GameWidget(key: ObjectKey(game), game: game));
   await pumpUntilLoaded(tester, game);
@@ -1432,5 +1436,173 @@ void main() {
 
     expect(await drift(fan: false), closeTo(0, 0.01));
     expect(await drift(fan: true), greaterThan(0.2));
+  });
+
+  group('a round', () {
+    const g = 9.80665;
+    // Upright, upside down, flat on its back and face, on either edge, and
+    // the corners in between.
+    final readings = [
+      for (final x in [-g, -g / 2, 0.0, g / 2, g])
+        for (final y in [-g, -g / 2, 0.0, g / 2, g]) (x: x, y: y),
+    ];
+
+    testWidgets('that is ready holds the gravity straight down to the tank '
+        'floor, whatever the accelerometer reads', (tester) async {
+      final game = await startGame(
+        tester,
+        rings: [atTheTop],
+        mode: ClassicMode(),
+      );
+
+      for (final reading in readings) {
+        game.setAccelerometer(reading);
+        run(game, 0.5);
+        expect(
+          game.world.gravity,
+          Vector2(0, game.params.gravity),
+          reason: '$reading',
+        );
+      }
+    });
+
+    testWidgets('starts at the first pump, which is a pulse as well, and from '
+        'then on the tilt sets the gravity at once', (tester) async {
+      final audio = FakeAudio();
+      final mode = ClassicMode();
+      final game = await startGame(
+        tester,
+        audio: audio,
+        rings: [onJet],
+        mode: mode,
+      );
+      game.setAccelerometer((x: g, y: 0));
+      run(game, 1);
+
+      game
+        ..pump(0)
+        ..releasePump(0);
+      expect(mode.state.value, RoundState.playing);
+      expect(audio.played, contains('bup'));
+
+      game.update(frame);
+      expect(game.world.gravity.x, closeTo(-game.params.gravity, 1e-6));
+      expect(game.world.gravity.y, closeTo(0, 1e-6));
+      // Out of reach of the pulse, the ring would only drift to the left.
+      expect(game.rings.single.body.linearVelocity.y, lessThan(0));
+    });
+
+    testWidgets('finishes in the frame in which the last ring is counted', (
+      tester,
+    ) async {
+      final mode = ClassicMode();
+      final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+      final game = await startGame(tester, rings: [aroundPeg], mode: mode);
+      // The right jet is out of reach of the ring.
+      game
+        ..pump(1)
+        ..releasePump(1);
+
+      var frames = 0;
+      while (game.countedRings.value == 0 && frames < 60) {
+        expect(mode.state.value, RoundState.playing);
+        game.update(frame);
+        frames++;
+      }
+
+      expect(game.countedRings.value, 1);
+      expect(mode.state.value, RoundState.finished);
+      expect(mode.clock.value.inMicroseconds, closeTo(frames * frame * 1e6, 1));
+    });
+
+    testWidgets('that is finished ignores the pump buttons and holds the '
+        'gravity down', (tester) async {
+      final audio = FakeAudio();
+      final haptics = FakeHaptics();
+      final mode = ClassicMode();
+      final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+      final game = await startGame(
+        tester,
+        audio: audio,
+        haptics: haptics,
+        rings: [aroundPeg],
+        mode: mode,
+      );
+      game
+        ..pump(1)
+        ..releasePump(1);
+      // Long enough for the bubbles of that pulse to be gone.
+      run(game, 2);
+      expect(mode.state.value, RoundState.finished);
+      audio.played.clear();
+      haptics.played.clear();
+
+      game.setAccelerometer((x: 0, y: -g));
+      for (final jet in [0, 1]) {
+        game
+          ..pump(jet)
+          ..releasePump(jet);
+      }
+      run(game, 1);
+
+      expect(audio.played, isNot(contains('bup')));
+      expect(haptics.played, isEmpty);
+      expect(game.bubbles.positions, isEmpty);
+      expect(game.world.gravity, Vector2(0, game.params.gravity));
+      expect(game.countedRings.value, 1);
+    });
+
+    testWidgets('that is finished stops a pulse that was still pushing', (
+      tester,
+    ) async {
+      // A step that sums exactly, so the frame that counts the ring is known.
+      const step = 1 / 64;
+      final params = PhysicsParams()
+        ..floorSlopeDegrees = 0
+        ..floorFriction = 0.3;
+      // A jet under the peg, so a pulse would lift the ring off it.
+      params.jetXs[0] = params.pegXs[0];
+      final mode = ClassicMode();
+      final game = await startGame(
+        tester,
+        params: params,
+        rings: [Vector2(params.pegXs[0], lyingY)],
+        mode: mode,
+      );
+      final framesToCount = (params.pegConfirmTime / step).ceil();
+      for (var i = 0; i < framesToCount - 1; i++) {
+        game.update(step);
+      }
+
+      game
+        ..pump(0)
+        ..releasePump(0)
+        ..update(step);
+      expect(mode.state.value, RoundState.finished);
+      for (var i = 0; i < 64; i++) {
+        game.update(step);
+      }
+
+      expect(game.countedRings.value, 1);
+    });
+
+    testWidgets('starts again with restart: the rings are scattered and the '
+        'round is ready', (tester) async {
+      final mode = ClassicMode();
+      final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+      final game = await startGame(tester, rings: [aroundPeg], mode: mode);
+      game
+        ..pump(1)
+        ..releasePump(1);
+      run(game, 1);
+      expect(mode.state.value, RoundState.finished);
+
+      game.restart();
+
+      expect(mode.state.value, RoundState.ready);
+      expect(mode.clock.value, Duration.zero);
+      expect(game.countedRings.value, 0);
+      expect(pegsThrough(game.rings.single), isEmpty);
+    });
   });
 }
