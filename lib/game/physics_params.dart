@@ -37,6 +37,12 @@ class PhysicsParams {
   // Zero, so that friction cannot hold a rim on the top of a peg.
   double pegFriction = 0;
 
+  // The floor is a V at every jet, so that a ring slides into a force zone.
+  // Zero is a flat floor. The friction of the floor decides how steep a
+  // slope a ring at rest starts to slide on.
+  double floorSlopeDegrees = 0;
+  double floorFriction = 0.3;
+
   int ringCount = 10;
   double rimDistance = 1;
   // With these two sizes a ring on a peg has less sideways play than a rim is
@@ -57,6 +63,21 @@ class PhysicsParams {
   // means one pulse per press.
   bool holdToSpray = false;
 
+  // A jet pushes along the lines of its cone, away from itself, instead of
+  // straight up.
+  bool fanJets = false;
+
+  // A third jet between the pegs, pumped by pressing every pump button
+  // together: for a ring in the gap between the pegs, out of reach of the
+  // jets of jetXs. One button alone leaves it off, so that ordinary pumping
+  // does not blow the rings off the pegs.
+  bool middleJet = false;
+  // The push of the middle jet, as a share of the push of the other jets.
+  double middleJetStrength = 1;
+  // Pump buttons pressed within this many seconds count as pressed together.
+  // Longer apart is ordinary pumping with a thumb still down.
+  double pressedTogetherWindow = 0.15;
+
   // Off means the gravity points to the tank floor however the phone is held.
   bool tiltEnabled = true;
   double tiltFilterTimeConstant = 0.1;
@@ -67,10 +88,13 @@ class PhysicsParams {
   List<double> pegXs = [4, 6];
   List<double> jetXs = [2, 8];
 
+  /// The x of the middle jet: halfway between the two pegs.
+  double get middleJetX => (pegXs.first + pegXs.last) / 2;
+
   /// The y of the top of every peg.
   double get pegTopY => tankHeight - pegHeight;
 
-  /// The y of the center of a ring that lies flat on the floor.
+  /// The y of the center of a ring that lies flat on a flat floor.
   double get lyingRingY => tankHeight - rimRadius;
 
   /// The sliders of the tuning panel, in order. A new tunable number needs
@@ -93,6 +117,20 @@ class PhysicsParams {
     ),
     Tunable('restitution', 0, 1, () => restitution, (v) => restitution = v),
     Tunable('friction', 0, 1, () => friction, (v) => friction = v),
+    Tunable(
+      'floorSlopeDegrees',
+      0,
+      30,
+      () => floorSlopeDegrees,
+      (v) => floorSlopeDegrees = v,
+    ),
+    Tunable(
+      'floorFriction',
+      0,
+      1,
+      () => floorFriction,
+      (v) => floorFriction = v,
+    ),
     Tunable(
       'pulsePeakAcceleration',
       0,
@@ -136,6 +174,13 @@ class PhysicsParams {
       (v) => pulseStrengthSpread = v,
     ),
     Tunable(
+      'middleJetStrength',
+      0,
+      2,
+      () => middleJetStrength,
+      (v) => middleJetStrength = v,
+    ),
+    Tunable(
       'tiltFilterTimeConstant',
       0,
       0.5,
@@ -169,6 +214,8 @@ class PhysicsParams {
 
   late final toggles = <Toggle>[
     Toggle('holdToSpray', () => holdToSpray, (v) => holdToSpray = v),
+    Toggle('fanJets', () => fanJets, (v) => fanJets = v),
+    Toggle('middleJet', () => middleJet, (v) => middleJet = v),
     Toggle('tiltEnabled', () => tiltEnabled, (v) => tiltEnabled = v),
   ];
 

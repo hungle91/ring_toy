@@ -23,6 +23,10 @@ final lyingY = defaults.lyingRingY;
 final onJet = Vector2(defaults.jetXs[0], lyingY);
 final halfInZone = Vector2(defaults.jetXs[0] + 1, lyingY);
 final atTheTop = Vector2(defaults.tankWidth / 2, 1);
+// Lying flat in the gap between the pegs, out of reach of both side jets.
+final betweenThePegs = Vector2(defaults.tankWidth / 2, lyingY);
+// Lying flat against the left wall, above a floor of any slope.
+final byTheWall = Vector2(0.7, lyingY - 1);
 
 /// A random source whose every draw is [value].
 class FixedRandom implements Random {
@@ -865,5 +869,431 @@ void main() {
         inInclusiveRange(AppBubble.smallest * 0.4, AppBubble.largest),
       );
     }
+  });
+
+  testWidgets(
+    'a ring lying by a wall slides down a sloped floor onto the jet',
+    (tester) async {
+      final params = PhysicsParams()
+        ..tiltEnabled = false
+        ..floorSlopeDegrees = 10
+        ..floorFriction = 0;
+      final game = await startGame(tester, params: params, rings: [byTheWall]);
+      final ring = game.rings.single;
+
+      run(game, 15);
+
+      expect(ring.body.position.x, closeTo(params.jetXs[0], 0.1));
+    },
+  );
+
+  testWidgets('the friction of the floor holds a ring on a gentle slope', (
+    tester,
+  ) async {
+    final params = PhysicsParams()
+      ..tiltEnabled = false
+      ..floorSlopeDegrees = 10;
+    final game = await startGame(tester, params: params, rings: [byTheWall]);
+    final ring = game.rings.single;
+
+    run(game, 15);
+
+    expect(params.floorFriction, 0.3);
+    expect(ring.body.position.x, closeTo(byTheWall.x, 0.1));
+  });
+
+  for (final (pose, x) in [
+    ('against a wall', defaults.rimRadius),
+    (
+      'against the outer side of a peg',
+      defaults.pegXs[0] - defaults.pegThickness / 2 - defaults.rimRadius,
+    ),
+  ]) {
+    Future<double> liftOfUprightRing(
+      WidgetTester tester,
+      double slopeDegrees,
+    ) async {
+      final params = PhysicsParams()
+        ..tiltEnabled = false
+        ..floorSlopeDegrees = slopeDegrees
+        ..floorFriction = 0;
+      final game = await startGame(
+        tester,
+        params: params,
+        random: FixedRandom(0.5),
+        rings: [atTheTop],
+      );
+      game.rings.single.body.setTransform(
+        Vector2(x, lyingY - params.rimDistance / 2 - 0.5),
+        Rot.fromAngle(pi / 2),
+      );
+      run(game, 15);
+      return liftOfRing(game);
+    }
+
+    testWidgets('a ring standing upright $pose is out of reach of the jets on '
+        'a flat floor, and slides into a force zone on a sloped one', (
+      tester,
+    ) async {
+      expect(await liftOfUprightRing(tester, 0), lessThan(0.01));
+      expect(await liftOfUprightRing(tester, 10), greaterThan(1));
+    });
+  }
+
+  testWidgets('rings on a peg stay counted on a sloped floor', (tester) async {
+    final params = PhysicsParams()
+      ..tiltEnabled = false
+      ..floorSlopeDegrees = 10
+      ..floorFriction = 0;
+    final pegX = params.pegXs[0];
+    final game = await startGame(
+      tester,
+      params: params,
+      rings: [for (var ring = 0; ring < 5; ring++) Vector2(pegX, 15.0 - ring)],
+    );
+    run(game, 10);
+    expect(game.countedRings.value, 5);
+
+    var fewest = 5;
+    run(
+      game,
+      20,
+      eachFrame: () => fewest = min(fewest, game.countedRings.value),
+    );
+
+    expect(fewest, 5);
+    for (final ring in game.rings) {
+      expect(ring.body.isAwake, isFalse);
+    }
+  });
+
+  testWidgets('applyParams makes a new floor slope take effect, and a slope '
+      'of zero makes the floor flat again', (tester) async {
+    final params = PhysicsParams()
+      ..tiltEnabled = false
+      ..floorFriction = 0;
+    final game = await startGame(
+      tester,
+      params: params,
+      rings: [Vector2(0.7, lyingY)],
+    );
+    final ring = game.rings.single;
+    run(game, 5);
+    expect(ring.body.isAwake, isFalse);
+    final slope = params.tunables.firstWhere(
+      (t) => t.name == 'floorSlopeDegrees',
+    );
+
+    slope.write(10);
+    game.applyParams();
+    run(game, 15);
+    expect(ring.body.position.x, closeTo(params.jetXs[0], 0.1));
+
+    // Under the ridge between the jets, where the sloped floor is highest.
+    ring.moveTo(Vector2(params.tankWidth / 2, 12));
+    slope.write(0);
+    game.applyParams();
+    run(game, 10);
+    expect(ring.body.position.y, closeTo(lyingY, 0.01));
+    for (final rim in ring.rims) {
+      expect(rim.y, closeTo(lyingY, 0.01));
+    }
+  });
+
+  testWidgets('applyParams gives the floor its own friction', (tester) async {
+    final game = await startGame(tester);
+    game.params
+      ..friction = 1
+      ..floorFriction = 0.1;
+
+    game.applyParams();
+
+    for (final shape in game.tankFloor.body.shapes) {
+      expect(shape.friction, closeTo(0.1, 1e-6));
+    }
+  });
+
+  testWidgets('every scattering on a sloped floor puts the rings clear of the '
+      'floor', (tester) async {
+    for (var seed = 0; seed < 20; seed++) {
+      final params = PhysicsParams()..floorSlopeDegrees = 20;
+      final game = await startGame(
+        tester,
+        params: params,
+        random: Random(seed),
+      );
+      // tan 20°.
+      const slope = 0.36397;
+      for (final ring in game.rings) {
+        for (final rim in ring.rims) {
+          final toNearestJet = params.jetXs
+              .map((jetX) => (rim.x - jetX).abs())
+              .reduce(min);
+          final aboveFloor = params.tankHeight - rim.y - slope * toNearestJet;
+          // A rim of radius 0.2 that touches a 20° slope: 0.2 / cos 20°.
+          expect(aboveFloor, greaterThanOrEqualTo(0.2128));
+        }
+      }
+    }
+  });
+
+  testWidgets('two jets on nearly the same spot leave a sloped floor that '
+      'holds a ring', (tester) async {
+    final params = PhysicsParams()
+      ..tiltEnabled = false
+      ..floorSlopeDegrees = 10
+      ..jetXs = [3, 3.01];
+    final game = await startGame(
+      tester,
+      params: params,
+      rings: [Vector2(3, 12)],
+    );
+
+    run(game, 10);
+
+    expect(game.rings.single.body.position.y, closeTo(lyingY, 0.2));
+  });
+
+  testWidgets('with the middle jet on, pressing both pump buttons together '
+      'lifts a ring that lies between the pegs, and one button does not', (
+    tester,
+  ) async {
+    Future<double> lift({
+      required bool middleJet,
+      required List<int> buttons,
+    }) async {
+      final params = PhysicsParams()
+        ..tiltEnabled = false
+        ..middleJet = middleJet;
+      final game = await startGame(
+        tester,
+        params: params,
+        random: FixedRandom(0.5),
+        rings: [betweenThePegs],
+      );
+      run(game, 2);
+      buttons.forEach(game.pump);
+      return riseOfRing(game);
+    }
+
+    expect(await lift(middleJet: true, buttons: [0, 1]), greaterThan(1));
+    expect(await lift(middleJet: true, buttons: [1, 0]), greaterThan(1));
+    expect(await lift(middleJet: true, buttons: [0]), lessThan(0.01));
+    expect(await lift(middleJet: true, buttons: [1]), lessThan(0.01));
+    expect(await lift(middleJet: false, buttons: [0, 1]), lessThan(0.01));
+  });
+
+  testWidgets('a pump button pressed after the other was let go does not '
+      'start the middle jet', (tester) async {
+    final params = PhysicsParams()
+      ..tiltEnabled = false
+      ..middleJet = true;
+    final game = await startGame(
+      tester,
+      params: params,
+      random: FixedRandom(0.5),
+      rings: [betweenThePegs],
+    );
+    run(game, 2);
+
+    game
+      ..pump(0)
+      ..releasePump(0)
+      ..pump(1);
+
+    expect(riseOfRing(game), lessThan(0.01));
+  });
+
+  testWidgets('pumping one button while a thumb rests on the other does not '
+      'start the middle jet', (tester) async {
+    Future<double> lift({required double secondsApart}) async {
+      final params = PhysicsParams()
+        ..tiltEnabled = false
+        ..middleJet = true;
+      final game = await startGame(
+        tester,
+        params: params,
+        random: FixedRandom(0.5),
+        rings: [betweenThePegs],
+      );
+      run(game, 2);
+      game.pump(0);
+      run(game, secondsApart);
+      game.pump(1);
+      return riseOfRing(game);
+    }
+
+    expect(await lift(secondsApart: 0.1), greaterThan(1));
+    expect(await lift(secondsApart: 0.5), lessThan(0.01));
+  });
+
+  testWidgets('a middle jet switched on while both pump buttons are held '
+      'sprays at once with hold-to-spray on', (tester) async {
+    final params = PhysicsParams()
+      ..tiltEnabled = false
+      ..holdToSpray = true;
+    final game = await startGame(
+      tester,
+      params: params,
+      random: FixedRandom(0.5),
+      rings: [betweenThePegs],
+    );
+    run(game, 2);
+    game
+      ..pump(0)
+      ..pump(1);
+    run(game, 1);
+
+    params.middleJet = true;
+
+    expect(riseOfRing(game), greaterThan(1));
+  });
+
+  testWidgets('the middle jet pushes as hard as its strength says', (
+    tester,
+  ) async {
+    Future<double> lift(double strength) async {
+      final params = PhysicsParams()
+        ..tiltEnabled = false
+        ..middleJet = true
+        ..middleJetStrength = strength;
+      final game = await startGame(
+        tester,
+        params: params,
+        random: FixedRandom(0.5),
+        rings: [betweenThePegs],
+      );
+      run(game, 2);
+      game
+        ..pump(0)
+        ..pump(1);
+      return riseOfRing(game);
+    }
+
+    expect(await lift(0), lessThan(0.01));
+    expect(await lift(1), greaterThan(2 * await lift(0.5)));
+  });
+
+  testWidgets('while both pump buttons are held with hold-to-spray on, the '
+      'middle jet keeps spraying', (tester) async {
+    Future<double> lift({required bool holdToSpray}) async {
+      final params = PhysicsParams()
+        ..tiltEnabled = false
+        ..middleJet = true
+        ..holdToSpray = holdToSpray;
+      final game = await startGame(
+        tester,
+        params: params,
+        random: FixedRandom(0.5),
+        rings: [betweenThePegs],
+      );
+      run(game, 2);
+      game
+        ..pump(0)
+        ..pump(1);
+      return riseOfRing(game);
+    }
+
+    expect(
+      await lift(holdToSpray: true),
+      greaterThan(1.5 * await lift(holdToSpray: false)),
+    );
+  });
+
+  testWidgets('resetRings stops the pulse of the middle jet', (tester) async {
+    final params = PhysicsParams()
+      ..tiltEnabled = false
+      ..middleJet = true
+      ..ringCount = 1;
+    final game = await startGame(tester, params: params);
+    game
+      ..pump(0)
+      ..pump(1);
+
+    game.resetRings();
+    game.rings.single.moveTo(betweenThePegs);
+
+    expect(riseOfRing(game), lessThan(0.01));
+  });
+
+  testWidgets('the middle jet sends up bubbles of its own when it is pumped', (
+    tester,
+  ) async {
+    final params = PhysicsParams()..middleJet = true;
+    final game = await startGame(tester, params: params);
+    bool fromTheMiddle() => game.bubbles.positions.any(
+      (bubble) => (bubble.x - params.middleJetX).abs() < 1,
+    );
+
+    game.pump(0);
+    run(game, frame);
+    expect(fromTheMiddle(), isFalse);
+
+    game.pump(1);
+    run(game, frame);
+    expect(fromTheMiddle(), isTrue);
+  });
+
+  testWidgets('fanned jets and the middle jet get a ring out of the gap '
+      'between the pegs, which straight jets cannot', (tester) async {
+    Future<bool> leavesTheGap({required bool fan}) async {
+      final params = PhysicsParams()
+        ..tiltEnabled = false
+        ..floorSlopeDegrees = 10
+        ..floorFriction = 0
+        ..middleJet = true
+        ..fanJets = fan;
+      final game = await startGame(
+        tester,
+        params: params,
+        random: Random(1),
+        rings: [Vector2(4.9, 12)],
+      );
+      final ring = game.rings.single;
+      run(game, 8);
+      expect(pegsThrough(ring), isEmpty);
+      expect(ring.body.position.x, inExclusiveRange(4, 6));
+
+      for (var press = 0; press < 40; press++) {
+        game
+          ..pump(0)
+          ..pump(1)
+          ..releasePump(0)
+          ..releasePump(1);
+        run(game, 0.6);
+        final x = ring.body.position.x;
+        if (pegsThrough(ring).isNotEmpty || x < 4 || x > 6) return true;
+      }
+      return false;
+    }
+
+    expect(await leavesTheGap(fan: false), isFalse);
+    expect(await leavesTheGap(fan: true), isTrue);
+  });
+
+  testWidgets('a fanned jet pushes a ring beside it away from the jet, and a '
+      'straight jet does not', (tester) async {
+    Future<double> drift({required bool fan}) async {
+      final params = PhysicsParams()
+        ..tiltEnabled = false
+        ..fanJets = fan;
+      // Both rims in the force zone, to the right of the jet.
+      final start = Vector2(params.jetXs[0] + 0.3, lyingY);
+      final game = await startGame(
+        tester,
+        params: params,
+        random: FixedRandom(0.5),
+        rings: [start],
+      );
+      final ring = game.rings.single;
+      run(game, 2);
+      game.pump(0);
+      // While the ring is still on its way up, clear of the floor.
+      run(game, 0.5);
+      return ring.body.position.x - start.x;
+    }
+
+    expect(await drift(fan: false), closeTo(0, 0.01));
+    expect(await drift(fan: true), greaterThan(0.2));
   });
 }

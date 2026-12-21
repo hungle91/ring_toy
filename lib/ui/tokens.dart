@@ -8,6 +8,7 @@ const _teal500 = Color(0xFF19B5A5);
 const _teal900 = Color(0xFF0A4F4A);
 const _water200 = Color(0xFFBFEFFF);
 const _water500 = Color(0xFF4FB8E8);
+const _water700 = Color(0xFF2E8FC2);
 const _ink900 = Color(0xFF10253A);
 const _ink700 = Color(0xFF24405A);
 const _coral500 = Color(0xFFFF5A5F);
@@ -25,6 +26,7 @@ abstract final class AppColors {
   static const waterTop = _water200;
   static const waterBottom = _water500;
   static final waterBand = _white.withValues(alpha: 0.1);
+  static const tankFloor = _water700;
   static final bubble = _white.withValues(alpha: 0.6);
   static const bubbleOutline = _white;
   static const outline = _ink700;

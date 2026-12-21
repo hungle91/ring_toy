@@ -47,6 +47,7 @@ Trong code, token gốc là hằng private của file token. Token ngữ nghĩa 
 | `ink.900` | `#10253A` | | `orange.700` | `#D9621A` |
 | `ink.700` | `#24405A` | | `cream` | `#FFF8EC` |
 | `ink.600` | `#4A6076` | | `white` | `#FFFFFF` |
+| `water.700` | `#2E8FC2` | | | |
 
 ### Token ngữ nghĩa
 
@@ -59,6 +60,7 @@ Trong code, token gốc là hằng private của file token. Token ngữ nghĩa 
 | `color.water.top` | `water.200` | Đầu trên của gradient nước |
 | `color.water.bottom` | `water.500` | Đầu dưới của gradient nước |
 | `color.water.band` | `white`, độ đục 10% | Dải sáng trôi trong nước |
+| `color.tank.floor` | `water.700` | Đáy bể dốc |
 | `color.bubble` | `white`, độ đục 60% | Bọt nước |
 | `color.outline` | `ink.700` | Viền của vòng, cọc và nút bơm |
 | `color.plastic.sheen` | `white`, độ đục 35% | Đầu đậm của gradient trắng trên nhựa trong |
@@ -177,6 +179,8 @@ Chiếm toàn màn hình chơi. Vỏ máy là ảnh làm bằng Asset House: nh�
 ### Cửa sổ bể
 
 Hình chữ nhật tỉ lệ 10:16, bo góc `radius.lg`, khung `color.shell.edge` dày `stroke.edge`. Khung nằm phía ngoài hình chữ nhật của bể, để không che vòng nằm sát thành bể. Mép trong có bóng đổ vào trong, dùng giá trị của `shadow.sm`, để bể trông như lõm xuống so với vỏ máy.
+
+Đáy bể dốc là một mảng phẳng màu `color.tank.floor`, không viền, vẽ đè lên vòng và cọc: nó che chân cọc chìm trong đáy và cắt mép dưới của vòng, giống cách cửa sổ bể cắt vòng nằm trên đáy phẳng. Đáy phẳng không được vẽ.
 
 ### Vòng và cọc
 

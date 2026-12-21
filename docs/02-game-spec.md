@@ -66,7 +66,10 @@ Không mô phỏng chất lỏng. Cảm giác “trong nước” đến từ ba
 | Lực cản tịnh tiến | 1,5 | Tốc độ rơi tối đa khoảng 5,3 đơn vị/s |
 | Lực cản xoay | 2,0 | |
 | Độ nảy | 0,2 | |
-| Ma sát | 0,3 | Của vòng và thành bể. Cọc không có ma sát; xem mục “Vật thể” |
+| Ma sát | 0,3 | Của vòng, hai thành bên và đỉnh bể. Cọc không có ma sát; xem mục “Vật thể” |
+| Độ dốc đáy bể | 0° | 0 là đáy phẳng; xem mục “Vùng chết” |
+| Ma sát đáy bể | 0,3 | |
+| Độ mạnh vòi giữa | 1 | So với hai vòi bên; chỉ có tác dụng khi bật vòi giữa. Xem mục “Vùng chết” |
 | Gia tốc đỉnh của nhịp bơm | 100 đơn vị/s² | Ngay tại vòi, lúc vừa bấm |
 | Thời lượng nhịp bơm | 0,35 s | |
 | Bề rộng vùng lực tại miệng vòi | 1,6 đơn vị | Rộng hơn một vòng (1,4 đơn vị) |
@@ -82,9 +85,35 @@ Toàn bộ thông số trên, cùng vị trí cọc và vòi, phải chỉnh đ�
 
 ### Vùng chết
 
-Với các thông số khởi điểm, hai vùng lực chỉ phủ đáy bể ở khoảng x từ 1,2 đến 2,8 và từ 7,2 đến 8,8. Một vòng nằm ngang ở đáy có tâm trong khoảng x từ 3,3 đến 6,7 không có mép nào trong vùng lực. Vòng nằm sát một thành bể thì có mép trong vừa chạm rìa vùng lực (x = 1,2 hoặc x = 8,8), nên vẫn nhận lực ở mép đó. Khi nghiêng máy đang bật, người chơi nghiêng để vòng trôi về phía vòi. Khi nghiêng máy tắt, vòng đó không nhận lực nào và ván không thắng được.
+Với các thông số khởi điểm, hai vùng lực chỉ phủ đáy bể ở khoảng x từ 1,2 đến 2,8 và từ 7,2 đến 8,8. Khi nghiêng máy đang bật, người chơi nghiêng để vòng trôi về phía vòi. Khi nghiêng máy tắt, vòng nằm ngoài mọi vùng lực không nhận lực nào.
 
-Cách xử lý chưa chốt. Phương án thử đầu tiên là làm đáy bể dốc về phía hai vòi, giống đồ chơi thật, để vòng tự trượt vào vùng lực. Đây là câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”.
+Mô phỏng không màn hình, với nghiêng máy tắt, cho thấy vòng nằm ngang ở đáy và ngoài hai cọc không kẹt: ở mọi vị trí từ thành bể đến cọc, ít nhất một mép nằm trong vùng lực, và một nhịp bơm nâng vòng ít nhất 1,9 đơn vị. Vòng chỉ kẹt ở ba thế:
+
+1. Trong khe giữa hai cọc: nằm ngang với tâm ở x từ 4,85 đến 5,15, hoặc dựng nghiêng tựa vào một cọc.
+2. Dựng đứng sát một thành bể.
+3. Dựng đứng tựa vào mặt ngoài của một cọc.
+
+**Đáy bể dốc.** Đáy bể có thể dốc về phía các vòi, giống đồ chơi thật: đáy thấp nhất tại mỗi vòi và cao dần theo khoảng cách tới vòi gần nhất. Đáy vì vậy có dạng chữ V tại mỗi vòi, và đỉnh dốc nằm giữa hai vòi. Độ dốc và ma sát của đáy là hai thông số chỉnh được; độ dốc 0 là đáy phẳng. Chân cọc chìm vào phần đáy nâng lên và đỉnh cọc giữ nguyên độ cao, nên cọc ngắn đi bằng độ cao của đáy tại chân cọc: 0,35 đơn vị ở 10°. Thả lần lượt 10 vòng vào một cọc trong mô phỏng, với ma sát đáy 0, thì số vòng được tính là 8 trên đáy phẳng, 10 ở 10°, 8 ở 20° và 6 ở 30°.
+
+Kết quả đo trong mô phỏng:
+
+- Ma sát giữa vòng và đáy là trung bình nhân của ma sát vòng và ma sát đáy. Với ma sát đáy 0,3, vòng đang nằm yên chỉ tự trượt khi dốc từ khoảng 17°. Với ma sát đáy 0, vòng trượt từ thành bể tới vòi trong 3,4 giây ở 5° và 2,1 giây ở 10°.
+- Đáy dốc 10° với ma sát đáy 0 gỡ được thế 2 và thế 3: vòng trượt vào vùng lực.
+- Đáy dốc không gỡ được thế 1, vì hai cọc chắn hai bên khe. Cho một bot bấm ngẫu nhiên 8 ván, mỗi ván 5 phút: trên đáy phẳng, trung bình 4,3 vòng kết thúc ở thế kẹt, trong đó 1,9 vòng ở trong khe; trên đáy dốc 10° với ma sát đáy 0, còn 2,5 vòng, tất cả ở trong khe.
+
+**Vòi giữa và lực xòe.** Đây là phương án đang thử cho khe giữa hai cọc, nằm sau hai công tắc của bảng chỉnh thông số, mặc định tắt:
+
+- Lực xòe: lực của mỗi vòi đi dọc tia của hình nón cụt thay vì thẳng lên, nên có thành phần ngang đẩy vòng ra xa trục vòi. Trên trục vòi lực vẫn thẳng lên; ở rìa vùng lực, lực nghiêng đúng bằng nửa góc mở.
+- Vòi giữa: một vòi thứ ba nằm giữa hai cọc. Nó chỉ phun khi hai nút bơm được bấm cùng lúc, tức cách nhau không quá 0,15 giây. Bấm một nút thì không phun, kể cả khi ngón tay kia còn đè trên nút còn lại. Độ mạnh của nó so với hai vòi bên là một thông số. Trình đọc màn hình bấm từng nút một nên chưa phun được vòi giữa; việc này phải xử lý nếu vòi giữa được giữ lại.
+
+Kết quả đo trong mô phỏng, trên đáy dốc 10° với ma sát đáy 0 và nghiêng máy tắt:
+
+- Vòi giữa phun thẳng không đưa được vòng ra khỏi khe: vòng lên thẳng rồi rơi lại chỗ cũ. Kèm lực xòe, vòng ra khỏi khe sau 16 đến 23 lần bấm cả hai nút.
+- Nếu nút nào cũng làm vòi giữa phun thì bơm thường thổi vòng khỏi cọc: sau 20 nhịp, 5 vòng trên một cọc còn 0 vòng ở độ mạnh 1 và còn 2 vòng ở độ mạnh 0,6. Vì vậy vòi giữa chỉ phun khi bấm cả hai nút. Mỗi lần bấm cả hai nút vẫn thổi vòng trên cọc: 5 vòng còn 1 vòng sau 5 lần.
+- Lực xòe mà không có vòi giữa thì dồn vòng vào khe: bot bấm ngẫu nhiên kết thúc với trung bình 8,6 vòng ở trong khe.
+- Cho bot bấm ngẫu nhiên, và bấm cả hai nút khi có vòng nằm trong khe quá 2 giây: số vòng được tính nhiều nhất trong 5 phút là 5,0 trên 10, tính trung bình 8 ván, và không vòng nào còn ở trong khe. Chỉ với đáy dốc, con số đó là 0,9. Bot chưa thắng ván nào.
+
+Vòi giữa và lực xòe chưa được thử trên máy thật. Câu “Lực hướng thẳng lên theo trục vòi” ở mục “Mô hình vật lý” chỉ đổi nếu lực xòe được giữ lại sau buổi thử đó. Kết quả thử đáy dốc trên máy thật là câu trả lời cho câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”.
 
 ## Vòng vào cọc
 
@@ -180,3 +209,5 @@ Mốc 1 chỉ được ký duyệt khi cả bảy câu có câu trả lời, ghi
 5. Máy nằm ngang làm vòng lơ lửng có gây khó hiểu cho người chơi không?
 6. Màn hình có tự tắt khi người chơi chỉ nghiêng máy mà không chạm không?
 7. Khi tắt nghiêng máy, vòng rơi vào vùng chết có làm ván không thắng được không? Đáy bể dốc về phía hai vòi có giải quyết được không? Bảng chỉnh thông số cần có công tắc tắt nghiêng máy để thử.
+
+   **Trả lời:** Trên đáy phẳng thì có: vòng kẹt ở ba thế ghi trong mục “Vùng chết”. Đáy bể dốc giải quyết được. Thử trên máy thật với đáy dốc 10°, ma sát đáy 0 và nghiêng máy tắt, chơi 5 phút: không vòng nào nằm yên ở chỗ không vòi nào đẩy tới. Mô phỏng vẫn cho thấy vòng có thể kẹt trong khe giữa hai cọc, nhưng buổi thử này không gặp. Nếu gặp lại thì thử vòi giữa và lực xòe, hai công tắc đã có sẵn trong bảng chỉnh thông số. Hai giá trị 10° và 0 chưa phải mặc định; chúng được khóa cùng các thông số khác ở bước chỉnh trên máy thật.
