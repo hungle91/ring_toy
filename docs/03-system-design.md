@@ -19,6 +19,7 @@ Phiên bản dưới đây là bản mới nhất trên pub.dev vào ngày 20/12
 | Gia tốc kế | `sensors_plus` | 7.1.1 | Mốc 1 |
 | Âm thanh | `flutter_soloud`, không kèm codec Xiph (`no_xiph_libs`) vì mọi tệp là WAV | 5.6.1 | Mốc 1 |
 | Rung | Kênh Kotlin trong `MainActivity`, gọi hiệu ứng dựng sẵn của `VibrationEffect` | không cần gói | Mốc 1 |
+| Giữ màn hình sáng | `wakelock_plus`, bọc trong `services/screen_awake.dart` | 1.8.2 | Mốc 1 |
 | Lưu trữ | `shared_preferences` | 2.5.6 | Mốc 2 |
 | Mua trong app | `in_app_purchase` | 3.3.2 | Mốc 3 |
 | Quảng cáo | `google_mobile_ads` | 9.3.0 | Mốc 3 |
@@ -71,6 +72,7 @@ lib/
   services/
     audio.dart               Phát ba tiếng “bụp”, “tách”, “cạch”              (mốc 1)
     haptics.dart             Rung nhẹ và vừa qua kênh Kotlin; mạnh ở mốc 2    (mốc 1)
+    screen_awake.dart        Giữ màn hình sáng khi màn hình chơi đang mở       (mốc 1)
     storage.dart             Kỷ lục, cài đặt, quyền bản đầy đủ                (mốc 2)
     purchases.dart           Mua và khôi phục bản đầy đủ                      (mốc 3)
     ads.dart                 Banner, quảng cáo toàn màn hình, xin đồng ý      (mốc 3)
@@ -170,6 +172,7 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 
 - App vào nền: tạm dừng ván, dừng vật lý, hủy đăng ký gia tốc kế, dừng âm thanh.
 - App quay lại: giữ trạng thái Tạm dừng cho đến khi người chơi bấm tiếp tục; đăng ký lại gia tốc kế.
+- Màn hình chơi giữ màn hình sáng suốt lúc mở, không phụ thuộc cài đặt nghiêng máy, vì gia tốc kế không tính là thao tác chạm. Khi app vào nền, vật lý tự dừng nhờ `FlameGame.pauseWhenBackgrounded`.
 - Gia tốc kế chỉ được đăng ký khi màn hình chơi đang mở và cài đặt nghiêng máy đang bật.
 - Máy không có gia tốc kế: cài đặt nghiêng máy tự tắt, trọng lực cố định hướng xuống đáy bể.
 

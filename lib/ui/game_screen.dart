@@ -10,6 +10,7 @@ import '../game/ring_toy_game.dart';
 import '../game/tilt.dart';
 import '../services/audio.dart';
 import '../services/haptics.dart';
+import '../services/screen_awake.dart';
 import 'plastic.dart';
 import 'tokens.dart';
 
@@ -33,6 +34,7 @@ class GameScreen extends StatefulWidget {
     this.showForceZones = false,
     this.audio,
     this.haptics,
+    this.screenAwake,
   });
 
   final PhysicsParams params;
@@ -40,6 +42,10 @@ class GameScreen extends StatefulWidget {
   /// See [RingToyGame.audio].
   final Audio? audio;
   final Haptics? haptics;
+
+  /// Kept on while this screen is open, so that the screen stays lit however
+  /// long the player only tilts the phone.
+  final ScreenAwake? screenAwake;
 
   /// The readings that tilt the gravity in the tank; see
   /// [RingToyGame.setAccelerometer]. Listened to only while the app is in the
@@ -74,6 +80,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
+    widget.screenAwake?.keep(true);
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
         _foreground = _onScreen(state);
@@ -93,6 +100,7 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   void dispose() {
+    widget.screenAwake?.keep(false);
     _lifecycle.dispose();
     _accelerometer?.cancel();
     super.dispose();

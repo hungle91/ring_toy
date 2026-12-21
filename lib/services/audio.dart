@@ -11,7 +11,10 @@ class Audio {
     unawaited(_load());
     AppLifecycleListener(
       onShow: () => _keepOutputRunning(true),
-      onHide: () => _keepOutputRunning(false),
+      onHide: () {
+        _stopSounds();
+        _keepOutputRunning(false);
+      },
     );
   }
 
@@ -42,6 +45,14 @@ class Audio {
       SoLoud.instance.setAudioDeviceIdleTimeout(running ? null : Duration.zero);
     } catch (error) {
       debugPrint('Audio output not changed: $error');
+    }
+  }
+
+  void _stopSounds() {
+    try {
+      SoLoud.instance.stopAll();
+    } catch (error) {
+      debugPrint('Sounds not stopped: $error');
     }
   }
 

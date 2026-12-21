@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/game/tilt.dart';
+import 'package:ring_toy/services/screen_awake.dart';
 import 'package:ring_toy/ui/game_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
 import 'package:ring_toy/ui/tuning_panel.dart';
@@ -14,6 +15,13 @@ import 'package:ring_toy/ui/tuning_panel.dart';
 import 'game_loading.dart';
 
 const frame = Duration(milliseconds: 16);
+
+class FakeScreenAwake implements ScreenAwake {
+  var kept = false;
+
+  @override
+  Future<void> keep(bool awake) async => kept = awake;
+}
 
 Future<RingToyGame> pumpScreen(WidgetTester tester, GameScreen screen) async {
   await tester.pumpWidget(MaterialApp(home: screen));
@@ -242,28 +250,74 @@ void main() {
     expect(ring.body.position.y, closeTo(restingY, 0.05));
   });
 
+  // The app passes through every state on its way to the background and
+  // back.
+  const toBackground = [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+  ];
+  const toForeground = [
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ];
+
+  Future<void> pass(WidgetTester tester, List<AppLifecycleState> states) {
+    states.forEach(tester.binding.handleAppLifecycleStateChanged);
+    return tester.pump();
+  }
+
+  testWidgets('keeps the screen awake while the play screen is open', (
+    tester,
+  ) async {
+    final screenAwake = FakeScreenAwake();
+    await pumpScreen(
+      tester,
+      GameScreen(params: PhysicsParams(), screenAwake: screenAwake),
+    );
+    expect(screenAwake.kept, isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+
+    expect(screenAwake.kept, isFalse);
+  });
+
+  testWidgets('the rings stand still while the app is in the background and '
+      'do not jump when it comes back', (tester) async {
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await pass(tester, [AppLifecycleState.resumed]);
+    final params = PhysicsParams()..ringCount = 1;
+    final game = await pumpScreen(tester, GameScreen(params: params));
+    final ring = game.rings.single;
+    ring.moveTo(Vector2(params.jetXs[0], params.lyingRingY));
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.bySemanticsLabel('Bơm trái')),
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(frame);
+    }
+    await gesture.up();
+    final before = ring.body.position.clone();
+    expect(params.lyingRingY - before.y, greaterThan(0.1));
+
+    await pass(tester, toBackground);
+    await tester.pump(const Duration(seconds: 10));
+    expect(ring.body.position, before);
+
+    await pass(tester, toForeground);
+    await tester.pump(frame);
+    expect((ring.body.position - before).length, lessThan(0.5));
+  });
+
   group('the accelerometer', () {
     late StreamController<Xy> accelerometer;
     setUp(() => accelerometer = StreamController.broadcast());
     tearDown(() => accelerometer.close());
-
-    // The app passes through every state on its way to the background and
-    // back.
-    const toBackground = [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-    ];
-    const toForeground = [
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ];
-
-    Future<void> pass(WidgetTester tester, List<AppLifecycleState> states) {
-      states.forEach(tester.binding.handleAppLifecycleStateChanged);
-      return tester.pump();
-    }
 
     testWidgets('tilts the gravity in the tank', (tester) async {
       final game = await pumpScreen(

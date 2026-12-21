@@ -6,6 +6,7 @@ import 'game/physics_params.dart';
 import 'game/tilt.dart';
 import 'services/audio.dart';
 import 'services/haptics.dart';
+import 'services/screen_awake.dart';
 import 'ui/game_screen.dart';
 import 'ui/tuning_panel.dart';
 
@@ -25,6 +26,7 @@ Future<void> main() async {
       ).map((event) => (x: event.x, y: event.y)),
       audio: Audio(),
       haptics: Haptics(),
+      screenAwake: ScreenAwake(),
     ),
   );
 }
@@ -39,6 +41,7 @@ class RingToyApp extends StatelessWidget {
     this.accelerometer,
     this.audio,
     this.haptics,
+    this.screenAwake,
   });
 
   final PhysicsParams params;
@@ -50,6 +53,9 @@ class RingToyApp extends StatelessWidget {
   final Audio? audio;
   final Haptics? haptics;
 
+  /// See [GameScreen.screenAwake].
+  final ScreenAwake? screenAwake;
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Ring Toy',
@@ -58,6 +64,7 @@ class RingToyApp extends StatelessWidget {
       accelerometer: accelerometer,
       audio: audio,
       haptics: haptics,
+      screenAwake: screenAwake,
       tankOverlayBuilder: _tuning
           ? (onParamsChanged) =>
                 TuningPanel(params: params, onChanged: onParamsChanged)
