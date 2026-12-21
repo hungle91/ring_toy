@@ -125,6 +125,8 @@ void main() {
   testWidgets('holding Bơm trái in hold-to-spray mode lifts the ring until '
       'the button is let go', (tester) async {
     final params = PhysicsParams()
+      ..floorSlopeDegrees = 0
+      ..floorFriction = 0.3
       ..holdToSpray = true
       ..ringCount = 1;
     final game = await pumpScreen(tester, GameScreen(params: params));
@@ -206,6 +208,8 @@ void main() {
   testWidgets('a tap from the screen reader on Bơm trái gives one pulse, even '
       'in hold-to-spray mode', (tester) async {
     final params = PhysicsParams()
+      ..floorSlopeDegrees = 0
+      ..floorFriction = 0.3
       ..holdToSpray = true
       ..ringCount = 1;
     final game = await pumpScreen(tester, GameScreen(params: params));
@@ -227,6 +231,8 @@ void main() {
   testWidgets('Bơm trái stays down in hold-to-spray mode until the last of '
       'two fingers on it lifts', (tester) async {
     final params = PhysicsParams()
+      ..floorSlopeDegrees = 0
+      ..floorFriction = 0.3
       ..holdToSpray = true
       ..ringCount = 1;
     final game = await pumpScreen(tester, GameScreen(params: params));

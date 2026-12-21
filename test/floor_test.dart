@@ -4,7 +4,7 @@ import 'package:ring_toy/game/physics_params.dart';
 
 void main() {
   test('a floor slope of zero is a flat floor', () {
-    final params = PhysicsParams();
+    final params = PhysicsParams()..floorSlopeDegrees = 0;
 
     for (final x in [0.0, 2.0, 3.7, 5.0, 10.0]) {
       expect(floorHeight(x, params), 0, reason: 'x = $x');
@@ -54,7 +54,7 @@ void main() {
   });
 
   test('a ring lying flat on a flat floor is one rim radius above it', () {
-    final params = PhysicsParams();
+    final params = PhysicsParams()..floorSlopeDegrees = 0;
 
     expect(lowestLyingRingY(5, params), 15.8);
     expect(lowestLyingRingY(5, params), params.lyingRingY);

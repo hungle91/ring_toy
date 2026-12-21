@@ -67,8 +67,8 @@ Không mô phỏng chất lỏng. Cảm giác “trong nước” đến từ ba
 | Lực cản xoay | 2,0 | |
 | Độ nảy | 0,2 | |
 | Ma sát | 0,3 | Của vòng, hai thành bên và đỉnh bể. Cọc không có ma sát; xem mục “Vật thể” |
-| Độ dốc đáy bể | 0° | 0 là đáy phẳng; xem mục “Vùng chết” |
-| Ma sát đáy bể | 0,3 | |
+| Độ dốc đáy bể | 10° | 0 là đáy phẳng; xem mục “Vùng chết” |
+| Ma sát đáy bể | 0 | |
 | Độ mạnh vòi giữa | 1 | So với hai vòi bên; chỉ có tác dụng khi bật vòi giữa. Xem mục “Vùng chết” |
 | Gia tốc đỉnh của nhịp bơm | 100 đơn vị/s² | Ngay tại vòi, lúc vừa bấm |
 | Thời lượng nhịp bơm | 0,35 s | |
@@ -212,4 +212,4 @@ Mốc 1 chỉ được ký duyệt khi cả bảy câu có câu trả lời, ghi
    **Trả lời:** Android không coi số đọc gia tốc kế là thao tác của người dùng, nên app giữ màn hình sáng suốt lúc màn hình chơi mở (`wakelock_plus`, xem [03-system-design.md](03-system-design.md)). Thử trên máy thật với giữ sáng bật: chỉ nghiêng máy 2 phút, không chạm, màn hình không tắt; khi app ở nền không có tiếng nào phát ra. Chưa thử bản không giữ sáng để đo thời gian màn hình tự tắt.
 7. Khi tắt nghiêng máy, vòng rơi vào vùng chết có làm ván không thắng được không? Đáy bể dốc về phía hai vòi có giải quyết được không? Bảng chỉnh thông số cần có công tắc tắt nghiêng máy để thử.
 
-   **Trả lời:** Trên đáy phẳng thì có: vòng kẹt ở ba thế ghi trong mục “Vùng chết”. Đáy bể dốc giải quyết được. Thử trên máy thật với đáy dốc 10°, ma sát đáy 0 và nghiêng máy tắt, chơi 5 phút: không vòng nào nằm yên ở chỗ không vòi nào đẩy tới. Mô phỏng vẫn cho thấy vòng có thể kẹt trong khe giữa hai cọc, nhưng buổi thử này không gặp. Nếu gặp lại thì thử vòi giữa và lực xòe, hai công tắc đã có sẵn trong bảng chỉnh thông số. Hai giá trị 10° và 0 chưa phải mặc định; chúng được khóa cùng các thông số khác ở bước chỉnh trên máy thật.
+   **Trả lời:** Trên đáy phẳng thì có: vòng kẹt ở ba thế ghi trong mục “Vùng chết”. Đáy bể dốc giải quyết được. Thử trên máy thật với đáy dốc 10°, ma sát đáy 0 và nghiêng máy tắt, chơi 5 phút: không vòng nào nằm yên ở chỗ không vòi nào đẩy tới. Mô phỏng vẫn cho thấy vòng có thể kẹt trong khe giữa hai cọc, nhưng buổi thử này không gặp. Nếu gặp lại thì thử vòi giữa và lực xòe, hai công tắc đã có sẵn trong bảng chỉnh thông số. Hai giá trị 10° và 0 được khóa làm mặc định sau buổi chỉnh trên máy thật.
