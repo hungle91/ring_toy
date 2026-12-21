@@ -29,10 +29,10 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   flame: ^1.38.2
-  flame_audio: ^2.12.2
   flame_forge2d: ^0.20.0
   flutter:
     sdk: flutter
+  flutter_soloud: ^5.6.1
   material_ui: ^1.1.0
   sensors_plus: ^7.1.1
 
@@ -50,6 +50,12 @@ dev_dependencies:
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
+# The sounds are WAV, so the Ogg and Opus codecs are left out.
+hooks:
+  user_defines:
+    flutter_soloud:
+      no_xiph_libs: true
+
 # The following section is specific to Flutter packages.
 flutter:
 
@@ -57,6 +63,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/audio/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

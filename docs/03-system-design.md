@@ -17,8 +17,8 @@ Phiên bản dưới đây là bản mới nhất trên pub.dev vào ngày 20/12
 | Game engine | `flame` | 1.38.2 | Mốc 1 |
 | Vật lý 2D | `flame_forge2d` (kéo theo `forge2d` 0.15, binding FFI tới Box2D v3 viết bằng C) | 0.20.0 | Mốc 1 |
 | Gia tốc kế | `sensors_plus` | 7.1.1 | Mốc 1 |
-| Âm thanh | `flame_audio` | 2.12.2 | Mốc 1 |
-| Rung | `HapticFeedback` có sẵn của Flutter | không cần gói | Mốc 1 |
+| Âm thanh | `flutter_soloud`, không kèm codec Xiph (`no_xiph_libs`) vì mọi tệp là WAV | 5.6.1 | Mốc 1 |
+| Rung | Kênh Kotlin trong `MainActivity`, gọi hiệu ứng dựng sẵn của `VibrationEffect` | không cần gói | Mốc 1 |
 | Lưu trữ | `shared_preferences` | 2.5.6 | Mốc 2 |
 | Mua trong app | `in_app_purchase` | 3.3.2 | Mốc 3 |
 | Quảng cáo | `google_mobile_ads` | 9.3.0 | Mốc 3 |
@@ -55,6 +55,7 @@ lib/
     tilt.dart                Bộ lọc nghiêng và đổi gia tốc kế thành trọng lực (mốc 1)
     peg_detection.dart       Kiểm tra vòng trên cọc, hàm thuần                (mốc 1)
     floor.dart               Độ cao đáy bể tại một điểm, hàm thuần            (mốc 1)
+    tach.dart                Âm lượng và giới hạn tần suất của tiếng “tách”   (mốc 1)
     components/
       tank.dart              Hai thành bên và đỉnh bể; vẽ nước                (mốc 1)
       tank_floor.dart        Đáy bể, phẳng hoặc dốc; vẽ đáy dốc               (mốc 1)
@@ -68,8 +69,8 @@ lib/
       relax_mode.dart        Luật Thư giãn                                    (mốc 2)
       color_mode.dart        Luật Xếp màu                                     (mốc 2)
   services/
-    audio.dart               Phát âm thanh, giới hạn tần suất                 (mốc 1)
-    haptics.dart             Rung theo ba mức                                 (mốc 1)
+    audio.dart               Phát ba tiếng “bụp”, “tách”, “cạch”              (mốc 1)
+    haptics.dart             Rung nhẹ và vừa qua kênh Kotlin; mạnh ở mốc 2    (mốc 1)
     storage.dart             Kỷ lục, cài đặt, quyền bản đầy đủ                (mốc 2)
     purchases.dart           Mua và khôi phục bản đầy đủ                      (mốc 3)
     ads.dart                 Banner, quảng cáo toàn màn hình, xin đồng ý      (mốc 3)
@@ -90,7 +91,8 @@ assets/
   images/                    Ảnh từ Asset House: vỏ máy, thẻ chế độ, nền      (mốc 2)
   fonts/                     Nunito                                           (mốc 2)
 test/
-  jet_test.dart, tilt_test.dart, peg_detection_test.dart, floor_test.dart    (mốc 1)
+  jet_test.dart, tilt_test.dart, peg_detection_test.dart                     (mốc 1)
+  floor_test.dart, tach_test.dart                                           (mốc 1)
   ring_toy_game_test.dart    Mô phỏng vật lý thật, không cần màn hình         (mốc 1)
   physics_params_test.dart, tuning_panel_test.dart, game_screen_test.dart    (mốc 1)
   classic_mode_test.dart, storage_test.dart                                  (mốc 2)
@@ -100,16 +102,17 @@ Trong mốc 1, `main.dart` mở thẳng `game_screen.dart`.
 
 ## Các phần và trách nhiệm
 
-**Lớp game.** Giữ thế giới vật lý, tạo bể, vòng và cọc theo `physics_params.dart`. Lúc bắt đầu và mỗi lần được yêu cầu đặt lại, nó rải các vòng ngẫu nhiên gần đáy bể: nằm ngang, không chạm đáy dốc, thấp hơn đỉnh cọc và không có cọc nào giữa hai mép, nên không vòng nào bắt đầu ở trên cọc. Mỗi khung hình nó làm bốn việc theo thứ tự: đặt trọng lực theo `tilt.dart`, áp lực nhịp bơm lên từng mép vòng theo `jet.dart`, cho vật lý tiến một bước, rồi kiểm tra vòng trên cọc bằng `peg_detection.dart`. Bước thời gian mỗi khung hình bị chặn trên ở 1/30 giây, để một khung hình bị khựng không làm vòng xuyên qua cọc. Khi công tắc `middleJet` bật, lớp game có thêm một vòi ở giữa hai cọc, với `Pulse` riêng; nhịp của vòi này bắt đầu khi mọi nút bơm được bấm xuống cách nhau không quá `pressedTogetherWindow` (0,15 giây), nên bơm thường với một ngón tay còn đè trên nút kia không làm nó phun. Đáy bể không dốc về phía vòi giữa.
+**Lớp game.** Giữ thế giới vật lý, tạo bể, vòng và cọc theo `physics_params.dart`. Lúc bắt đầu và mỗi lần được yêu cầu đặt lại, nó rải các vòng ngẫu nhiên gần đáy bể: nằm ngang, không chạm đáy dốc, thấp hơn đỉnh cọc và không có cọc nào giữa hai mép, nên không vòng nào bắt đầu ở trên cọc. Mỗi khung hình nó làm năm việc theo thứ tự: đặt trọng lực theo `tilt.dart`, áp lực nhịp bơm lên từng mép vòng theo `jet.dart`, cho vật lý tiến một bước, phát tiếng “tách” theo các va chạm của bước đó qua `tach.dart`, rồi kiểm tra vòng trên cọc bằng `peg_detection.dart`. Bước thời gian mỗi khung hình bị chặn trên ở 1/30 giây, để một khung hình bị khựng không làm vòng xuyên qua cọc. Khi công tắc `middleJet` bật, lớp game có thêm một vòi ở giữa hai cọc, với `Pulse` riêng; nhịp của vòi này bắt đầu khi mọi nút bơm được bấm xuống cách nhau không quá `pressedTogetherWindow` (0,15 giây), nên bơm thường với một ngón tay còn đè trên nút kia không làm nó phun. Đáy bể không dốc về phía vòi giữa.
 
-**Bốn hàm thuần.** `jet.dart`, `tilt.dart`, `peg_detection.dart` và `floor.dart` không phụ thuộc Flame, Forge2D hay cảm biến; chúng chỉ nhận số và trả số. Đây là nơi chứa mọi công thức của spec, và là phần được test tự động.
+**Năm file hàm thuần.** `jet.dart`, `tilt.dart`, `peg_detection.dart`, `floor.dart` và `tach.dart` không phụ thuộc Flame, Forge2D hay cảm biến; chúng chỉ nhận số và trả số. Đây là nơi chứa mọi công thức của spec, và là phần được test tự động.
 
 - `jet.dart`: nhận vị trí một điểm, vị trí vòi, thời gian từ lúc bấm và các thông số; trả về gia tốc tại điểm đó. File này cũng chứa lớp `Pulse`, giữ thời gian đã trôi và độ mạnh của nhịp bơm ở một vòi. Mỗi vòi chỉ có một `Pulse`, nên bấm lại là bắt đầu lại từ đầu và lực không cộng dồn. File này còn trả về hướng của lực tại một điểm: thẳng lên, hoặc dọc tia của hình nón cụt khi công tắc lực xòe bật.
 - `tilt.dart`: nhận số đọc gia tốc kế và trạng thái bộ lọc; trả về vectơ trọng lực trong bể.
 - `peg_detection.dart`: nhận hai tâm mép vòng và hai đầu trục cọc; trả về vòng có ở trên cọc hay không. Phần đếm 0,3 giây liên tục nằm trong lớp game.
 - `floor.dart`: nhận một x và các thông số; trả về độ cao của đáy bể tại đó. Đáy thấp nhất tại mỗi vòi và cao dần theo độ dốc với khoảng cách tới vòi gần nhất. File này cũng cho biết những x mà đáy đổi độ dốc, để dựng thân va chạm và vẽ đáy, và y thấp nhất của một vòng nằm ngang tại một x, để rải vòng không chạm đáy.
+- `tach.dart`: nhận tốc độ va chạm của các mép vòng trong một khung hình và thời gian của khung hình; trả về âm lượng của tiếng “tách” cần phát, hoặc không phát. Mỗi khung hình phát tối đa một tiếng, theo va chạm nhanh nhất, và hai tiếng cách nhau ít nhất `tachMinGap`. Thời gian là thời gian của game, nên đứng yên khi game dừng.
 
-**Thông số.** `physics_params.dart` là một lớp duy nhất chứa mọi con số trong bảng “Thông số khởi điểm” của spec, cùng vị trí cọc và vòi. Không con số vật lý nào được viết ở nơi khác. Lớp này còn giữ vài con số không thuộc bảng của spec vì chúng không đổi cảm giác chơi: độ dày thành bể, mật độ vòng, bước thời gian tối đa, số vòng và khoảng thời gian để hai lần bấm nút bơm được coi là cùng lúc. Kích thước của vòng và cọc, cùng ma sát của cọc, ở mục “Vật thể” của spec cũng nằm ở lớp này.
+**Thông số.** `physics_params.dart` là một lớp duy nhất chứa mọi con số trong bảng “Thông số khởi điểm” của spec, cùng vị trí cọc và vòi. Không con số vật lý nào được viết ở nơi khác. Lớp này còn giữ vài con số không thuộc bảng của spec vì chúng không đổi cảm giác chơi: độ dày thành bể, mật độ vòng, bước thời gian tối đa, số vòng và khoảng thời gian để hai lần bấm nút bơm được coi là cùng lúc. Ba con số của tiếng “tách” (`tachMinSpeed`, `tachFullSpeed`, `tachMinGap`) cũng nằm ở đây để có thanh trượt trên máy thật, dù chúng không phải số vật lý; `hitEventThreshold` là mức thấp nhất của `tachMinSpeed`, vì Box2D chỉ đọc ngưỡng va chạm lúc tạo thế giới. Kích thước của vòng và cọc, cùng ma sát của cọc, ở mục “Vật thể” của spec cũng nằm ở lớp này.
 
 **Bảng chỉnh thông số.** Bật bằng cờ lúc build, `--dart-define=TUNING=true`, nên chạy được ở cả bản debug lẫn bản profile. Bản phát hành không bật cờ này và không chứa bảng chỉnh. Việc chỉnh cảm giác và đo khung hình làm ở bản profile, vì bản debug của Flutter chậm hơn bản thật. Mỗi thông số có một thanh trượt, thay đổi có hiệu lực ngay. Vị trí của từng cọc và từng vòi có thanh trượt riêng, tên theo chỉ số, ví dụ `pegXs[0]`. Có một công tắc đổi giữa nhịp bơm theo lần bấm và phun liên tục khi giữ, một công tắc tắt nghiêng máy, hai công tắc cho phương án đang thử ở mục “Vùng chết” của spec (lực xòe `fanJets` và vòi giữa `middleJet`), và một nút chép toàn bộ giá trị hiện tại ra clipboard dạng JSON. Khi đã ưng, giá trị được dán lại thành giá trị mặc định trong `physics_params.dart`.
 
@@ -117,7 +120,7 @@ Bảng dựng thanh trượt từ danh sách `tunables` và công tắc từ dan
 
 **Chế độ chơi.** Mỗi chế độ nhận số vòng đang được tính từ lớp game và quyết định trạng thái ván: khi nào chạy đồng hồ, khi nào thắng, khi nào xáo lại. Chế độ không chạm vào vật lý, trừ hai việc: yêu cầu lớp game đặt lại vị trí các vòng, và báo cho lớp game khi ván đang ở trạng thái Sẵn sàng để lớp game giữ trọng lực hướng xuống đáy bể.
 
-**Dịch vụ.** Mỗi dịch vụ là một lớp nhỏ, được tạo một lần lúc khởi động và truyền xuống qua constructor.
+**Dịch vụ.** Mỗi dịch vụ là một lớp nhỏ, được tạo một lần lúc khởi động và truyền xuống qua constructor. `audio.dart` và `haptics.dart` được truyền tới lớp game, vì ba sự kiện của mốc 1 đều do lớp game biết: bấm nút bơm (“bụp”, rung nhẹ), mép vòng va chạm (“tách”) và vòng được tính (“cạch”, rung vừa). Không truyền hai dịch vụ này thì game im lặng và không rung, như trong test. Chỉ các mép vòng báo va chạm (`enableHitEvents`); va chạm giữa hai vòng bị bỏ qua. `audio.dart` khởi động SoLoud và nạp ba tệp ở nền, không chặn lúc mở app; chưa nạp xong hoặc khởi động lỗi thì không có tiếng.
 
 ## Luồng dữ liệu
 
@@ -125,6 +128,7 @@ Bảng dựng thanh trượt từ danh sách `tunables` và công tắc từ dan
 Nút bơm ──────────────► Lớp game ──► jet.dart ──► lực lên mép vòng
 Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế giới vật lý
                         Lớp game ──► peg_detection.dart ──► số vòng được tính
+                        Lớp game ──► audio.dart, haptics.dart (bụp, tách, cạch)
                                                               │
                              Chế độ chơi ◄────────────────────┘
                                   │
@@ -179,7 +183,7 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 
 | Loại | Phạm vi | Chạy bằng |
 | --- | --- | --- |
-| Test tự động | Bốn hàm thuần, luật của từng chế độ, đọc ghi kỷ lục. Ứng với tiêu chí 1 đến 6, 14 và 15 của spec. | `flutter test` |
+| Test tự động | Năm file hàm thuần, luật của từng chế độ, đọc ghi kỷ lục. Ứng với tiêu chí 1 đến 6, 14 và 15 của spec. | `flutter test` |
 | Mô phỏng không màn hình | Lớp game chạy trên Box2D thật trong `flutter test`: vòng không lọt ra ngoài bể và không xuyên qua cọc, thời gian rơi của tiêu chí 7, nhịp bơm đẩy và lộn vòng, vòng luồn vào cọc và chồng lên nhau, vòng rơi ngang không đọng lại trên đỉnh cọc. Test này bắt lỗi khi đổi thông số, không thay cho việc thử tay. | `flutter test` |
 | Thử tay trên máy thật | Cảm giác, nghiêng máy, rung, độ trễ âm thanh, hiệu năng. Ứng với tiêu chí 7 đến 13 của spec. | Danh sách kiểm trong spec |
 
@@ -195,7 +199,7 @@ Cảm giác chơi không test tự động được. Máy ảo không có gia t�
 | `forge2d` 0.15 là thư viện C, build bằng hook lúc compile | Build Android cần NDK, build iOS cần Xcode. `flutter test` cần trình biên dịch C trên máy chạy test; máy phát triển và CI đều đã có | Kiểm lại phần iOS ở mốc 5 |
 | Thế giới vật lý native không tự giải phóng | Lớp game hủy nó trong `onDispose`. Hot restart bỏ qua bước này nên rò một thế giới mỗi lần; Box2D cho tối đa 128 thế giới trong một tiến trình. Gặp lỗi tạo thế giới thì chạy lại app | Chỉ ảnh hưởng lúc phát triển |
 | Bước thời gian đi theo khung hình | Chỉ chặn trên ở 1/30 giây, không dùng bước cố định. Cùng một nhịp bơm đẩy vòng lên 6,3 đơn vị ở 30 khung hình mỗi giây, 5,9 ở 60 và 5,7 ở 120 (đo trong mô phỏng không màn hình, độ lệch ngẫu nhiên tắt) | Ticket đo khung hình của mốc 1 |
-| Mặc định của Box2D được giữ nguyên | 4 bước con mỗi khung hình, thân đứng yên thì ngủ, va chạm chậm hơn 1 đơn vị/giây không nảy. Các số này không nằm trong lớp thông số | Xem lại nếu việc chỉnh thông số cần tới |
+| Mặc định của Box2D được giữ nguyên | 4 bước con mỗi khung hình, thân đứng yên thì ngủ, va chạm chậm hơn 1 đơn vị/giây không nảy. Các số này không nằm trong lớp thông số. Riêng ngưỡng báo va chạm được hạ từ 1 xuống 0,5 đơn vị/giây (`hitEventThreshold`), để thanh trượt `tachMinSpeed` xuống được tới đó | Xem lại nếu việc chỉnh thông số cần tới |
 | `ChainDef` của Box2D v3 chỉ va chạm một phía | Thành bể dùng bốn hộp dày và đáy dốc dùng các đa giác lồi, không dùng chuỗi đoạn thẳng | Lưu ý khi thêm vật cản tĩnh |
 | Box2D từ chối đa giác quá mỏng | Hai vòi gần như trùng nhau cho một đoạn đáy dốc rất hẹp. `tank_floor.dart` bỏ qua đoạn hẹp hơn 0,02 đơn vị; con số này không nằm trong lớp thông số vì nó là giới hạn của Box2D, không phải của game | Chấp nhận |
 | Thân tĩnh bị dời không đánh thức thân đang ngủ | `applyParams()` dời cọc và đặt lại trọng lực; setter trọng lực đánh thức mọi thân, nên vòng bị cọc đè lên được đẩy ra | Lưu ý khi dời vật cản tĩnh |
@@ -203,8 +207,10 @@ Cảm giác chơi không test tự động được. Máy ảo không có gia t�
 | Vòng dựng đứng đúng trục cọc | Mép dưới nằm đúng trục cọc thì vòng đứng cân bằng trên đỉnh cọc rồi ngủ; lệch 0,0005 đơn vị là đã trượt xuống | Chấp nhận |
 | Rải vòng bằng cách thử lại | Mỗi vòng thử tối đa 100 vị trí; hết lượt thì nhận vị trí cuối, có thể đè lên vòng khác hoặc cắt trục cọc. Với bố cục mặc định chưa gặp | Khi có kiểu máy chật hơn |
 | Elip của vòng cao hơn thân va chạm | Vòng được vẽ như nhìn từ hơi cao: nửa trục đứng của elip là 0,3 đơn vị, trong khi thân va chạm chỉ cao 0,4 (hai mép bán kính 0,2). Vì vậy vòng nằm ở đáy lấn xuống dưới đáy bể khoảng 0,1 đơn vị, và phần đó bị cửa sổ bể cắt | Chấp nhận: đã thử trên máy thật, giữ 0,3 và 0,1 |
-| Độ trễ của `flame_audio` trên Android | Chưa đo. Nếu tiếng “bụp” trễ thấy rõ thì đổi sang gói âm thanh độ trễ thấp | Trong mốc 1 |
-| `HapticFeedback` chỉ có vài mức rung cố định | Nếu ba mức không đủ phân biệt thì thêm một gói rung | Trong mốc 1 |
+| Độ trễ của tiếng “bụp” trên Android | `flutter_soloud` được chọn thẳng, không qua `flame_audio`: `FlameAudio.createPool` dùng chế độ `mediaPlayer`, còn `FlameAudio.play` tạo một player mới, qua 3 đến 4 lần gọi kênh nền tảng, ở mỗi tiếng; tiếng “tách” lại phát dày với âm lượng riêng mỗi lần. SoLoud phát bằng một lệnh FFI đồng bộ, `bufferSize` mặc định 2048 mẫu (khoảng 46 ms). Mặc định SoLoud dừng đầu ra 0,5 s sau tiếng cuối; trên Xiaomi 13T (Android 16), logcat cho thấy lần bấm sau đó phải chờ khoảng 185 ms để đầu ra chạy lại, dù Dart gọi phát chỉ 2 ms sau khi chạm. Vì vậy `audio.dart` giữ đầu ra chạy (im lặng) khi app hiện trên màn hình và cho dừng khi app ẩn; đổi lại, app giữ đầu ra âm thanh suốt lúc đang mở. Thử tay trên Xiaomi 13T ngày 21/12/2026, bản profile: tiếng “bụp” và rung đến ngay khi chạm, không cảm thấy trễ, nên giữ `flutter_soloud` và `bufferSize` 2048. Chưa có số trung vị từ chạm tới tiếng. Nếu một máy khác thấy trễ: gõ nút bơm bằng móng tay 20 lần, ghi âm bằng máy khác, đo từ tiếng móng tay tới đầu tiếng “bụp” trong Audacity, lấy trung vị; trên 80 ms thì hạ `bufferSize` xuống 1024 rồi 512 | Xong trên Xiaomi 13T; kiểm lại trên máy yếu ở ticket đo khung hình |
+| Mức rung trên Android | Không dùng `HapticFeedback`: trên Android, `lightImpact` và `mediumImpact` của Flutter gọi `VIRTUAL_KEY` và `KEYBOARD_TAP`, mà theo hiểu biết của nhóm (chưa kiểm chứng) Android gốc cho ra cùng một hiệu ứng. Kênh Kotlin dùng `EFFECT_CLICK` cho rung nhẹ và `EFFECT_HEAVY_CLICK` cho rung vừa. Thử tay trên Xiaomi 13T ngày 21/12/2026: hai mức phân biệt được. Máy Android 9 trở xuống dùng rung một lần với thời lượng và cường độ dự phòng, chưa thử | Xong trên Xiaomi 13T |
+| Rung không theo cài đặt phản hồi chạm trên Android 10 đến 12 | Từ Android 13, rung gắn `USAGE_TOUCH` nên tắt phản hồi chạm của máy thì game không rung; máy cũ hơn vẫn rung. Công tắc rung riêng của game ở mốc 2 | Chấp nhận |
+| iOS chưa có rung | Kênh rung chỉ có ở `MainActivity`; trên iOS lời gọi không có ai trả lời nên máy không rung | Mốc 5 |
 | Màn hình tự tắt khi người chơi chỉ nghiêng máy | Chưa kiểm tra. Nếu xảy ra thì thêm một gói giữ màn hình sáng | Trong mốc 1 |
 | Không có phân tích sử dụng và báo lỗi | Chỉ có số liệu của Play Console và App Store Connect | Xem lại sau khi phát hành |
 | Máy phát triển là Windows, không build được iOS | Chờ có máy Mac | Mốc 5 |

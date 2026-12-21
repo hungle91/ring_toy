@@ -4,6 +4,8 @@ import 'package:sensors_plus/sensors_plus.dart';
 
 import 'game/physics_params.dart';
 import 'game/tilt.dart';
+import 'services/audio.dart';
+import 'services/haptics.dart';
 import 'ui/game_screen.dart';
 import 'ui/tuning_panel.dart';
 
@@ -21,6 +23,8 @@ Future<void> main() async {
       accelerometer: accelerometerEventStream(
         samplingPeriod: SensorInterval.gameInterval,
       ).map((event) => (x: event.x, y: event.y)),
+      audio: Audio(),
+      haptics: Haptics(),
     ),
   );
 }
@@ -29,12 +33,22 @@ Future<void> lockPortrait() =>
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
 class RingToyApp extends StatelessWidget {
-  const RingToyApp({super.key, required this.params, this.accelerometer});
+  const RingToyApp({
+    super.key,
+    required this.params,
+    this.accelerometer,
+    this.audio,
+    this.haptics,
+  });
 
   final PhysicsParams params;
 
   /// See [GameScreen.accelerometer].
   final Stream<Xy>? accelerometer;
+
+  /// See [GameScreen.audio].
+  final Audio? audio;
+  final Haptics? haptics;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -42,6 +56,8 @@ class RingToyApp extends StatelessWidget {
     home: GameScreen(
       params: params,
       accelerometer: accelerometer,
+      audio: audio,
+      haptics: haptics,
       tankOverlayBuilder: _tuning
           ? (onParamsChanged) =>
                 TuningPanel(params: params, onChanged: onParamsChanged)

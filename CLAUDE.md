@@ -36,9 +36,9 @@ flutter run --profile --dart-define=TUNING=true  # on a real device, with the tu
 
 ## Architecture (planned, per docs/03-system-design.md)
 
-- **Pure functions hold all spec formulas**: `lib/game/jet.dart`, `tilt.dart`, `peg_detection.dart`, `floor.dart` take numbers and return numbers, with no Flame/Forge2D/sensor imports. They are the automatically tested part; each is written together with its test in the first slice that needs it.
+- **Pure functions hold all spec formulas**: `lib/game/jet.dart`, `tilt.dart`, `peg_detection.dart`, `floor.dart`, `tach.dart` take numbers and return numbers, with no Flame/Forge2D/sensor imports. They are the automatically tested part; each is written together with its test in the first slice that needs it.
 - **`lib/game/physics_params.dart` is the only place for physics and layout numbers.** Never hard-code a physics value elsewhere.
-- **Game class** (`ring_toy_game.dart`) per frame, in order: set gravity from tilt, apply jet force to each ring rim, step physics (dt capped at 1/30 s), run peg detection.
+- **Game class** (`ring_toy_game.dart`) per frame, in order: set gravity from tilt, apply jet force to each ring rim, step physics (dt capped at 1/30 s), play the tach of the step's rim hits, run peg detection. It calls the audio and haptics services for the pump press, rim hits and counted rings.
 - **Modes** (`lib/game/modes/`, milestone 2) read counted rings and own round state; they touch physics only to reset rings and to hold gravity down while Ready.
 - **UI ↔ game**: HUD reads state via `ValueNotifier`; it writes back only pump press, pause, replay. Services (`lib/services/`) are small classes created once at startup and passed down by constructor. No state-management, routing, Firebase or backend packages.
 - **Tuning panel** exists only when built with `--dart-define=TUNING=true`; release builds never set it. Tune and measure frame rate in profile builds on a real phone. Tuned values are copied as JSON and pasted back as defaults in `physics_params.dart`.

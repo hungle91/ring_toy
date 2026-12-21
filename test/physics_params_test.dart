@@ -23,6 +23,9 @@ final specFields = <String, double Function(PhysicsParams)>{
   'pegXs[1]': (params) => params.pegXs[1],
   'jetXs[0]': (params) => params.jetXs[0],
   'jetXs[1]': (params) => params.jetXs[1],
+  'tachMinSpeed': (params) => params.tachMinSpeed,
+  'tachFullSpeed': (params) => params.tachFullSpeed,
+  'tachMinGap': (params) => params.tachMinGap,
 };
 
 void main() {
@@ -63,6 +66,14 @@ void main() {
         expect(other.read(), before[other.name], reason: tunable.name);
       }
     }
+  });
+
+  test('the tachMinSpeed slider goes no lower than the hits the physics '
+      'world reports', () {
+    final params = PhysicsParams();
+    final slider = params.tunables.firstWhere((t) => t.name == 'tachMinSpeed');
+
+    expect(slider.min, params.hitEventThreshold);
   });
 
   test('the holdToSpray toggle drives its field', () {

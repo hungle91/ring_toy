@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../game/physics_params.dart';
 import '../game/ring_toy_game.dart';
 import '../game/tilt.dart';
+import '../services/audio.dart';
+import '../services/haptics.dart';
 import 'plastic.dart';
 import 'tokens.dart';
 
@@ -29,9 +31,15 @@ class GameScreen extends StatefulWidget {
     this.accelerometer,
     this.tankOverlayBuilder,
     this.showForceZones = false,
+    this.audio,
+    this.haptics,
   });
 
   final PhysicsParams params;
+
+  /// See [RingToyGame.audio].
+  final Audio? audio;
+  final Haptics? haptics;
 
   /// The readings that tilt the gravity in the tank; see
   /// [RingToyGame.setAccelerometer]. Listened to only while the app is in the
@@ -54,6 +62,8 @@ class _GameScreenState extends State<GameScreen> {
   late final _game = RingToyGame(
     widget.params,
     showForceZones: widget.showForceZones,
+    audio: widget.audio,
+    haptics: widget.haptics,
   );
   late final AppLifecycleListener _lifecycle;
   late bool _foreground;

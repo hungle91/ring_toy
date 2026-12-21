@@ -5,6 +5,8 @@ import 'package:flame/components.dart' show Anchor, Component;
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 
+import '../services/audio.dart';
+import '../services/haptics.dart';
 import 'components/body_params.dart';
 import 'components/bubbles.dart';
 import 'components/peg.dart';
@@ -15,14 +17,30 @@ import 'floor.dart';
 import 'jet.dart';
 import 'peg_detection.dart';
 import 'physics_params.dart';
+import 'tach.dart';
 import 'tilt.dart';
 
 class RingToyGame extends Forge2DGame {
-  RingToyGame(this.params, {Random? random, this.showForceZones = false})
-    : _random = random ?? Random(),
-      super(gravity: Vector2(0, params.gravity));
+  RingToyGame(
+    this.params, {
+    Random? random,
+    this.showForceZones = false,
+    this.audio,
+    this.haptics,
+  }) : _random = random ?? Random(),
+       super(
+         world: Forge2DWorld(
+           gravity: Vector2(0, params.gravity),
+           definition: WorldDef(hitEventThreshold: params.hitEventThreshold),
+           contactEventsDispatcher: _RimHits(),
+         ),
+       );
 
   final PhysicsParams params;
+
+  /// Without them the game is silent and does not vibrate.
+  final Audio? audio;
+  final Haptics? haptics;
 
   /// Outlines where each jet pushes, for tuning the force zones.
   final bool showForceZones;
@@ -37,6 +55,7 @@ class RingToyGame extends Forge2DGame {
   final countedRings = ValueNotifier(0);
   // Only the rings that are on a peg now.
   final _secondsOnPeg = <Ring, double>{};
+  var _counted = <Ring>{};
   late final _pulses = [for (final _ in params.jetXs) Pulse()];
   var _middlePulse = Pulse();
   // When each held pump button went down, in seconds of [_seconds], by jet
@@ -47,6 +66,7 @@ class RingToyGame extends Forge2DGame {
   var _seconds = 0.0;
   Xy? _accelerometer;
   Xy? _filteredTilt;
+  final _tachLimiter = TachLimiter();
 
   @override
   Future<void> onLoad() async {
@@ -112,6 +132,8 @@ class RingToyGame extends Forge2DGame {
   /// pulse of that jet, and one of the middle jet when every pump button has
   /// now gone down within [PhysicsParams.pressedTogetherWindow].
   void pump(int jetIndex) {
+    audio?.bup();
+    haptics?.light();
     _heldPumpButtons[jetIndex] = _seconds;
     final strength = pulseStrength(
       _random.nextDouble(),
@@ -160,6 +182,7 @@ class RingToyGame extends Forge2DGame {
     _pressedTogether = false;
     bubbles.clear();
     _secondsOnPeg.clear();
+    _counted = {};
     countedRings.value = 0;
   }
 
@@ -194,6 +217,9 @@ class RingToyGame extends Forge2DGame {
     // to those of the next frame.
     if (step > 0) _applyJets();
     super.update(step);
+    final hits = (world.contactEventsDispatcher as _RimHits).speeds;
+    final tach = _tachLimiter.next(step, hits, params);
+    if (tach != null) audio?.tach(tach);
     for (final pulse in [..._pulses, _middlePulse]) {
       pulse.advance(step);
     }
@@ -222,9 +248,16 @@ class RingToyGame extends Forge2DGame {
         _secondsOnPeg.remove(ring);
       }
     }
-    countedRings.value = _secondsOnPeg.values
-        .where((seconds) => seconds >= params.pegConfirmTime)
-        .length;
+    final counted = {
+      for (final MapEntry(key: ring, value: seconds) in _secondsOnPeg.entries)
+        if (seconds >= params.pegConfirmTime) ring,
+    };
+    for (final _ in counted.difference(_counted)) {
+      audio?.cach();
+      haptics?.medium();
+    }
+    _counted = counted;
+    countedRings.value = counted.length;
   }
 
   void _setGravity(double step) {
@@ -281,6 +314,22 @@ class RingToyGame extends Forge2DGame {
   void onDispose() {
     world.physicsWorld.destroy();
     super.onDispose();
+  }
+}
+
+/// Keeps the speed of every hit of a rim on a peg or the tank in the last
+/// physics step. Only the rims report hits.
+class _RimHits extends ContactEventsDispatcher {
+  var speeds = <double>[];
+
+  @override
+  void dispatch(ContactEvents contactEvents, SensorEvents sensorEvents) {
+    super.dispatch(contactEvents, sensorEvents);
+    speeds = [
+      for (final hit in contactEvents.hit)
+        if (hit.shapeA.userData is! Ring || hit.shapeB.userData is! Ring)
+          hit.approachSpeed,
+    ];
   }
 }
 

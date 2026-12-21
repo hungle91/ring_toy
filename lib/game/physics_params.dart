@@ -85,6 +85,17 @@ class PhysicsParams {
   // How long a ring stays on a peg before it is counted, in seconds.
   double pegConfirmTime = 0.3;
 
+  // A rim that hits a peg or the tank faster than tachMinSpeed, in units/s,
+  // makes a tach, louder up to tachFullSpeed. Two tachs are at least
+  // tachMinGap seconds apart, so that many hits at once do not make a noise.
+  double tachMinSpeed = 1;
+  double tachFullSpeed = 6;
+  double tachMinGap = 0.06;
+
+  // The physics world reports no hit slower than this, so it is the lowest
+  // tachMinSpeed. Box2D reads it only when the world is created.
+  final double hitEventThreshold = 0.5;
+
   List<double> pegXs = [4, 6];
   List<double> jetXs = [2, 8];
 
@@ -194,6 +205,21 @@ class PhysicsParams {
       () => pegConfirmTime,
       (v) => pegConfirmTime = v,
     ),
+    Tunable(
+      'tachMinSpeed',
+      hitEventThreshold,
+      5,
+      () => tachMinSpeed,
+      (v) => tachMinSpeed = v,
+    ),
+    Tunable(
+      'tachFullSpeed',
+      1,
+      20,
+      () => tachFullSpeed,
+      (v) => tachFullSpeed = v,
+    ),
+    Tunable('tachMinGap', 0, 0.3, () => tachMinGap, (v) => tachMinGap = v),
     for (var index = 0; index < pegXs.length; index++)
       Tunable(
         'pegXs[$index]',
