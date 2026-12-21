@@ -60,4 +60,49 @@ void main() {
     expect(mode.state.value, RoundState.playing);
     expect(mode.clock.value.inMicroseconds, closeTo(1 / 60 * 1e6, 1));
   });
+
+  test('the clock stands still while the round is paused, and runs on once '
+      'it is resumed', () {
+    final mode = ClassicMode()..pumped();
+    for (var i = 0; i < 60; i++) {
+      mode.update(step, counted: 0, total: 10);
+    }
+
+    mode.pause();
+    expect(mode.state.value, RoundState.paused);
+    for (var i = 0; i < 120; i++) {
+      mode.update(step, counted: 10, total: 10);
+    }
+    expect(mode.state.value, RoundState.paused);
+    expect(mode.clock.value.inMilliseconds, closeTo(1000, 1));
+
+    mode.resume();
+    expect(mode.state.value, RoundState.playing);
+    mode.update(step, counted: 0, total: 10);
+    expect(mode.clock.value.inMicroseconds, closeTo(61 / 60 * 1e6, 1));
+  });
+
+  test('a round paused while ready takes no pump and is ready again once '
+      'resumed', () {
+    final mode = ClassicMode()..pause();
+    expect(mode.ignoresPumps, isTrue);
+
+    mode.resume();
+    expect(mode.state.value, RoundState.ready);
+    expect(mode.ignoresPumps, isFalse);
+  });
+
+  test('restart readies a paused round, with the clock at zero', () {
+    final mode = ClassicMode()..pumped();
+    mode
+      ..update(step, counted: 0, total: 10)
+      ..pause()
+      ..restart();
+
+    expect(mode.state.value, RoundState.ready);
+    expect(mode.clock.value, Duration.zero);
+    // The pause before the restart is forgotten.
+    mode.resume();
+    expect(mode.state.value, RoundState.ready);
+  });
 }

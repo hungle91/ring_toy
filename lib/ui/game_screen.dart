@@ -14,6 +14,8 @@ import '../services/audio.dart';
 import '../services/haptics.dart';
 import '../services/screen_awake.dart';
 import 'clock_text.dart';
+import 'components/app_icon_button.dart';
+import 'pause_dialog.dart';
 import 'plastic.dart';
 import 'tokens.dart';
 
@@ -46,14 +48,15 @@ class GameScreen extends StatefulWidget {
   final Audio? audio;
   final Haptics? haptics;
 
-  /// Kept on while this screen is open, so that the screen stays lit however
-  /// long the player only tilts the phone.
+  /// Kept on while this screen is open and the round is not paused, so that
+  /// the screen stays lit however long the player only tilts the phone.
   final ScreenAwake? screenAwake;
 
   /// The readings that tilt the gravity in the tank; see
   /// [RingToyGame.setAccelerometer]. Listened to only while the app is in the
-  /// foreground and [PhysicsParams.tiltEnabled] is on. Without it, or once it
-  /// gives an error, the gravity points to the tank floor.
+  /// foreground, [PhysicsParams.tiltEnabled] is on and the round is not
+  /// paused. Without it, or once it gives an error, the gravity points to the
+  /// tank floor.
   final Stream<Xy>? accelerometer;
 
   /// Builds what lies over the tank. To be given [params] and to call
@@ -90,10 +93,17 @@ class _GameScreenState extends State<GameScreen> {
       onStateChange: (state) {
         _foreground = _onScreen(state);
         _listenToAccelerometer();
+        // The player cannot touch the round under the notification shade
+        // either, so losing the focus pauses it, not only the background.
+        if (state != AppLifecycleState.resumed &&
+            _mode.state.value == RoundState.playing) {
+          _pause();
+        }
       },
     );
     _foreground = _onScreen(WidgetsBinding.instance.lifecycleState);
     _listenToAccelerometer();
+    _mode.state.addListener(_followRound);
   }
 
   // An inactive app, under a system dialog for one, is still on screen. The
@@ -106,9 +116,35 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void dispose() {
     widget.screenAwake?.keep(false);
+    _mode.state.removeListener(_followRound);
     _lifecycle.dispose();
     _accelerometer?.cancel();
     super.dispose();
+  }
+
+  // The tilt and the lit screen serve only a round that is not paused.
+  void _followRound() {
+    _listenToAccelerometer();
+    widget.screenAwake?.keep(!_mode.isPaused);
+  }
+
+  /// Stands the round still under Tạm dừng, and does what the player chose
+  /// there.
+  Future<void> _pause() async {
+    if (_mode.isPaused) return;
+    _mode.pause();
+    final choice = await showPauseDialog(context);
+    if (!mounted) return;
+    switch (choice) {
+      case PauseChoice.resume:
+        _mode.resume();
+      case PauseChoice.restart:
+        _game.restart();
+      case PauseChoice.quit:
+        // shortcut: leaves the app, since the play screen is the only page.
+        // Pop back to the home screen once it exists (#30).
+        await SystemNavigator.pop();
+    }
   }
 
   void _onParamsChanged() {
@@ -124,10 +160,10 @@ class _GameScreenState extends State<GameScreen> {
       widget.accelerometer != null &&
       !_noAccelerometer;
 
-  /// Listens to the accelerometer, or stops listening, as the app and the
-  /// tilt switch now ask.
+  /// Listens to the accelerometer, or stops listening, as the app, the tilt
+  /// switch and the round now ask.
   void _listenToAccelerometer() {
-    if (_foreground && _tilts) {
+    if (_foreground && _tilts && !_mode.isPaused) {
       _accelerometer ??= widget.accelerometer?.listen(
         _game.setAccelerometer,
         onError: (_) {
@@ -152,90 +188,109 @@ class _GameScreenState extends State<GameScreen> {
     final tankOverlayBuilder = widget.tankOverlayBuilder;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: _systemBars,
-      child: Scaffold(
-        backgroundColor: AppColors.shellEdge,
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.shellBase,
-            borderRadius: BorderRadius.circular(AppRadius.shell),
-            border: Border.all(
-              color: AppColors.shellEdge,
-              width: AppStroke.edge,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _pause();
+        },
+        child: Scaffold(
+          backgroundColor: AppColors.shellEdge,
+          body: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.shellBase,
+              borderRadius: BorderRadius.circular(AppRadius.shell),
+              border: Border.all(
+                color: AppColors.shellEdge,
+                width: AppStroke.edge,
+              ),
             ),
-          ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                SizedBox(
-                  height: AppLayout.hudHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.s4,
-                    ),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Temporary, until the pause button takes its place.
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            onPressed: _game.restart,
-                            child: const Text('Chơi lại'),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: AppLayout.hudHeight,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.s4,
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: AppIconButton(
+                              icon: Icons.pause_rounded,
+                              label: 'Tạm dừng',
+                              onPressed: _pause,
+                            ),
                           ),
-                        ),
-                        _RingCounter(
-                          counted: _game.countedRings,
-                          total: params.ringCount,
-                        ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: _Clock(_mode.clock),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.s4,
-                    ),
-                    child: Center(
-                      child: _TankWindow(
-                        aspectRatio: params.tankWidth / params.tankHeight,
-                        game: GameWidget(game: _game),
-                        overlays: [
-                          _Hint(state: _mode.state, tilts: _tilts),
-                          ?tankOverlayBuilder?.call(_onParamsChanged),
+                          _RingCounter(
+                            counted: _game.countedRings,
+                            total: params.ringCount,
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: _Clock(_mode.clock),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                ),
-                SizedBox(
-                  height: AppLayout.pumpZoneHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.s6,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _PumpButton(
-                          game: _game,
-                          jetIndex: 0,
-                          label: 'Bơm trái',
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.s4,
+                      ),
+                      child: Center(
+                        child: _TankWindow(
+                          aspectRatio: params.tankWidth / params.tankHeight,
+                          game: GameWidget(game: _game),
+                          overlays: [
+                            _Hint(state: _mode.state, tilts: _tilts),
+                            ?tankOverlayBuilder?.call(_onParamsChanged),
+                          ],
                         ),
-                        _PumpButton(
-                          game: _game,
-                          jetIndex: 1,
-                          label: 'Bơm phải',
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(
+                    height: AppLayout.pumpZoneHeight,
+                    child: ValueListenableBuilder(
+                      valueListenable: _mode.state,
+                      builder: (context, roundState, pumps) {
+                        final paused = roundState == RoundState.paused;
+                        return IgnorePointer(
+                          ignoring: paused,
+                          child: Opacity(
+                            opacity: paused ? AppOpacity.pumpPaused : 1,
+                            child: pumps,
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.s6,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _PumpButton(
+                              game: _game,
+                              jetIndex: 0,
+                              label: 'Bơm trái',
+                            ),
+                            _PumpButton(
+                              game: _game,
+                              jetIndex: 1,
+                              label: 'Bơm phải',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

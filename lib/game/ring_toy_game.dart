@@ -221,6 +221,7 @@ class RingToyGame extends Forge2DGame {
 
   @override
   void update(double dt) {
+    if (mode?.isPaused ?? false) return;
     final step = min(dt, params.maxTimeStep);
     _setGravity(step);
     if (params.holdToSpray) {

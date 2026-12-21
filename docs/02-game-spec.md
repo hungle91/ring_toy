@@ -151,12 +151,12 @@ Một vòng được **tính** khi nó ở trên cọc liên tục 0,3 giây. V�
 
 | Trạng thái | Vào khi | Ra khi |
 | --- | --- | --- |
-| Sẵn sàng | Mở chế độ, hoặc bấm chơi lại | Lần bấm nút bơm đầu tiên → Đang chơi |
-| Đang chơi | Rời Sẵn sàng, hoặc tiếp tục sau khi tạm dừng | Bấm tạm dừng hoặc app vào nền → Tạm dừng; đủ 10 vòng ở Cổ điển → Hoàn thành |
-| Tạm dừng | Bấm tạm dừng, hoặc app vào nền | Bấm tiếp tục → Đang chơi; bấm thoát → màn hình chính |
+| Sẵn sàng | Mở chế độ, hoặc bấm chơi lại | Lần bấm nút bơm đầu tiên → Đang chơi; bấm tạm dừng → Tạm dừng |
+| Đang chơi | Rời Sẵn sàng, hoặc tiếp tục sau khi tạm dừng | Bấm tạm dừng, hoặc app mất focus (vào nền, kéo thanh thông báo xuống) → Tạm dừng; đủ 10 vòng ở Cổ điển → Hoàn thành |
+| Tạm dừng | Bấm tạm dừng ở bất kỳ trạng thái nào, hoặc app mất focus khi đang chơi | Bấm tiếp tục → trạng thái trước khi tạm dừng; bấm chơi lại → Sẵn sàng; bấm thoát → màn hình chính |
 | Hoàn thành | Thắng ở Cổ điển hoặc Xếp màu | Bấm chơi lại → Sẵn sàng; bấm thoát → màn hình chính |
 
-Ở trạng thái Tạm dừng, mô phỏng vật lý, đồng hồ và cảm biến nghiêng đều dừng. Ở trạng thái Sẵn sàng, vật lý vẫn chạy nhưng trọng lực luôn hướng thẳng xuống đáy bể, dù máy nghiêng thế nào; đồng hồ chưa chạy. Nghiêng máy có tác dụng từ lần bấm nút bơm đầu tiên. Lần bấm đó vừa mở ván vừa là một nhịp bơm bình thường. Nhờ vậy mọi ván bắt đầu từ cùng một thế, và không ai đưa được vòng vào cọc trước khi đồng hồ chạy. Ở trạng thái Hoàn thành, vật lý vẫn chạy, nhưng nút bơm không sinh ra nhịp bơm, nhịp đang đẩy dở cũng tắt, và trọng lực lại hướng thẳng xuống đáy bể, để các vòng đã được tính nằm yên trên cọc. Luật này áp dụng cho cả ba chế độ. Chế độ Thư giãn không có trạng thái Hoàn thành.
+“Bấm tạm dừng” gồm cả nút tạm dừng ở thanh HUD và nút quay lại của Android. Ở trạng thái Tạm dừng, mô phỏng vật lý, nhịp bơm, bọt nước, đồng hồ và cảm biến nghiêng đều dừng, và nút bơm không nhận chạm. Ở trạng thái Sẵn sàng, vật lý vẫn chạy nhưng trọng lực luôn hướng thẳng xuống đáy bể, dù máy nghiêng thế nào; đồng hồ chưa chạy. Nghiêng máy có tác dụng từ lần bấm nút bơm đầu tiên. Lần bấm đó vừa mở ván vừa là một nhịp bơm bình thường. Nhờ vậy mọi ván bắt đầu từ cùng một thế, và không ai đưa được vòng vào cọc trước khi đồng hồ chạy. Ở trạng thái Hoàn thành, vật lý vẫn chạy, nhưng nút bơm không sinh ra nhịp bơm, nhịp đang đẩy dở cũng tắt, và trọng lực lại hướng thẳng xuống đáy bể, để các vòng đã được tính nằm yên trên cọc. Luật này áp dụng cho cả ba chế độ. Chế độ Thư giãn không có trạng thái Hoàn thành.
 
 ## Âm thanh và rung
 
