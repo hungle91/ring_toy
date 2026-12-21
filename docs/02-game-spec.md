@@ -1,8 +1,8 @@
 # Ring Toy: Đặc tả gameplay
 
-20/12/2026 · Trạng thái: bản nháp, đã sửa theo kế hoạch build năm mốc
+20/12/2026 · Trạng thái: bản nháp, thông số đã khóa sau buổi chỉnh trên máy thật
 
-Tài liệu này mô tả luật chơi, điều khiển và mô hình vật lý. Mọi con số trong mục “Thông số khởi điểm” là giả thuyết để bắt đầu chỉnh, chưa được thử trên máy thật. Chúng được khóa khi mốc 1 được ký duyệt; năm mốc của MVP nằm ở [01-product-brief.md](01-product-brief.md).
+Tài liệu này mô tả luật chơi, điều khiển và mô hình vật lý. Các con số trong mục “Thông số khởi điểm” đã được thử trên máy thật và khóa làm giá trị mặc định trong `lib/game/physics_params.dart`; năm mốc của MVP nằm ở [01-product-brief.md](01-product-brief.md).
 
 ## Thuật ngữ
 
@@ -203,10 +203,20 @@ Các tiêu chí đánh dấu **(tự động)** kiểm được bằng test; cò
 Mốc 1 chỉ được ký duyệt khi cả bảy câu có câu trả lời, ghi vào ngay mục này.
 
 1. Mô hình vòng hai mép có cho cảm giác vòng thật không, khi các vòng chồng lên nhau ở phần giữa?
+
+   **Trả lời:** Có. Vòng chồng lên nhau ở phần giữa cho cảm giác như vòng thật. Không đổi thông số vật lý nào.
 2. Nhịp bơm theo từng lần bấm có “đã” hơn kiểu giữ nút để phun liên tục không? Bảng chỉnh thông số cần có công tắc để so hai kiểu.
+
+   **Trả lời:** Giữ nhịp bơm theo từng lần bấm; công tắc `holdToSpray` tắt.
 3. Đưa cả 10 vòng vào cọc cùng lúc có quá khó không? Nếu có, giảm số vòng hoặc thêm cọc.
+
+   **Trả lời:** Không quá khó. Giữ 10 vòng và 2 cọc.
 4. Hai vòi đặt gần hai cọc có thổi bay vòng đã vào cọc quá thường xuyên không?
+
+   **Trả lời:** Không. Giữ vị trí vòi (x = 2 và x = 8) và vùng lực.
 5. Máy nằm ngang làm vòng lơ lửng có gây khó hiểu cho người chơi không?
+
+   **Trả lời:** Không gây khó hiểu.
 6. Màn hình có tự tắt khi người chơi chỉ nghiêng máy mà không chạm không?
 
    **Trả lời:** Android không coi số đọc gia tốc kế là thao tác của người dùng, nên app giữ màn hình sáng suốt lúc màn hình chơi mở (`wakelock_plus`, xem [03-system-design.md](03-system-design.md)). Thử trên máy thật với giữ sáng bật: chỉ nghiêng máy 2 phút, không chạm, màn hình không tắt; khi app ở nền không có tiếng nào phát ra. Chưa thử bản không giữ sáng để đo thời gian màn hình tự tắt.
