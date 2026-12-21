@@ -209,7 +209,7 @@ Mốc 1 chỉ được ký duyệt khi cả bảy câu có câu trả lời, ghi
 5. Máy nằm ngang làm vòng lơ lửng có gây khó hiểu cho người chơi không?
 6. Màn hình có tự tắt khi người chơi chỉ nghiêng máy mà không chạm không?
 
-   **Trả lời:** Chưa thử trên máy thật. Dự kiến gia tốc kế không tính là thao tác chạm của Android, nên app giữ màn hình sáng suốt lúc màn hình chơi mở (`wakelock_plus`, xem [03-system-design.md](03-system-design.md)). Cần thử: nghiêng máy 2 phút không chạm, màn hình không tắt; khi app vào nền, màn hình tắt lại như thường. Ghi kết quả vào đây sau buổi thử.
+   **Trả lời:** Android không coi số đọc gia tốc kế là thao tác của người dùng, nên app giữ màn hình sáng suốt lúc màn hình chơi mở (`wakelock_plus`, xem [03-system-design.md](03-system-design.md)). Thử trên máy thật với giữ sáng bật: chỉ nghiêng máy 2 phút, không chạm, màn hình không tắt; khi app ở nền không có tiếng nào phát ra. Chưa thử bản không giữ sáng để đo thời gian màn hình tự tắt.
 7. Khi tắt nghiêng máy, vòng rơi vào vùng chết có làm ván không thắng được không? Đáy bể dốc về phía hai vòi có giải quyết được không? Bảng chỉnh thông số cần có công tắc tắt nghiêng máy để thử.
 
    **Trả lời:** Trên đáy phẳng thì có: vòng kẹt ở ba thế ghi trong mục “Vùng chết”. Đáy bể dốc giải quyết được. Thử trên máy thật với đáy dốc 10°, ma sát đáy 0 và nghiêng máy tắt, chơi 5 phút: không vòng nào nằm yên ở chỗ không vòi nào đẩy tới. Mô phỏng vẫn cho thấy vòng có thể kẹt trong khe giữa hai cọc, nhưng buổi thử này không gặp. Nếu gặp lại thì thử vòi giữa và lực xòe, hai công tắc đã có sẵn trong bảng chỉnh thông số. Hai giá trị 10° và 0 chưa phải mặc định; chúng được khóa cùng các thông số khác ở bước chỉnh trên máy thật.
