@@ -113,7 +113,7 @@ Kết quả đo trong mô phỏng, trên đáy dốc 10° với ma sát đáy 0 
 - Lực xòe mà không có vòi giữa thì dồn vòng vào khe: bot bấm ngẫu nhiên kết thúc với trung bình 8,6 vòng ở trong khe.
 - Cho bot bấm ngẫu nhiên, và bấm cả hai nút khi có vòng nằm trong khe quá 2 giây: số vòng được tính nhiều nhất trong 5 phút là 5,0 trên 10, tính trung bình 8 ván, và không vòng nào còn ở trong khe. Chỉ với đáy dốc, con số đó là 0,9. Bot chưa thắng ván nào.
 
-Câu “Lực hướng thẳng lên theo trục vòi” ở mục “Mô hình vật lý” chỉ đổi nếu lực xòe được giữ lại sau buổi thử trên máy thật. Đây là câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”; câu trả lời chờ buổi thử đó.
+Vòi giữa và lực xòe chưa được thử trên máy thật. Câu “Lực hướng thẳng lên theo trục vòi” ở mục “Mô hình vật lý” chỉ đổi nếu lực xòe được giữ lại sau buổi thử đó. Kết quả thử đáy dốc trên máy thật là câu trả lời cho câu hỏi 7 trong mục “Câu hỏi mốc 1 phải trả lời”.
 
 ## Vòng vào cọc
 
@@ -209,3 +209,5 @@ Mốc 1 chỉ được ký duyệt khi cả bảy câu có câu trả lời, ghi
 5. Máy nằm ngang làm vòng lơ lửng có gây khó hiểu cho người chơi không?
 6. Màn hình có tự tắt khi người chơi chỉ nghiêng máy mà không chạm không?
 7. Khi tắt nghiêng máy, vòng rơi vào vùng chết có làm ván không thắng được không? Đáy bể dốc về phía hai vòi có giải quyết được không? Bảng chỉnh thông số cần có công tắc tắt nghiêng máy để thử.
+
+   **Trả lời:** Trên đáy phẳng thì có: vòng kẹt ở ba thế ghi trong mục “Vùng chết”. Đáy bể dốc giải quyết được. Thử trên máy thật với đáy dốc 10°, ma sát đáy 0 và nghiêng máy tắt, chơi 5 phút: không vòng nào nằm yên ở chỗ không vòi nào đẩy tới. Mô phỏng vẫn cho thấy vòng có thể kẹt trong khe giữa hai cọc, nhưng buổi thử này không gặp. Nếu gặp lại thì thử vòi giữa và lực xòe, hai công tắc đã có sẵn trong bảng chỉnh thông số. Hai giá trị 10° và 0 chưa phải mặc định; chúng được khóa cùng các thông số khác ở bước chỉnh trên máy thật.
