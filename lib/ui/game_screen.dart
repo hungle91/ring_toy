@@ -5,12 +5,15 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../game/modes/classic_mode.dart';
+import '../game/modes/game_mode.dart';
 import '../game/physics_params.dart';
 import '../game/ring_toy_game.dart';
 import '../game/tilt.dart';
 import '../services/audio.dart';
 import '../services/haptics.dart';
 import '../services/screen_awake.dart';
+import 'clock_text.dart';
 import 'plastic.dart';
 import 'tokens.dart';
 
@@ -65,11 +68,13 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
+  final _mode = ClassicMode();
   late final _game = RingToyGame(
     widget.params,
     showForceZones: widget.showForceZones,
     audio: widget.audio,
     haptics: widget.haptics,
+    mode: _mode,
   );
   late final AppLifecycleListener _lifecycle;
   late bool _foreground;
@@ -109,16 +114,24 @@ class _GameScreenState extends State<GameScreen> {
   void _onParamsChanged() {
     _game.applyParams();
     _listenToAccelerometer();
+    // The hint follows the tilt switch.
+    setState(() {});
   }
+
+  /// Whether the tilt of the phone can move the rings.
+  bool get _tilts =>
+      widget.params.tiltEnabled &&
+      widget.accelerometer != null &&
+      !_noAccelerometer;
 
   /// Listens to the accelerometer, or stops listening, as the app and the
   /// tilt switch now ask.
   void _listenToAccelerometer() {
-    if (_foreground && widget.params.tiltEnabled && !_noAccelerometer) {
+    if (_foreground && _tilts) {
       _accelerometer ??= widget.accelerometer?.listen(
         _game.setAccelerometer,
         onError: (_) {
-          _noAccelerometer = true;
+          setState(() => _noAccelerometer = true);
           _stopAccelerometer();
         },
       );
@@ -155,22 +168,31 @@ class _GameScreenState extends State<GameScreen> {
               children: [
                 SizedBox(
                   height: AppLayout.hudHeight,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      _RingCounter(
-                        counted: _game.countedRings,
-                        total: params.ringCount,
-                      ),
-                      // Temporary, for checking the slices on a device.
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: _game.resetRings,
-                          child: const Text('Thả lại'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s4,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Temporary, until the pause button takes its place.
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            onPressed: _game.restart,
+                            child: const Text('Chơi lại'),
+                          ),
                         ),
-                      ),
-                    ],
+                        _RingCounter(
+                          counted: _game.countedRings,
+                          total: params.ringCount,
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: _Clock(_mode.clock),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(
@@ -182,7 +204,10 @@ class _GameScreenState extends State<GameScreen> {
                       child: _TankWindow(
                         aspectRatio: params.tankWidth / params.tankHeight,
                         game: GameWidget(game: _game),
-                        overlay: tankOverlayBuilder?.call(_onParamsChanged),
+                        overlays: [
+                          _Hint(state: _mode.state, tilts: _tilts),
+                          ?tankOverlayBuilder?.call(_onParamsChanged),
+                        ],
                       ),
                     ),
                   ),
@@ -229,21 +254,44 @@ class _RingCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: counted,
-    builder: (context, count, _) => Semantics(
-      label: '$count trên $total vòng',
-      excludeSemantics: true,
-      child: Container(
-        height: AppLayout.hudPillHeight,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s3),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-        child: Center(
-          widthFactor: 1,
-          child: Text('$count/$total', style: AppText.hud),
-        ),
+    builder: (context, count, _) =>
+        _HudPill(text: '$count/$total', label: '$count trên $total vòng'),
+  );
+}
+
+/// The time of the round so far.
+class _Clock extends StatelessWidget {
+  const _Clock(this.time);
+
+  final ValueListenable<Duration> time;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: time,
+    builder: (context, now, _) =>
+        _HudPill(text: clockText(now), label: clockLabel(now)),
+  );
+}
+
+/// [text] on a pill of the HUD, read out as [label].
+class _HudPill extends StatelessWidget {
+  const _HudPill({required this.text, required this.label});
+
+  final String text;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    excludeSemantics: true,
+    child: Container(
+      height: AppLayout.hudPillHeight,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s3),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
+      child: Center(widthFactor: 1, child: Text(text, style: AppText.hud)),
     ),
   );
 }
@@ -254,12 +302,14 @@ class _TankWindow extends StatelessWidget {
   const _TankWindow({
     required this.aspectRatio,
     required this.game,
-    this.overlay,
+    required this.overlays,
   });
 
   final double aspectRatio;
   final Widget game;
-  final Widget? overlay;
+
+  /// What lies over the tank, from the bottom up.
+  final List<Widget> overlays;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -286,8 +336,57 @@ class _TankWindow extends StatelessWidget {
                     child: CustomPaint(painter: _InnerShadow()),
                   ),
                 ),
-                ?overlay,
+                ...overlays,
               ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// What to do, in the middle of the tank while the round is ready.
+class _Hint extends StatelessWidget {
+  const _Hint({required this.state, required this.tilts});
+
+  final ValueListenable<RoundState> state;
+
+  /// Whether the tilt of the phone moves the rings.
+  final bool tilts;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: state,
+    builder: (context, roundState, hint) {
+      final ready = roundState == RoundState.ready;
+      return AnimatedOpacity(
+        opacity: ready ? 1 : 0,
+        // A new round shows it at once.
+        duration: ready ? Duration.zero : AppMotion.base,
+        curve: AppMotion.baseCurve,
+        child: hint,
+      );
+    },
+    child: IgnorePointer(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s4),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.s4,
+                vertical: AppSpace.s2,
+              ),
+              child: Text(
+                tilts ? 'Bấm để bơm · Nghiêng để vòng trôi' : 'Bấm để bơm',
+                style: AppText.body,
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ),

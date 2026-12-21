@@ -83,6 +83,7 @@ lib/
                              hộp thoại (AppDialog, showAppDialog), Pressable
     plastic.dart             Cách vẽ nhựa trong cho vòng, cọc, nút bơm        (mốc 1)
     game_screen.dart         GameWidget, hai nút bơm, HUD                     (mốc 1)
+    clock_text.dart          Chữ và câu đọc của đồng hồ, hàm thuần            (mốc 2)
     tuning_panel.dart        Bảng chỉnh thông số, bật bằng cờ build           (mốc 1)
     home_screen.dart         Chọn chế độ                                      (mốc 2)
     settings_screen.dart     Âm thanh, rung, nghiêng máy, ngôn ngữ            (mốc 2)
@@ -100,14 +101,14 @@ test/
   floor_test.dart, tach_test.dart                                           (mốc 1)
   ring_toy_game_test.dart    Mô phỏng vật lý thật, không cần màn hình         (mốc 1)
   physics_params_test.dart, tuning_panel_test.dart, game_screen_test.dart    (mốc 1)
-  classic_mode_test.dart, storage_test.dart                                  (mốc 2)
+  classic_mode_test.dart, clock_text_test.dart, storage_test.dart            (mốc 2)
 ```
 
 Trong mốc 1, `main.dart` mở thẳng `game_screen.dart`.
 
 ## Các phần và trách nhiệm
 
-**Lớp game.** Giữ thế giới vật lý, tạo bể, vòng và cọc theo `physics_params.dart`. Lúc bắt đầu và mỗi lần được yêu cầu đặt lại, nó rải các vòng ngẫu nhiên gần đáy bể: nằm ngang, không chạm đáy dốc, thấp hơn đỉnh cọc và không có cọc nào giữa hai mép, nên không vòng nào bắt đầu ở trên cọc. Mỗi khung hình nó làm năm việc theo thứ tự: đặt trọng lực theo `tilt.dart`, áp lực nhịp bơm lên từng mép vòng theo `jet.dart`, cho vật lý tiến một bước, phát tiếng “tách” theo các va chạm của bước đó qua `tach.dart`, rồi kiểm tra vòng trên cọc bằng `peg_detection.dart`. Bước thời gian mỗi khung hình bị chặn trên ở 1/30 giây, để một khung hình bị khựng không làm vòng xuyên qua cọc. Khi công tắc `middleJet` bật, lớp game có thêm một vòi ở giữa hai cọc, với `Pulse` riêng; nhịp của vòi này bắt đầu khi mọi nút bơm được bấm xuống cách nhau không quá `pressedTogetherWindow` (0,15 giây), nên bơm thường với một ngón tay còn đè trên nút kia không làm nó phun. Đáy bể không dốc về phía vòi giữa.
+**Lớp game.** Giữ thế giới vật lý, tạo bể, vòng và cọc theo `physics_params.dart`. Lúc bắt đầu và mỗi lần được yêu cầu đặt lại, nó rải các vòng ngẫu nhiên gần đáy bể: nằm ngang, không chạm đáy dốc, thấp hơn đỉnh cọc và không có cọc nào giữa hai mép, nên không vòng nào bắt đầu ở trên cọc. Mỗi khung hình nó làm năm việc theo thứ tự: đặt trọng lực theo `tilt.dart`, áp lực nhịp bơm lên từng mép vòng theo `jet.dart`, cho vật lý tiến một bước, phát tiếng “tách” theo các va chạm của bước đó qua `tach.dart`, rồi kiểm tra vòng trên cọc bằng `peg_detection.dart`. Sau năm việc đó, lớp game báo số vòng được tính cho chế độ chơi, ngay trong khung hình ấy. Bước thời gian mỗi khung hình bị chặn trên ở 1/30 giây, để một khung hình bị khựng không làm vòng xuyên qua cọc. Khi công tắc `middleJet` bật, lớp game có thêm một vòi ở giữa hai cọc, với `Pulse` riêng; nhịp của vòi này bắt đầu khi mọi nút bơm được bấm xuống cách nhau không quá `pressedTogetherWindow` (0,15 giây), nên bơm thường với một ngón tay còn đè trên nút kia không làm nó phun. Đáy bể không dốc về phía vòi giữa.
 
 **Năm file hàm thuần.** `jet.dart`, `tilt.dart`, `peg_detection.dart`, `floor.dart` và `tach.dart` không phụ thuộc Flame, Forge2D hay cảm biến; chúng chỉ nhận số và trả số. Đây là nơi chứa mọi công thức của spec, và là phần được test tự động.
 
@@ -123,7 +124,20 @@ Trong mốc 1, `main.dart` mở thẳng `game_screen.dart`.
 
 Bảng dựng thanh trượt từ danh sách `tunables` và công tắc từ danh sách `toggles` của `PhysicsParams`. Thêm một thông số chỉnh được là thêm một trường và một dòng trong danh sách đó; code của bảng không đổi. Sau mỗi lần đổi, bảng báo cho màn hình chơi. Màn hình chơi đăng ký hoặc hủy đăng ký gia tốc kế theo công tắc nghiêng máy, và gọi `applyParams()` của lớp game để dời cọc tới vị trí mới, dựng lại đáy bể theo độ dốc và vị trí vòi mới, và đẩy trọng lực, lực cản, ma sát và độ nảy vào các thân đang có. Cọc giữ ma sát riêng của nó, không nhận ma sát của thanh trượt `friction`; đáy bể nhận ma sát của thanh trượt `floorFriction`. Lực của vòi đọc vị trí vòi và các thông số của nhịp bơm mỗi khung hình nên không cần bước này; đáy bể thì chỉ theo vị trí vòi mới sau `applyParams()`. JSON dùng tên thanh trượt làm khóa: tên trường, kèm chỉ số với phần tử của list. Cờ là hằng số lúc compile và chỉ `main.dart` nhắc tới `TuningPanel`, nên bản build không có cờ loại bỏ toàn bộ bảng. Bảng mở ra phủ nửa trên của bể, để nút bơm và các vòng ở đáy vẫn dùng được trong lúc chỉnh. Bản có cờ này còn vẽ viền vùng lực của các vòi lên trên bể, để thấy tác dụng của các thanh trượt `forceZone*`.
 
-**Chế độ chơi.** Mỗi chế độ nhận số vòng đang được tính từ lớp game và quyết định trạng thái ván: khi nào chạy đồng hồ, khi nào thắng, khi nào xáo lại. Chế độ không chạm vào vật lý, trừ hai việc: yêu cầu lớp game đặt lại vị trí các vòng, và báo cho lớp game khi ván đang ở trạng thái Sẵn sàng để lớp game giữ trọng lực hướng xuống đáy bể.
+**Chế độ chơi.** Mỗi chế độ nhận số vòng đang được tính từ lớp game và quyết định trạng thái ván: khi nào chạy đồng hồ, khi nào thắng, khi nào xáo lại. Chế độ không chạm vào vật lý, trừ ba việc:
+- Yêu cầu lớp game đặt lại vị trí các vòng. Thư giãn tự xáo lại vòng. Khi chơi lại, lớp game tự đặt lại vòng rồi mới đưa chế độ về Sẵn sàng.
+- Báo cho lớp game khi ván đang ở trạng thái Sẵn sàng hoặc Hoàn thành. Lớp game khi đó giữ trọng lực hướng xuống đáy bể.
+- Báo cho lớp game khi ván đã Hoàn thành. Lớp game khi đó bỏ qua nút bơm, và các vòi thôi đẩy.
+
+Cách nối chế độ với lớp game:
+- Chế độ không phụ thuộc Flame, Forge2D hay cảm biến; nó chỉ dùng `ValueNotifier` của `package:flutter/foundation.dart`.
+- Lớp game nhận chế độ qua constructor.
+- Mỗi khung hình, sau khi đếm vòng, lớp game gọi `update` của chế độ với bước thời gian và số vòng được tính.
+- Mỗi lần nút bơm được bấm xuống, lớp game hỏi chế độ có bỏ qua nút bơm không. Nếu không, nó gọi `pumped` rồi phát nhịp bơm. Ở Hoàn thành, lần bấm không sinh ra nhịp bơm, tiếng hay rung, và nhịp đang đẩy dở cũng thôi tác dụng.
+- Không truyền chế độ thì không có luật ván: nghiêng máy và nút bơm luôn có tác dụng, như trong các test vật lý.
+- `game_mode.dart` giữ phần chung của cả ba chế độ: trạng thái ván, việc mở ván ở lần bơm đầu, việc giữ trọng lực hướng xuống, việc bỏ qua nút bơm ở Hoàn thành, và việc về Sẵn sàng khi chơi lại. Chuyển sang Tạm dừng thuộc ticket tạm dừng của mốc 2.
+- `classic_mode.dart` thêm đồng hồ và luật thắng. Đồng hồ cộng dồn các bước vật lý đã bị chặn ở 1/30 giây, tức thời gian mà vật lý thực sự chạy; game dừng thì đồng hồ đứng yên, và một khung hình bị khựng không làm người chơi mất thời gian. Đồng hồ giữ thời gian tới micro giây. HUD cắt xuống phần mười giây. Kỷ lục lưu theo mili giây, ở khóa `best_time_classic_ms` của bảng dưới.
+- Chơi lại là `restart()` của lớp game: lớp game rải lại các vòng rồi đưa chế độ về Sẵn sàng.
 
 **Dịch vụ.** Mỗi dịch vụ là một lớp nhỏ, được tạo một lần lúc khởi động và truyền xuống qua constructor. `audio.dart` và `haptics.dart` được truyền tới lớp game, vì ba sự kiện của mốc 1 đều do lớp game biết: bấm nút bơm (“bụp”, rung nhẹ), mép vòng va chạm (“tách”) và vòng được tính (“cạch”, rung vừa). Không truyền hai dịch vụ này thì game im lặng và không rung, như trong test. Chỉ các mép vòng báo va chạm (`enableHitEvents`); va chạm giữa hai vòng bị bỏ qua. `audio.dart` khởi động SoLoud và nạp ba tệp ở nền, không chặn lúc mở app; chưa nạp xong hoặc khởi động lỗi thì không có tiếng.
 

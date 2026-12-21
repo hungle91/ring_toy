@@ -130,7 +130,7 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | `text.caption` | 12 / 16 | 600 | Ghi chú, số phiên bản |
 
 - Cỡ chữ nhỏ nhất là 12.
-- Đồng hồ dùng chữ số có bề rộng bằng nhau, để con số không nhảy ngang khi đang chạy. Nunito không có tính năng chữ số cùng bề rộng (`tnum`), nên đặt mỗi chữ số vào một ô có bề rộng cố định.
+- Đồng hồ dùng chữ số có bề rộng bằng nhau, để con số không nhảy ngang khi đang chạy. Nunito không có tính năng chữ số cùng bề rộng (`tnum`), nhưng mười chữ số mặc định của tệp đã rộng bằng nhau: 600 đơn vị ở độ đậm 800, đo bằng fontTools. Vì vậy không cần ô có bề rộng cố định; một test nạp tệp font thật và kiểm điều này, để bắt lỗi nếu font bị thay.
 - Màn hình chính, cài đặt và hộp thoại theo cỡ chữ của hệ thống, tối đa 1,3 lần. HUD trong ván giữ cỡ cố định.
 
 ## Khoảng cách, bo góc, đổ bóng
@@ -155,7 +155,7 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | --- | --- | --- |
 | `motion.press` | 80 ms, giảm tốc | Nút lún xuống và bật lên |
 | `motion.fast` | 150 ms, giảm tốc | Công tắc, đổi trạng thái nhỏ |
-| `motion.base` | 250 ms, giảm tốc | Hộp thoại hiện ra, chuyển màn hình |
+| `motion.base` | 250 ms, giảm tốc | Hộp thoại hiện ra, chuyển màn hình, dòng gợi ý mờ đi |
 | `motion.pop` | 400 ms, giảm tốc có nảy | Huy hiệu kỷ lục mới, bộ đếm khi có vòng mới được tính |
 | `motion.fade` | 600 ms, tuyến tính | Vòng mờ đi rồi hiện lại ở Thư giãn |
 
@@ -228,6 +228,10 @@ Vùng chạm `touch.min`, biểu tượng 24, màu `color.text.primary`. Dùng b
 ### Bộ đếm và đồng hồ
 
 Mỗi cái là một viên thuốc nền `color.surface`, bo góc `radius.pill`, cao 36, đệm ngang `space.3`, chữ `text.hud` màu `color.text.primary`. Khi có vòng mới được tính, bộ đếm phóng to theo `motion.pop`.
+
+### Dòng gợi ý
+
+Một viên thuốc nền `color.surface`, bo góc `radius.pill`, đệm ngang `space.4` và đệm dọc `space.2`, chữ `text.body` màu `color.text.primary`, canh giữa. Viên thuốc nằm giữa bể và cách mép bể ít nhất `space.4`; chữ dài hơn bề rộng đó thì xuống dòng. Chữ nằm trên nền viên thuốc chứ không nằm thẳng trên nước, nên luôn đạt độ tương phản 4,5 lần. Dòng gợi ý không nhận chạm. Nó mờ đi trong `motion.base` ở lần bấm nút bơm đầu tiên, và hiện lại ngay khi ván về Sẵn sàng. Chữ của nó nằm ở mục “Màn hình chơi” của [05-screens.md](05-screens.md).
 
 ### Thẻ chế độ
 

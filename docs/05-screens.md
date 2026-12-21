@@ -92,7 +92,7 @@ Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở 
 ```
 
 - Toàn màn hình là vỏ máy. Không có ô quảng cáo.
-- **Thanh HUD**, cao 56: nút tạm dừng bên trái, bộ đếm ở giữa, đồng hồ bên phải.
+- **Thanh HUD**, cao 56, đệm ngang `space.4` bằng đệm của bể: nút tạm dừng bên trái, bộ đếm ở giữa, đồng hồ bên phải. Đồng hồ có dạng `m:ss,d`: số phút không giới hạn, phần mười giây được cắt xuống chứ không làm tròn.
 - **Bể**: hình chữ nhật 10:16 lớn nhất nằm vừa giữa thanh HUD và vùng nút bơm, rộng tối đa 480, canh giữa theo chiều ngang.
 - **Vùng nút bơm**, cao 136: hai nút bơm, mỗi nút cách mép màn hình `space.6`. Hai nút nằm ở vị trí ngón cái khi cầm máy hai tay.
 - Ở Thư giãn, chỗ của đồng hồ là nút “Xáo lại”.
@@ -212,7 +212,7 @@ MVP không có bố cục riêng cho tablet. Bể giữ bề rộng tối đa 48
 
 ## Trợ năng
 
-- Mọi nút có nhãn cho trình đọc màn hình. Bộ đếm và đồng hồ được đọc thành câu, ví dụ “7 trên 10 vòng”.
+- Mọi nút có nhãn cho trình đọc màn hình. Bộ đếm và đồng hồ được đọc thành câu, ví dụ “7 trên 10 vòng” và “0 phút 42 giây”. Đồng hồ chỉ được đọc tới từng giây, bỏ phần mười, để câu đọc không đổi mỗi khung hình, và trình đọc màn hình không tự đọc lên khi đồng hồ chạy.
 - Mọi vùng chạm lớn ít nhất 48 × 48.
 - Không thông tin nào chỉ được truyền bằng màu; xem mục “Không dựa vào màu” trong design system.
 - Menu và hộp thoại theo cỡ chữ của hệ thống, tối đa 1,3 lần, và không bị cắt chữ ở mức đó.
@@ -264,3 +264,4 @@ Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuy
 | `pumpLeft` | Bơm trái | Left pump |
 | `pumpRight` | Bơm phải | Right pump |
 | `ringsCount` | {count} trên {total} vòng | {count} of {total} rings |
+| `clockLabel` | {minutes} phút {seconds} giây | {minutes} min {seconds} s |

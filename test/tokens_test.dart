@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ring_toy/ui/theme.dart';
@@ -44,5 +43,30 @@ void main() {
       (await rootBundle.load('assets/fonts/Nunito.ttf')).lengthInBytes,
       greaterThan(100000),
     );
+  });
+
+  // A plain test: the frame that loading a font schedules would fail a
+  // widget test.
+  test('the digits of the HUD all have the same width, so the running clock '
+      'does not shift sideways', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await (FontLoader(
+      AppText.family,
+    )..addFont(rootBundle.load('assets/fonts/Nunito.ttf'))).load();
+    double width(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: AppText.hud),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      addTearDown(painter.dispose);
+      return painter.width;
+    }
+
+    final zero = width('0');
+    for (final digit in '123456789'.split('')) {
+      expect(width(digit), zero, reason: digit);
+    }
+    // The test font gives every character the same width; Nunito does not.
+    expect(width(':'), lessThan(zero / 2));
   });
 }
