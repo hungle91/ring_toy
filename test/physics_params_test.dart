@@ -11,6 +11,8 @@ final specFields = <String, double Function(PhysicsParams)>{
   'angularDamping': (params) => params.angularDamping,
   'restitution': (params) => params.restitution,
   'friction': (params) => params.friction,
+  'floorSlopeDegrees': (params) => params.floorSlopeDegrees,
+  'floorFriction': (params) => params.floorFriction,
   'pulsePeakAcceleration': (params) => params.pulsePeakAcceleration,
   'pulseDuration': (params) => params.pulseDuration,
   'forceZoneMouthWidth': (params) => params.forceZoneMouthWidth,
@@ -91,6 +93,8 @@ void main() {
     expect(json.keys, [
       ...params.tunables.map((tunable) => tunable.name),
       'holdToSpray',
+      'fanJets',
+      'middleJet',
       'tiltEnabled',
     ]);
     expect(json['gravity'], 12.5);

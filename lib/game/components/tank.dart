@@ -15,8 +15,9 @@ const _lightBands = [
 ];
 const _bandSlant = 3.0;
 
-/// The four walls, as thick boxes outside the tank so that a rim pressed into
-/// a wall is pushed back in. It draws the water, under everything else.
+/// The two side walls and the top, as thick boxes outside the tank so that a
+/// rim pressed into a wall is pushed back in. It draws the water, under
+/// everything else.
 class Tank extends BodyComponent {
   Tank(this.params) : super(renderBody: false);
 
@@ -45,7 +46,6 @@ class Tank extends BodyComponent {
     wall(thickness / 2, sideHalfHeight, -thickness / 2, height / 2);
     wall(thickness / 2, sideHalfHeight, width + thickness / 2, height / 2);
     wall(endHalfWidth, thickness / 2, width / 2, -thickness / 2);
-    wall(endHalfWidth, thickness / 2, width / 2, height + thickness / 2);
     applyParamsToBody(body, params);
     return body;
   }

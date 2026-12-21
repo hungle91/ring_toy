@@ -12,6 +12,8 @@ import 'components/bubbles.dart';
 import 'components/peg.dart';
 import 'components/ring.dart';
 import 'components/tank.dart';
+import 'components/tank_floor.dart';
+import 'floor.dart';
 import 'jet.dart';
 import 'peg_detection.dart';
 import 'physics_params.dart';
@@ -45,6 +47,7 @@ class RingToyGame extends Forge2DGame {
   final Random _random;
   final List<Ring> rings = [];
   final List<Peg> pegs = [];
+  late final tankFloor = TankFloor(params);
   late final bubbles = Bubbles(params);
 
   /// How many rings are counted: on a peg for [PhysicsParams.pegConfirmTime]
@@ -54,8 +57,13 @@ class RingToyGame extends Forge2DGame {
   final _secondsOnPeg = <Ring, double>{};
   var _counted = <Ring>{};
   late final _pulses = [for (final _ in params.jetXs) Pulse()];
-  // By jet index.
-  final _heldPumpButtons = <int>{};
+  var _middlePulse = Pulse();
+  // When each held pump button went down, in seconds of [_seconds], by jet
+  // index.
+  final _heldPumpButtons = <int, double>{};
+  // The held pump buttons went down together.
+  var _pressedTogether = false;
+  var _seconds = 0.0;
   Xy? _accelerometer;
   Xy? _filteredTilt;
   final _tachLimiter = TachLimiter();
@@ -79,18 +87,18 @@ class RingToyGame extends Forge2DGame {
       if (showForceZones) _ForceZoneOutlines(params),
       ...pegs,
       ...rings,
+      tankFloor,
       bubbles,
     ]);
   }
 
-  /// Where each of [count] rings starts: lying flat near the floor, lower
-  /// than the peg tops and to one side of every peg, so that no ring starts
-  /// on a peg.
+  /// Where each of [count] rings starts: lying flat near the floor and clear
+  /// of it, lower than the peg tops and to one side of every peg, so that no
+  /// ring starts on a peg.
   List<Vector2> _scatterRings(int count) {
     final halfWidth = params.rimDistance / 2 + params.rimRadius;
     final thickness = 2 * params.rimRadius;
     final pegClearance = halfWidth + params.pegThickness / 2;
-    final lowest = params.lyingRingY;
     final highest = params.pegTopY + thickness;
     final spots = <Vector2>[];
     for (var ring = 0; ring < count; ring++) {
@@ -98,10 +106,13 @@ class RingToyGame extends Forge2DGame {
       // shortcut: after 100 draws a ring takes its last spot, even on a peg
       // or on another ring. Upgrade when a layout leaves the rings less room.
       for (var draw = 0; draw < 100; draw++) {
-        spot = Vector2(
-          halfWidth + _random.nextDouble() * (params.tankWidth - 2 * halfWidth),
-          highest + _random.nextDouble() * (lowest - highest),
-        );
+        final x =
+            halfWidth +
+            _random.nextDouble() * (params.tankWidth - 2 * halfWidth);
+        final lowest = lowestLyingRingY(x, params);
+        // A floor that a steep slope lifts over the peg tops leaves one y.
+        final top = min(highest, lowest);
+        spot = Vector2(x, top + _random.nextDouble() * (lowest - top));
         final clearOfPegs = params.pegXs.every(
           (pegX) => (spot.x - pegX).abs() >= pegClearance,
         );
@@ -118,19 +129,36 @@ class RingToyGame extends Forge2DGame {
   }
 
   /// The pump button of a jet of [PhysicsParams.jetXs] went down: starts a
-  /// pulse.
+  /// pulse of that jet, and one of the middle jet when every pump button has
+  /// now gone down within [PhysicsParams.pressedTogetherWindow].
   void pump(int jetIndex) {
     audio?.bup();
     haptics?.light();
-    _heldPumpButtons.add(jetIndex);
-    _pulses[jetIndex].press(
-      pulseStrength(_random.nextDouble(), params.pulseStrengthSpread),
+    _heldPumpButtons[jetIndex] = _seconds;
+    final strength = pulseStrength(
+      _random.nextDouble(),
+      params.pulseStrengthSpread,
     );
+    _pulses[jetIndex].press(strength);
     bubbles.burst(params.jetXs[jetIndex]);
+    _pressedTogether =
+        _heldPumpButtons.length == params.jetXs.length &&
+        _heldPumpButtons.values.every(
+          (wentDown) => _seconds - wentDown <= params.pressedTogetherWindow,
+        );
+    if (_pressedTogether) {
+      // Kept even while the middle jet is off, so that switching it on finds
+      // the pulse.
+      _middlePulse.press(strength);
+      if (params.middleJet) bubbles.burst(params.middleJetX);
+    }
   }
 
   /// The pump button of a jet of [PhysicsParams.jetXs] was let go.
-  void releasePump(int jetIndex) => _heldPumpButtons.remove(jetIndex);
+  void releasePump(int jetIndex) {
+    _heldPumpButtons.remove(jetIndex);
+    _pressedTogether = false;
+  }
 
   /// The latest reading of the accelerometer along the screen, in m/s²: x to
   /// the right edge of the phone, y to its top edge.
@@ -149,7 +177,9 @@ class RingToyGame extends Forge2DGame {
     for (var jet = 0; jet < _pulses.length; jet++) {
       _pulses[jet] = Pulse();
     }
+    _middlePulse = Pulse();
     _heldPumpButtons.clear();
+    _pressedTogether = false;
     bubbles.clear();
     _secondsOnPeg.clear();
     _counted = {};
@@ -162,10 +192,12 @@ class RingToyGame extends Forge2DGame {
     for (final body in world.bodies) {
       applyParamsToBody(body, params);
     }
-    // After the loop above, which gave the pegs the friction of the rings.
+    // After the loop above, which gave the pegs and the floor the friction
+    // of the rings.
     for (final peg in pegs) {
       peg.applyParams();
     }
+    tankFloor.applyParams();
     // Setting the gravity also wakes every ring, so one that a moved peg
     // landed on is pushed out of it.
     world.gravity = Vector2(0, params.gravity);
@@ -176,9 +208,10 @@ class RingToyGame extends Forge2DGame {
     final step = min(dt, params.maxTimeStep);
     _setGravity(step);
     if (params.holdToSpray) {
-      for (final jetIndex in _heldPumpButtons) {
+      for (final jetIndex in _heldPumpButtons.keys) {
         _pulses[jetIndex].restart();
       }
+      if (_pressedTogether) _middlePulse.restart();
     }
     // Box2D keeps the forces of a step that takes no time, so they would add
     // to those of the next frame.
@@ -187,9 +220,10 @@ class RingToyGame extends Forge2DGame {
     final hits = (world.contactEventsDispatcher as _RimHits).speeds;
     final tach = _tachLimiter.next(step, hits, params);
     if (tach != null) audio?.tach(tach);
-    for (final pulse in _pulses) {
+    for (final pulse in [..._pulses, _middlePulse]) {
       pulse.advance(step);
     }
+    _seconds += step;
     _countRings(step);
   }
 
@@ -242,21 +276,34 @@ class RingToyGame extends Forge2DGame {
   }
 
   void _applyJets() {
+    // Every jet that pushes now: its x, its pulse and its share of the push.
+    final jets = [
+      for (final (jet, pulse) in _pulses.indexed)
+        (params.jetXs[jet], pulse, 1.0),
+      if (params.middleJet)
+        (params.middleJetX, _middlePulse, params.middleJetStrength),
+    ];
     for (final ring in rings.where((ring) => ring.isMounted)) {
       final rims = ring.rims;
       final rimMass = ring.body.mass / rims.length;
       for (final rim in rims) {
-        var acceleration = 0.0;
-        for (final (jet, pulse) in _pulses.indexed) {
-          acceleration += pulse.accelerationAt(
+        var pushX = 0.0;
+        var pushY = 0.0;
+        for (final (jetX, pulse, share) in jets) {
+          final push = pulse.pushAt(
             x: rim.x,
             y: rim.y,
-            jetX: params.jetXs[jet],
+            jetX: jetX,
             params: params,
           );
+          pushX += share * push.x;
+          pushY += share * push.y;
         }
-        if (acceleration > 0) {
-          ring.body.applyForce(Vector2(0, -acceleration * rimMass), point: rim);
+        if (pushX != 0 || pushY != 0) {
+          ring.body.applyForce(
+            Vector2(pushX * rimMass, pushY * rimMass),
+            point: rim,
+          );
         }
       }
     }
@@ -302,7 +349,10 @@ class _ForceZoneOutlines extends Component {
     final top = floor - params.forceZoneRange;
     final mouth = forceZoneHalfWidth(0, params);
     final end = forceZoneHalfWidth(params.forceZoneRange, params);
-    for (final x in params.jetXs) {
+    for (final x in [
+      ...params.jetXs,
+      if (params.middleJet) params.middleJetX,
+    ]) {
       canvas.drawPath(
         Path()
           ..moveTo(x - mouth, floor)
