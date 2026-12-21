@@ -72,7 +72,7 @@ lib/
   services/
     audio.dart               Phát ba tiếng “bụp”, “tách”, “cạch”              (mốc 1)
     haptics.dart             Rung nhẹ và vừa qua kênh Kotlin; mạnh ở mốc 2    (mốc 1)
-    screen_awake.dart        Giữ màn hình sáng khi màn hình chơi đang mở       (mốc 1)
+    screen_awake.dart        Giữ màn hình sáng khi đang chơi, trừ lúc tạm dừng (mốc 1)
     storage.dart             Kỷ lục, cài đặt, quyền bản đầy đủ                (mốc 2)
     purchases.dart           Mua và khôi phục bản đầy đủ                      (mốc 3)
     ads.dart                 Banner, quảng cáo toàn màn hình, xin đồng ý      (mốc 3)
@@ -104,7 +104,7 @@ test/
   classic_mode_test.dart, clock_text_test.dart, storage_test.dart            (mốc 2)
 ```
 
-Trong mốc 1, `main.dart` mở thẳng `game_screen.dart`.
+Cho tới khi có màn hình chính, `main.dart` mở thẳng `game_screen.dart`, và nút Thoát của Tạm dừng rời app.
 
 ## Các phần và trách nhiệm
 
@@ -124,18 +124,19 @@ Trong mốc 1, `main.dart` mở thẳng `game_screen.dart`.
 
 Bảng dựng thanh trượt từ danh sách `tunables` và công tắc từ danh sách `toggles` của `PhysicsParams`. Thêm một thông số chỉnh được là thêm một trường và một dòng trong danh sách đó; code của bảng không đổi. Sau mỗi lần đổi, bảng báo cho màn hình chơi. Màn hình chơi đăng ký hoặc hủy đăng ký gia tốc kế theo công tắc nghiêng máy, và gọi `applyParams()` của lớp game để dời cọc tới vị trí mới, dựng lại đáy bể theo độ dốc và vị trí vòi mới, và đẩy trọng lực, lực cản, ma sát và độ nảy vào các thân đang có. Cọc giữ ma sát riêng của nó, không nhận ma sát của thanh trượt `friction`; đáy bể nhận ma sát của thanh trượt `floorFriction`. Lực của vòi đọc vị trí vòi và các thông số của nhịp bơm mỗi khung hình nên không cần bước này; đáy bể thì chỉ theo vị trí vòi mới sau `applyParams()`. JSON dùng tên thanh trượt làm khóa: tên trường, kèm chỉ số với phần tử của list. Cờ là hằng số lúc compile và chỉ `main.dart` nhắc tới `TuningPanel`, nên bản build không có cờ loại bỏ toàn bộ bảng. Bảng mở ra phủ nửa trên của bể, để nút bơm và các vòng ở đáy vẫn dùng được trong lúc chỉnh. Bản có cờ này còn vẽ viền vùng lực của các vòi lên trên bể, để thấy tác dụng của các thanh trượt `forceZone*`.
 
-**Chế độ chơi.** Mỗi chế độ nhận số vòng đang được tính từ lớp game và quyết định trạng thái ván: khi nào chạy đồng hồ, khi nào thắng, khi nào xáo lại. Chế độ không chạm vào vật lý, trừ ba việc:
+**Chế độ chơi.** Mỗi chế độ nhận số vòng đang được tính từ lớp game và quyết định trạng thái ván: khi nào chạy đồng hồ, khi nào thắng, khi nào xáo lại. Chế độ không chạm vào vật lý, trừ bốn việc:
 - Yêu cầu lớp game đặt lại vị trí các vòng. Thư giãn tự xáo lại vòng. Khi chơi lại, lớp game tự đặt lại vòng rồi mới đưa chế độ về Sẵn sàng.
 - Báo cho lớp game khi ván đang ở trạng thái Sẵn sàng hoặc Hoàn thành. Lớp game khi đó giữ trọng lực hướng xuống đáy bể.
 - Báo cho lớp game khi ván đã Hoàn thành. Lớp game khi đó bỏ qua nút bơm, và các vòi thôi đẩy.
+- Báo cho lớp game khi ván đang Tạm dừng. Lớp game khi đó bỏ qua nút bơm và bỏ trọn mỗi khung hình: vật lý, nhịp bơm, bọt nước và đồng hồ đứng yên.
 
 Cách nối chế độ với lớp game:
 - Chế độ không phụ thuộc Flame, Forge2D hay cảm biến; nó chỉ dùng `ValueNotifier` của `package:flutter/foundation.dart`.
 - Lớp game nhận chế độ qua constructor.
 - Mỗi khung hình, sau khi đếm vòng, lớp game gọi `update` của chế độ với bước thời gian và số vòng được tính.
-- Mỗi lần nút bơm được bấm xuống, lớp game hỏi chế độ có bỏ qua nút bơm không. Nếu không, nó gọi `pumped` rồi phát nhịp bơm. Ở Hoàn thành, lần bấm không sinh ra nhịp bơm, tiếng hay rung, và nhịp đang đẩy dở cũng thôi tác dụng.
+- Mỗi lần nút bơm được bấm xuống, lớp game hỏi chế độ có bỏ qua nút bơm không. Nếu không, nó gọi `pumped` rồi phát nhịp bơm. Ở Hoàn thành và Tạm dừng, lần bấm không sinh ra nhịp bơm, tiếng hay rung. Ở Hoàn thành, nhịp đang đẩy dở cũng thôi tác dụng; ở Tạm dừng, nó đứng yên cùng ván và đẩy nốt khi ván tiếp tục.
 - Không truyền chế độ thì không có luật ván: nghiêng máy và nút bơm luôn có tác dụng, như trong các test vật lý.
-- `game_mode.dart` giữ phần chung của cả ba chế độ: trạng thái ván, việc mở ván ở lần bơm đầu, việc giữ trọng lực hướng xuống, việc bỏ qua nút bơm ở Hoàn thành, và việc về Sẵn sàng khi chơi lại. Chuyển sang Tạm dừng thuộc ticket tạm dừng của mốc 2.
+- `game_mode.dart` giữ phần chung của cả ba chế độ: trạng thái ván, việc mở ván ở lần bơm đầu, việc giữ trọng lực hướng xuống, việc bỏ qua nút bơm ở Hoàn thành và Tạm dừng, việc tạm dừng và tiếp tục, và việc về Sẵn sàng khi chơi lại. `pause()` nhớ trạng thái đang có rồi chuyển sang Tạm dừng; `resume()` trả ván về đúng trạng thái đó.
 - `classic_mode.dart` thêm đồng hồ và luật thắng. Đồng hồ cộng dồn các bước vật lý đã bị chặn ở 1/30 giây, tức thời gian mà vật lý thực sự chạy; game dừng thì đồng hồ đứng yên, và một khung hình bị khựng không làm người chơi mất thời gian. Đồng hồ giữ thời gian tới micro giây. HUD cắt xuống phần mười giây. Kỷ lục lưu theo mili giây, ở khóa `best_time_classic_ms` của bảng dưới.
 - Chơi lại là `restart()` của lớp game: lớp game rải lại các vòng rồi đưa chế độ về Sẵn sàng.
 
@@ -187,10 +188,11 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 
 ## Vòng đời app
 
-- App vào nền: tạm dừng ván, dừng vật lý, hủy đăng ký gia tốc kế, dừng âm thanh.
-- App quay lại: giữ trạng thái Tạm dừng cho đến khi người chơi bấm tiếp tục; đăng ký lại gia tốc kế.
-- Màn hình chơi giữ màn hình sáng suốt lúc mở, không phụ thuộc cài đặt nghiêng máy, vì gia tốc kế không tính là thao tác chạm. Khi app vào nền, vật lý tự dừng nhờ `FlameGame.pauseWhenBackgrounded`.
-- Gia tốc kế chỉ được đăng ký khi màn hình chơi đang mở và cài đặt nghiêng máy đang bật.
+- App mất focus khi ván đang chơi: vào nền, kéo thanh thông báo xuống, hoặc cửa sổ khác được focus khi chia đôi màn hình. Ván chuyển sang Tạm dừng và màn hình chơi mở hộp thoại Tạm dừng. Ván ở trạng thái khác thì không đổi.
+- App vào nền: hủy đăng ký gia tốc kế, dừng âm thanh.
+- App quay lại: ván giữ trạng thái Tạm dừng cho đến khi người chơi bấm Tiếp tục; gia tốc kế được đăng ký lại khi ván rời Tạm dừng.
+- Màn hình chơi giữ màn hình sáng suốt lúc mở, trừ khi ván đang Tạm dừng, và không phụ thuộc cài đặt nghiêng máy, vì gia tốc kế không tính là thao tác chạm. Khi app vào nền, vật lý tự dừng nhờ `FlameGame.pauseWhenBackgrounded`.
+- Gia tốc kế chỉ được đăng ký khi màn hình chơi đang mở, cài đặt nghiêng máy đang bật và ván không ở Tạm dừng.
 - Máy không có gia tốc kế: cài đặt nghiêng máy tự tắt, trọng lực cố định hướng xuống đáy bể.
 
 ## Hiệu năng

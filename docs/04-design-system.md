@@ -143,7 +143,7 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | Đổ bóng | `shadow.sm`: lệch xuống 2, nhòe 4, `ink.900` 20% · `shadow.md`: lệch xuống 4, nhòe 12, `ink.900` 25% |
 | Độ dày nút | `depth.pump` = 6, `depth.pumpPressed` = 1, `depth.button` = 4 |
 | Kích thước component | `size.button` = 52, `size.icon` = 24, `size.switchWidth` = 56, `size.switchHeight` = 32, `size.dialogMaxWidth` = 360 |
-| Độ đục | `opacity.disabled` = 0,4 |
+| Độ đục | `opacity.disabled` = 0,4, `opacity.pumpPaused` = 0,5 |
 | Vùng chạm | `touch.min` = 48, `touch.pump` = 88 |
 | Bố cục màn hình chơi | `layout.hudHeight` = 56, `layout.pumpZoneHeight` = 136, `layout.tankMaxWidth` = 480, theo [05-screens.md](05-screens.md) |
 
@@ -201,7 +201,7 @@ Hình tròn, đường kính `touch.pump`. Mặt nút màu `color.pump.base` the
 | --- | --- |
 | Bình thường | Mặt nút nổi cao `depth.pump` |
 | Đang bấm | Mặt nút lún xuống còn `depth.pumpPressed`, màu chuyển sang `color.pump.shade`, trong `motion.press` |
-| Tạm dừng | Độ đục 50%, không nhận chạm |
+| Tạm dừng | Độ đục `opacity.pumpPaused`, không nhận chạm |
 
 Nút bơm không có chữ. Nhãn cho trình đọc màn hình là “Bơm trái” và “Bơm phải”. Một lần chạm của trình đọc màn hình là một nhịp bơm.
 

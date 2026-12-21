@@ -16,8 +16,25 @@ abstract class GameMode {
       state.value == RoundState.ready || state.value == RoundState.finished;
 
   /// Once the round is won the jets no longer push, so that no ring is blown
-  /// off its peg.
-  bool get ignoresPumps => state.value == RoundState.finished;
+  /// off its peg. A paused round takes no pump either.
+  bool get ignoresPumps => state.value == RoundState.finished || isPaused;
+
+  /// The game stands still, the bubbles and the pulses included.
+  bool get isPaused => state.value == RoundState.paused;
+
+  var _beforePause = RoundState.ready;
+
+  /// The round stands still, from whatever state it is in, until [resume].
+  void pause() {
+    if (isPaused) return;
+    _beforePause = state.value;
+    state.value = RoundState.paused;
+  }
+
+  /// The round goes back to the state it was paused in.
+  void resume() {
+    if (isPaused) state.value = _beforePause;
+  }
 
   /// A pump button went down: the first one starts the round.
   void pumped() {

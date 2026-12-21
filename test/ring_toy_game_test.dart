@@ -1604,5 +1604,42 @@ void main() {
       expect(game.countedRings.value, 0);
       expect(pegsThrough(game.rings.single), isEmpty);
     });
+
+    testWidgets('that is paused stands still and ignores the pump buttons, '
+        'and once resumed the pulse pushes on', (tester) async {
+      final audio = FakeAudio();
+      final mode = ClassicMode();
+      final game = await startGame(
+        tester,
+        audio: audio,
+        rings: [onJet],
+        mode: mode,
+      );
+      game
+        ..pump(0)
+        ..releasePump(0);
+      run(game, 0.1);
+      final ring = game.rings.single;
+      final position = ring.body.position.clone();
+      final bubbles = [...game.bubbles.positions];
+      final clock = mode.clock.value;
+      audio.played.clear();
+
+      mode.pause();
+      game.setAccelerometer((x: g, y: 0));
+      game
+        ..pump(1)
+        ..releasePump(1);
+      run(game, 2);
+
+      expect(ring.body.position, position);
+      expect(game.bubbles.positions, bubbles);
+      expect(mode.clock.value, clock);
+      expect(audio.played, isEmpty);
+
+      mode.resume();
+      run(game, 0.1);
+      expect(ring.body.position.y, lessThan(position.y));
+    });
   });
 }

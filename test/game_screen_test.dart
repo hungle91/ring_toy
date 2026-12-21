@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flame/game.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/game/physics_params.dart';
@@ -30,6 +31,39 @@ Future<RingToyGame> pumpScreen(WidgetTester tester, GameScreen screen) async {
       .game!;
   await pumpUntilLoaded(tester, game);
   return game;
+}
+
+/// The time on the HUD clock.
+String clock(WidgetTester tester) =>
+    tester.widget<Text>(find.textContaining(RegExp(r'^\d+:\d\d,\d$'))).data!;
+
+Future<void> playFor(WidgetTester tester, int frames) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(frame);
+  }
+}
+
+Future<void> openPause(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('Tạm dừng'));
+  await tester.pump();
+  await tester.pump(AppMotion.base);
+}
+
+Future<void> choose(WidgetTester tester, String button) async {
+  await tester.tap(find.text(button));
+  await tester.pump();
+  await tester.pump(AppMotion.base);
+  // The route goes in the frame after its exit transition ends.
+  await tester.pump(frame);
+}
+
+/// Presses the back button of Android, and waits out the dialog transition
+/// that it starts.
+Future<void> pressBack(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pump();
+  await tester.pump(AppMotion.base);
+  await tester.pump(frame);
 }
 
 void main() {
@@ -78,7 +112,7 @@ void main() {
   });
 
   testWidgets('the hint shows while the round is ready, fades at the first '
-      'pump and comes back with Chơi lại', (tester) async {
+      'pump and comes back with Chơi lại of Tạm dừng', (tester) async {
     const hint = 'Bấm để bơm · Nghiêng để vòng trôi';
     final accelerometer = StreamController<Xy>.broadcast();
     addTearDown(accelerometer.close);
@@ -95,8 +129,8 @@ void main() {
     await tester.pump(AppMotion.base);
     expect(find.semantics.byLabel(hint), findsNothing);
 
-    await tester.tap(find.text('Chơi lại'));
-    await tester.pump();
+    await openPause(tester);
+    await choose(tester, 'Chơi lại');
     expect(find.semantics.byLabel(hint), findsOneWidget);
   });
 
@@ -133,7 +167,7 @@ void main() {
     expect(find.semantics.byLabel(hint), findsOneWidget);
   });
 
-  testWidgets('the open tuning panel leaves the pump and reset buttons in '
+  testWidgets('the open tuning panel leaves the pump and pause buttons in '
       'reach', (tester) async {
     final params = PhysicsParams();
     await pumpScreen(
@@ -151,7 +185,7 @@ void main() {
     expect(find.byType(Slider), findsWidgets);
     expect(find.bySemanticsLabel('Bơm trái').hitTestable(), findsOneWidget);
     expect(find.bySemanticsLabel('Bơm phải').hitTestable(), findsOneWidget);
-    expect(find.text('Chơi lại').hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Tạm dừng').hitTestable(), findsOneWidget);
   });
 
   testWidgets('the position sliders of the tuning panel move a jet and a peg '
@@ -225,8 +259,8 @@ void main() {
     expect(ring.body.position.y, closeTo(restingY, 0.05));
   });
 
-  testWidgets('Chơi lại scatters the rings again and sets the clock back to '
-      'zero until the next first pump', (tester) async {
+  testWidgets('Chơi lại of Tạm dừng scatters the rings again and sets the '
+      'clock back to zero until the next first pump', (tester) async {
     final game = await pumpScreen(tester, GameScreen(params: PhysicsParams()));
     List<double> xs() => [for (final ring in game.rings) ring.body.position.x];
     await tester.tap(find.bySemanticsLabel('Bơm trái'));
@@ -235,10 +269,9 @@ void main() {
     }
     final before = xs();
 
-    await tester.tap(find.text('Chơi lại'));
-    for (var i = 0; i < 30; i++) {
-      await tester.pump(frame);
-    }
+    await openPause(tester);
+    await choose(tester, 'Chơi lại');
+    await playFor(tester, 30);
 
     expect(xs(), isNot(before));
     expect(find.text('0:00,0'), findsOneWidget);
@@ -340,6 +373,100 @@ void main() {
     expect(ring.body.position.y, closeTo(restingY, 0.05));
   });
 
+  group('Tạm dừng', () {
+    testWidgets('opens from the pause button over a round that stands still '
+        'until Tiếp tục, and a tap beside it does not close it', (
+      tester,
+    ) async {
+      await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+      await tester.tap(find.bySemanticsLabel('Bơm trái'));
+      await playFor(tester, 60);
+
+      await openPause(tester);
+      final pausedAt = clock(tester);
+      expect(find.text('Tiếp tục'), findsOneWidget);
+      expect(find.text('Chơi lại'), findsOneWidget);
+      expect(find.text('Thoát'), findsOneWidget);
+
+      await tester.tapAt(const Offset(10, 10));
+      await playFor(tester, 60);
+      expect(find.text('Tiếp tục'), findsOneWidget);
+      expect(clock(tester), pausedAt);
+
+      await choose(tester, 'Tiếp tục');
+      expect(find.text('Tiếp tục'), findsNothing);
+      await playFor(tester, 60);
+      expect(clock(tester), isNot(pausedAt));
+    });
+
+    testWidgets('dims the pump buttons and lets no touch reach them', (
+      tester,
+    ) async {
+      await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+      // The modal barrier hides the page from the semantics tree, so the
+      // buttons are found by their widget.
+      final leftPump = find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics && widget.properties.label == 'Bơm trái',
+      );
+      double opacity() => tester
+          .widget<Opacity>(
+            find.ancestor(of: leftPump, matching: find.byType(Opacity)).first,
+          )
+          .opacity;
+      bool ignored() => tester
+          .widget<IgnorePointer>(
+            find
+                .ancestor(of: leftPump, matching: find.byType(IgnorePointer))
+                .first,
+          )
+          .ignoring;
+
+      await openPause(tester);
+      expect(opacity(), AppOpacity.pumpPaused);
+      expect(ignored(), isTrue);
+
+      await choose(tester, 'Tiếp tục');
+      expect(opacity(), 1);
+      expect(ignored(), isFalse);
+    });
+
+    testWidgets('Thoát leaves the app, while the play screen is its only '
+        'page', (tester) async {
+      final calls = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        calls.add(call.method);
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+
+      await openPause(tester);
+      await choose(tester, 'Thoát');
+
+      expect(calls, contains('SystemNavigator.pop'));
+    });
+
+    testWidgets('opens from the back button of Android, which then resumes '
+        'the round', (tester) async {
+      await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+      await tester.tap(find.bySemanticsLabel('Bơm trái'));
+      await playFor(tester, 60);
+
+      await pressBack(tester);
+      final pausedAt = clock(tester);
+      expect(find.text('Tiếp tục'), findsOneWidget);
+
+      await pressBack(tester);
+      expect(find.text('Tiếp tục'), findsNothing);
+      await playFor(tester, 60);
+      expect(clock(tester), isNot(pausedAt));
+    });
+  });
+
   // The app passes through every state on its way to the background and
   // back.
   const toBackground = [
@@ -373,6 +500,22 @@ void main() {
     expect(screenAwake.kept, isFalse);
   });
 
+  testWidgets('lets the screen turn off while the round is paused', (
+    tester,
+  ) async {
+    final screenAwake = FakeScreenAwake();
+    await pumpScreen(
+      tester,
+      GameScreen(params: PhysicsParams(), screenAwake: screenAwake),
+    );
+
+    await openPause(tester);
+    expect(screenAwake.kept, isFalse);
+
+    await choose(tester, 'Tiếp tục');
+    expect(screenAwake.kept, isTrue);
+  });
+
   testWidgets('the rings stand still while the app is in the background and '
       'do not jump when it comes back', (tester) async {
     addTearDown(
@@ -402,6 +545,67 @@ void main() {
     await pass(tester, toForeground);
     await tester.pump(frame);
     expect((ring.body.position - before).length, lessThan(0.5));
+  });
+
+  testWidgets('a played round that goes to the background is under Tạm dừng '
+      'when the app comes back, with the clock where it was', (tester) async {
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await pass(tester, [AppLifecycleState.resumed]);
+    await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    await playFor(tester, 60);
+    final before = clock(tester);
+
+    await pass(tester, toBackground);
+    await tester.pump(const Duration(seconds: 10));
+    await pass(tester, toForeground);
+    await tester.pump(AppMotion.base);
+    await playFor(tester, 60);
+
+    expect(find.text('Tiếp tục'), findsOneWidget);
+    expect(clock(tester), before);
+  });
+
+  testWidgets('a played round is paused as soon as the app loses the focus, '
+      'as under the notification shade', (tester) async {
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await pass(tester, [AppLifecycleState.resumed]);
+    await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    await playFor(tester, 10);
+
+    await pass(tester, [AppLifecycleState.inactive]);
+    await tester.pump(AppMotion.base);
+    await pass(tester, [AppLifecycleState.resumed]);
+
+    expect(find.text('Tiếp tục'), findsOneWidget);
+  });
+
+  testWidgets('a round that is ready stays ready while the app loses focus', (
+    tester,
+  ) async {
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await pass(tester, [AppLifecycleState.resumed]);
+    await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+
+    await pass(tester, [AppLifecycleState.inactive]);
+    await tester.pump(AppMotion.base);
+    await pass(tester, [AppLifecycleState.resumed]);
+
+    expect(find.text('Tiếp tục'), findsNothing);
+    expect(find.semantics.byLabel('Bấm để bơm'), findsOneWidget);
   });
 
   group('the accelerometer', () {
@@ -435,8 +639,8 @@ void main() {
       expect(game.world.gravity.y, closeTo(0, 0.01));
     });
 
-    testWidgets('is let go while the app is in the background and listened '
-        'to again when the app comes back', (tester) async {
+    testWidgets('is let go while the app is in the background and the round '
+        'is paused, and listened to again at Tiếp tục', (tester) async {
       addTearDown(
         () => tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
@@ -459,10 +663,34 @@ void main() {
       expect(accelerometer.hasListener, isFalse);
 
       await pass(tester, toForeground);
+      await tester.pump(AppMotion.base);
+      expect(accelerometer.hasListener, isFalse);
+
+      await choose(tester, 'Tiếp tục');
       expect(accelerometer.hasListener, isTrue);
       // The reading from before the pause is forgotten.
       await tester.pump(frame);
       expect(game.world.gravity, Vector2(0, params.gravity));
+    });
+
+    testWidgets('is let go while the pause button holds the round', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        GameScreen(
+          params: PhysicsParams(),
+          accelerometer: accelerometer.stream,
+        ),
+      );
+      await startRound(tester);
+      await tester.pump(frame);
+
+      await openPause(tester);
+      expect(accelerometer.hasListener, isFalse);
+
+      await choose(tester, 'Tiếp tục');
+      expect(accelerometer.hasListener, isTrue);
     });
 
     testWidgets('is let go when the screen closes', (tester) async {

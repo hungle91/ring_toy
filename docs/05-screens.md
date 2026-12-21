@@ -12,7 +12,7 @@ Mốc 1 chỉ có màn hình chơi. Các màn hình còn lại thuộc mốc 2; 
 | --- | --- | --- | --- |
 | 1 | Màn hình chính | Trang | Mở app |
 | 2 | Màn hình chơi | Trang | Thẻ chế độ ở màn hình chính |
-| 3 | Tạm dừng | Hộp thoại trên màn hình chơi | Nút tạm dừng, hoặc app quay lại từ nền |
+| 3 | Tạm dừng | Hộp thoại trên màn hình chơi | Nút tạm dừng, nút quay lại của Android, hoặc app mất focus giữa ván |
 | 4 | Kết quả | Hộp thoại trên màn hình chơi | Thắng ván ở Cổ điển hoặc Xếp màu |
 | 5 | Cài đặt | Trang | Nút bánh răng ở màn hình chính |
 | 6 | Bản đầy đủ | Hộp thoại | Thẻ Xếp màu bị khóa, hoặc nút “Mở bản đầy đủ” |
@@ -113,7 +113,7 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
         └────────────────────┘
 ```
 
-- “Tiếp tục” là nút chính; hai nút còn lại là nút phụ.
+- “Tiếp tục” là nút chính; hai nút còn lại là nút phụ. “Tiếp tục” trả ván về đúng trạng thái trước khi tạm dừng.
 - “Chơi lại” đưa ván về trạng thái Sẵn sàng. “Thoát” về màn hình chính. Cả hai đều bỏ ván hiện tại mà không hỏi lại, vì một ván ngắn.
 - Bấm ra ngoài hộp thoại không đóng hộp thoại.
 
@@ -204,7 +204,7 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 | Quảng cáo không tải được | Ô quảng cáo biến mất, bố cục không nhảy. Quảng cáo toàn màn hình bị bỏ qua, người chơi đi tiếp ngay. |
 | Máy không có gia tốc kế | Cài đặt nghiêng máy tự tắt và dòng “Nghiêng máy” bị vô hiệu. |
 | Lần mở đầu tiên | Biểu mẫu đồng ý quảng cáo hiện trước màn hình chính, nếu vùng của người chơi yêu cầu. |
-| App vào nền giữa ván | Khi quay lại, hộp thoại Tạm dừng đang mở. |
+| App mất focus giữa ván (vào nền, kéo thanh thông báo xuống) | Ván chuyển sang Tạm dừng. Khi quay lại, hộp thoại Tạm dừng đang mở. |
 
 ## Tablet và màn hình rộng
 
