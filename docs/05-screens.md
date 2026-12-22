@@ -66,7 +66,7 @@ Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở 
 └──────────────────────────────┘
 ```
 
-- Nền là ảnh làm bằng Asset House, đặt trên màu `color.surface`. Ảnh phải đủ nhạt để tên game và chữ trên thẻ vẫn đạt độ tương phản 4,5 lần. Tên game dùng `text.title`.
+- Nền là ảnh làm bằng Asset House, đặt trên màu `color.water.top`; xem mục “Nền màn hình chính” của [04-design-system.md](04-design-system.md). Ảnh phải đủ nhạt để tên game và nút bánh răng đạt độ tương phản 4,5 lần; chữ trên thẻ nằm trên nền thẻ. Tên game dùng `text.title`.
 - Nút bánh răng ở góc trên bên phải của phần nội dung. Tên game và ba thẻ là một nhóm nằm giữa phần còn lại, cách nhau `space.6`; màn hình quá thấp thì nhóm này cuộn được.
 - Ba thẻ chế độ xếp dọc, cách nhau `space.3`.
 - Dòng phụ của Cổ điển và Xếp màu hiện kỷ lục. Chưa có kỷ lục thì hiện “Chưa có kỷ lục”.

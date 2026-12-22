@@ -6,9 +6,10 @@ import 'pressable.dart';
 enum _Kind { primary, secondary }
 
 /// The primary button sits on a wall and sinks into it when pressed; the
-/// secondary one is an outline that fills with a tint. Both take the height of
-/// the wall, so that they line up side by side. A screen has at most one
-/// primary button. A null [onPressed] disables the button.
+/// secondary one is an outline filled with the surface color, so that its label
+/// stands out on a picture too, and takes a tint when pressed. Both take the
+/// height of the wall, so that they line up side by side. A screen has at most
+/// one primary button. A null [onPressed] disables the button.
 class AppButton extends StatelessWidget {
   const AppButton.primary({
     super.key,
@@ -35,7 +36,7 @@ class AppButton extends StatelessWidget {
         color: primary ? AppColors.textOnAction : AppColors.action,
       ),
     );
-    final clear = AppColors.action.withValues(alpha: 0);
+    final tinted = Color.alphaBlend(AppColors.actionTint, AppColors.surface);
     final shape = BorderRadius.circular(AppRadius.pill);
     return Pressable(
       onPressed: onPressed,
@@ -73,7 +74,7 @@ class AppButton extends StatelessWidget {
                             AppColors.actionPressed,
                             t,
                           )
-                        : Color.lerp(clear, AppColors.actionTint, t),
+                        : Color.lerp(AppColors.surface, tinted, t),
                     borderRadius: shape,
                     border: primary
                         ? null

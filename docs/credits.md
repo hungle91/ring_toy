@@ -36,6 +36,42 @@ Các bước xử lý:
    - Từ 36 trở vào: bóng đổ mềm rộng khoảng 10 lên thân vỏ, nhạt dần rồi hết trước vùng nút bơm. Thân vỏ sáng thêm về góc trên bên trái và đậm thêm về góc dưới bên phải.
 6. Lưu WebP, chất lượng 95.
 
+### Màn hình chính (22/12/2026)
+
+Project `ring_toy`, canvas `home_background` và `mode_cards` của Asset House. Tổng cộng 11 ảnh; bốn ảnh vào app. Mọi ảnh, trừ bản sửa của Xếp màu, lấy ảnh concept cuối cùng của vỏ máy làm ảnh tham chiếu.
+
+**`home_background.webp`**: 3 ảnh, 9:16, 2K (1530 × 2720), chỉ khác nhau ở câu tả vòng và bọt nước. Ảnh thứ ba (`51a7e2b041ee588ba7e72e196c5e7487`) được chọn. Prompt:
+
+> Calm, very light background picture for the home screen of a mobile game, a tall frame filled to all four edges with the clear water of the toy in the reference image, as if the camera were inside the tank. No device body, no window, no frame, no rim, no pegs, no buttons, no water surface line. The water is a smooth soft gradient, very pale blue at the top (#DDF7FF) and light blue at the bottom (#9FDDF6), with soft light from the top left. One large soft plastic ring in coral floats tilted in the top fifth, left of the center, and one large yellow ring in the bottom fifth, right of the center, both strongly out of focus. Around each a loose group of round air bubbles in different sizes. The whole middle of the picture, from one quarter of the height down to three quarters, is completely empty smooth water, because a title and cards are placed on it. Nothing touches or comes near the left and right edges. Everything is pale, low in contrast and slightly out of focus, like a quiet backdrop, never competing with text. Same glossy plastic, colors and light as the reference image. Polished clean 3D render. No text, no letters, no numbers, no logo, no brand, no characters.
+
+Các bước xử lý:
+
+1. Thu về 1152 × 2048.
+2. Làm mịn phần nước trơn bằng Gaussian blur, sigma 24, rồi thêm nhiễu nửa mức màu, để nước không lốm đốm khi nén. Vòng và bọt nước giữ nguyên, qua một mặt nạ lấy những chỗ lệch hơn 7 mức so với bản đã làm mịn.
+3. Lưu WebP, chất lượng 95.
+
+**`mode_classic.webp`**: 3 ảnh, 1:1, 1K (1024 × 1024), chỉ khác nhau ở góc nhìn. Ảnh thứ hai (`e93f67d4e64550e481da7e3ce494b08b`) được chọn. Prompt:
+
+> Square picture for a small button of a mobile game: a close view straight into the water tank of the toy in the reference image. Only water and objects fill the whole square to its edges: no device body, no window frame, no rim, no border, no buttons, no rounded corners. One single slim cream peg (#FFF8EC) with a round ball on top stands in the middle, and five flat rings are stacked on it one on top of the other, from the foot up to just under the ball, in strictly alternating colors: coral, yellow, coral, yellow, coral. The peg passes through the hole of every ring. Seen straight from the front, almost level, so that the rings make a neat tidy tower. The rings are chunky glossy plastic with a clear round hole, exactly the coral red (#FF5A5F) and sunny yellow (#FFC83D) of the reference, each with a darker shade on its lower right side so that neighbours stay apart. Behind them plain clear blue water, light at the top (#BFEFFF) and deeper blue at the bottom (#4FB8E8), smooth and uncluttered. Soft light from the top left with one bright soft highlight on each object. The subject is large and centered, fills most of the square, and has a bold simple silhouette that is still clear when the picture is shown at the size of a thumbnail. Polished 3D toy render, same materials and light as the reference image, bright and cheerful. No text, no letters, no numbers, no logo, no brand, no characters, not a copy of any existing product.
+
+**`mode_relax.webp`** và **`mode_color.webp`**: mỗi hình 2 ảnh, 1:1, 1K, với ảnh Cổ điển đã chọn làm ảnh tham chiếu thứ hai. Được chọn: Thư giãn `f4673f783a5d567492777d3632fb0442`, Xếp màu `6133554785125c03b9ab12003845349a`. Prompt chung:
+
+> Square picture for a small button of a mobile game, the next one of a set. The second reference image is the first picture of the set: use exactly the same water background, plastic, ring thickness, peg, colors, light and camera height. The first reference image shows the whole toy. Only water and objects fill the whole square to its edges: no device body, no window frame, no rim, no border, no buttons, no rounded corners. <vật thể> Plain clear blue water behind, light at the top (#BFEFFF) and deeper blue at the bottom (#4FB8E8), smooth and uncluttered. Soft light from the top left with one bright soft highlight on each object. The subject is very large, centered, reaches close to the edges of the square, and has a bold simple silhouette that is still clear when the picture is shown at the size of a thumbnail. Polished 3D toy render, bright and cheerful. No text, no letters, no numbers, no logo, no brand, no characters, not a copy of any existing product.
+
+Vật thể của Thư giãn:
+
+> One single sunny yellow (#FFC83D) plastic ring drifts weightless in the middle of the water, tilted toward the viewer so that its round hole is wide open. It touches nothing and casts no shadow. Five clear round air bubbles of different sizes, large enough to see, rise calmly around it. No peg, no other ring, no floor.
+
+Vật thể của Xếp màu:
+
+> Two identical slim cream pegs with a round ball on top stand side by side, close together. On the left peg four coral red (#FF5A5F) rings are stacked, only coral ones. On the right peg four sunny yellow (#FFC83D) rings are stacked, only yellow ones. The rings of a peg rest directly on each other with no gaps, from the foot of the peg up, and both stacks have the same height. The two stacks do not touch. No bubbles.
+
+Hình Xếp màu đó có cọc màu kem, trong khi ở chế độ này game vẽ mỗi cọc theo màu nhóm của nó. Bản vào app (`f8edcb8d98225a809eee0a28700552a2`) sửa từ chính hình đó, với prompt:
+
+> Edit the image. Change only the color of the two pegs. The left peg, its round ball and its stem, becomes glossy coral red plastic (#FF5A5F), the same material as the rings on it. The right peg, its round ball and its stem, becomes glossy sunny yellow plastic (#FFC83D), the same material as the rings on it. Each peg keeps its shape, its soft highlight at the top left and a darker shade on its right side, and stays clearly apart from the ring around it. Keep everything else of the image exactly the same: the rings, their number and places, the water, the shadow, the light and the framing. No text, no logo, no brand.
+
+Các bước xử lý của ba hình: cắt một ô vuông 860 × 860 quanh vật thể, từ điểm (81, 129) ở Cổ điển và Xếp màu, từ điểm (82, 88) ở Thư giãn; thu về 224 × 224; lưu WebP, chất lượng 95.
+
 ## Âm thanh (`assets/audio/`)
 
 Lấy từ Freesound ngày 2026-12-20, riêng âm của `win.wav` và `chime.wav` ngày 2026-12-22. Mọi âm nguồn đều là CC0 1.0 (tuyên bố trao vào phạm vi công cộng, https://creativecommons.org/publicdomain/zero/1.0/): giấy phép ghi trên trang của từng âm đã được kiểm tra vào ngày đó. CC0 không đòi ghi tên tác giả, nhưng nguồn vẫn được ghi ở đây.

@@ -74,7 +74,7 @@ void main() {
       expect(_faceTop(tester), 0);
     });
 
-    testWidgets('the secondary button is an outline that fills with a tint', (
+    testWidgets('the secondary button is an outline that takes a tint', (
       tester,
     ) async {
       await _pump(
@@ -83,7 +83,7 @@ void main() {
       );
       final face = tester.widget<Container>(find.byType(Container).last);
       final decoration = face.decoration! as BoxDecoration;
-      expect(decoration.color!.a, 0);
+      expect(decoration.color, AppColors.surface);
       expect(
         decoration.border,
         Border.all(color: AppColors.action, width: AppStroke.outline),
@@ -99,7 +99,10 @@ void main() {
       await tester.pump();
       await tester.pump(AppMotion.press);
 
-      expect(_faceColor(tester), AppColors.actionTint);
+      expect(
+        _faceColor(tester),
+        Color.alphaBlend(AppColors.actionTint, AppColors.surface),
+      );
       expect(_faceTop(tester), 0);
       await finger.up();
     });

@@ -30,6 +30,8 @@ class HomeScreen extends StatefulWidget {
   /// Holds the best times. Without it the cards show none.
   final Storage? storage;
 
+  static const background = AssetImage('assets/images/home_background.webp');
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -52,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _recordedCard(
+    String picture,
     String name,
     RecordedMode recorded,
     GameMode Function() newMode,
@@ -59,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final l10n = AppLocalizations.of(context);
     final best = widget.storage?.bestTime(recorded);
     return ModeCard(
+      picture: AssetImage(picture),
       name: name,
       detail: best == null
           ? l10n.noBestTime
@@ -72,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppPage(
+      background: HomeScreen.background,
       child: Column(
         children: [
           Align(
@@ -108,18 +113,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: AppSpace.s6),
                     _recordedCard(
+                      'assets/images/mode_classic.webp',
                       l10n.modeClassic,
                       RecordedMode.classic,
                       ClassicMode.new,
                     ),
                     const SizedBox(height: AppSpace.s3),
                     ModeCard(
+                      picture: const AssetImage(
+                        'assets/images/mode_relax.webp',
+                      ),
                       name: l10n.modeRelax,
                       detail: l10n.modeRelaxHint,
                       onPressed: () => _play(RelaxMode()),
                     ),
                     const SizedBox(height: AppSpace.s3),
                     _recordedCard(
+                      'assets/images/mode_color.webp',
                       l10n.modeColor,
                       RecordedMode.color,
                       ColorMode.new,
@@ -139,12 +149,14 @@ class _HomeScreenState extends State<HomeScreen> {
 class ModeCard extends StatelessWidget {
   const ModeCard({
     super.key,
+    required this.picture,
     required this.name,
     required this.detail,
     this.detailLabel,
     required this.onPressed,
   });
 
+  final ImageProvider picture;
   final String name;
 
   /// The line under the name, read out as [detailLabel] if given.
@@ -167,13 +179,14 @@ class ModeCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // The place of the picture of the mode (#34).
             SizedBox.square(
               dimension: AppSize.modePicture,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: AppColors.actionTint,
+                  // Seen only until the picture is decoded.
+                  color: AppColors.waterTop,
                   borderRadius: BorderRadius.circular(AppRadius.md),
+                  image: DecorationImage(image: picture, fit: BoxFit.cover),
                 ),
               ),
             ),

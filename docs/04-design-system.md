@@ -57,7 +57,7 @@ Trong code, token gốc là hằng private của file token. Token ngữ nghĩa 
 | `color.shell.highlight` | `teal.200` | Vệt sáng trên vỏ máy |
 | `color.shell.shade` | `teal.700` | Cạnh tối của vỏ máy |
 | `color.shell.edge` | `teal.900` | Viền ngoài vỏ máy, khung cửa sổ bể |
-| `color.water.top` | `water.200` | Đầu trên của gradient nước |
+| `color.water.top` | `water.200` | Đầu trên của gradient nước; màu nằm dưới ảnh nền và ba hình minh họa của màn hình chính trong lúc ảnh chưa giải mã xong |
 | `color.water.bottom` | `water.500` | Đầu dưới của gradient nước |
 | `color.water.band` | `white`, độ đục 10% | Dải sáng trôi trong nước |
 | `color.tank.floor` | `water.700` | Đáy bể dốc |
@@ -72,13 +72,13 @@ Trong code, token gốc là hằng private của file token. Token ngữ nghĩa 
 | `color.peg.neutral` | `cream` | Cọc ở Cổ điển và Thư giãn |
 | `color.pump.base` | `orange.500` | Mặt nút bơm |
 | `color.pump.shade` | `orange.700` | Thành nút bơm, và mặt nút khi đang bấm |
-| `color.surface` | `cream` | Nền hộp thoại và thẻ; màu nằm dưới ảnh nền của màn hình chính |
+| `color.surface` | `cream` | Nền hộp thoại, thẻ, nút phụ và các trang không có ảnh nền |
 | `color.text.primary` | `ink.900` | Chữ chính |
 | `color.text.secondary` | `ink.600` | Chữ phụ |
 | `color.text.onAction` | `white` | Chữ trên nút chính |
 | `color.action` | `teal.700` | Nền nút chính, công tắc đang bật |
 | `color.action.pressed` | `teal.900` | Nền nút chính khi đang bấm |
-| `color.action.tint` | `color.action`, độ đục 10% | Nền nút phụ, nút biểu tượng và thẻ chế độ khi đang bấm, ô hình của thẻ khi chưa có ảnh, vòng sáng quanh núm công tắc khi đang bấm |
+| `color.action.tint` | `color.action`, độ đục 10% | Nền nút phụ, nút biểu tượng và thẻ chế độ khi đang bấm, vòng sáng quanh núm công tắc khi đang bấm |
 | `color.danger` | `coral.800` | Chữ báo lỗi |
 | `color.scrim` | `ink.900`, độ đục 50% | Lớp phủ sau hộp thoại |
 | `color.switch.off` | `ink.600`, độ đục 30% | Nền công tắc đang tắt |
@@ -96,6 +96,8 @@ Tính theo công thức WCAG. Chữ thường cần ít nhất 4,5 lần; chữ 
 | `color.text.secondary` trên `color.surface` | 6,2 | Có |
 | `color.text.onAction` trên `color.action` | 4,9 | Có |
 | `color.danger` trên `color.surface` | 6,2 | Có |
+| `color.action` trên `color.surface` | 4,6 | Có |
+| `color.text.primary` trên `color.water.top` | 12,6 | Có |
 | `color.text.primary` trên `color.shell.base` | 6,1 | Có |
 | `color.text.primary` trên `color.pump.base` | 6,6 | Có |
 | `color.outline` trên `color.water.top` | 8,7 | Có |
@@ -103,13 +105,15 @@ Tính theo công thức WCAG. Chữ thường cần ít nhất 4,5 lần; chữ 
 | `color.outline` trên `color.ring.a` | 3,5 | Có, mức đồ họa |
 | `color.outline` trên `color.ring.b` | 6,9 | Có |
 | `white` trên `color.shell.base` | 2,6 | **Không** |
+| `color.action` trên `color.water.top` | 3,9 | **Không** |
 | `color.ring.a` trên `color.water.bottom` | 1,4 | **Không** |
 | `color.ring.b` trên `color.water.top` | 1,3 | **Không** |
 
-Hai hệ quả:
+Ba hệ quả:
 
 - Chữ trên vỏ máy dùng `color.text.primary`, không dùng màu trắng.
 - Vòng và cọc bắt buộc có viền `color.outline`. Bỏ viền thì vòng chìm vào nước.
+- Nút phụ có nền `color.surface`, vì chữ `color.action` không đủ tương phản khi nằm thẳng trên ảnh nền xanh của màn hình chính.
 
 ### Không dựa vào màu
 
@@ -221,12 +225,12 @@ Nút bơm không có chữ. Nhãn cho trình đọc màn hình là “Bơm trái
 
 | Thuộc tính | Nút chính | Nút phụ |
 | --- | --- | --- |
-| Nền | `color.action` | Trong suốt |
+| Nền | `color.action` | `color.surface` |
 | Chữ | `color.text.onAction`, `text.label` | `color.action`, `text.label` |
 | Viền | Không | `color.action`, dày `stroke.outline` |
 | Chiều cao | 52 | 52 |
 | Bo góc | `radius.pill` | `radius.pill` |
-| Khi bấm | Nền `color.action.pressed`, lún `depth.button` | Nền `color.action` độ đục 10% |
+| Khi bấm | Nền `color.action.pressed`, lún `depth.button` | Nền phủ thêm `color.action.tint` |
 | Khi vô hiệu | Độ đục 40% | Độ đục 40% |
 
 Chiều cao 52 là chiều cao mặt nút. Nút chính có thêm thành màu `color.action.pressed` cao `depth.button` ở dưới mặt nút, và mặt nút lún xuống che hết thành; nút phụ chừa sẵn chỗ ấy, để hai nút đặt cạnh nhau thẳng hàng. Hai nút có tổng chiều cao 56.
@@ -247,9 +251,27 @@ Mỗi cái là một viên thuốc nền `color.surface`, bo góc `radius.pill`,
 
 Một viên thuốc nền `color.surface`, bo góc `radius.pill`, đệm ngang `space.4` và đệm dọc `space.2`, chữ `text.body` màu `color.text.primary`, canh giữa. Viên thuốc nằm giữa bể và cách mép bể ít nhất `space.4`; chữ dài hơn bề rộng đó thì xuống dòng. Chữ nằm trên nền viên thuốc chứ không nằm thẳng trên nước, nên luôn đạt độ tương phản 4,5 lần. Dòng gợi ý không nhận chạm. Nó mờ đi trong `motion.base` ở lần bấm nút bơm đầu tiên, và hiện lại ngay khi ván về Sẵn sàng. Chữ của nó nằm ở mục “Màn hình chơi” của [05-screens.md](05-screens.md).
 
+### Nền màn hình chính
+
+Một ảnh làm bằng Asset House, như nhìn vào trong bể: nước xanh nhạt, một vòng coral ở phía trên, một vòng vàng ở phía dưới và vài bọt nước. Ảnh nằm cả dưới thanh trạng thái và thanh điều hướng của hệ thống. Chỉ màn hình chính có ảnh này; cài đặt giữ nền `color.surface`.
+
+- Một tệp `assets/images/home_background.webp` cỡ 1152 × 2048 dùng cho mọi máy, phóng cho phủ kín màn hình và canh giữa. Điện thoại dài mất tới 12% bề ngang ở mỗi bên; tablet mất tới 12,5% chiều cao ở trên và ở dưới.
+- Vì vậy vòng và bọt nước lớn nằm cách hai mép bên ít nhất 13% bề ngang, và phần giữa ảnh, từ 28% đến 70% chiều cao, chỉ có nước trơn.
+- Chỉ tên game và nút bánh răng nằm thẳng trên ảnh. `test/home_pictures_test.dart` vẽ ảnh thật ở năm cỡ màn hình và kiểm `color.text.primary` đạt 4,5 lần dưới hai phần này. Ảnh mới không đạt thì sửa ảnh, không hạ ngưỡng và không phủ lớp mờ bằng code.
+
 ### Thẻ chế độ
 
-Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa của chế độ (ảnh làm bằng Asset House) trong ô vuông `size.modePicture`, bo góc `radius.md`, cách phần chữ `space.4`; khi chưa có ảnh, ô tô phẳng `color.action.tint`. Bên phải là tên (`text.heading`) và một dòng phụ (`text.caption` màu `color.text.secondary`, ví dụ kỷ lục). Khi bấm, nền phủ thêm `color.action.tint`. Trình đọc màn hình đọc cả thẻ thành một nút. Thẻ bị khóa có biểu tượng ổ khóa ở góc và độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ.
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa của chế độ (ảnh làm bằng Asset House) trong ô vuông `size.modePicture`, bo góc `radius.md`, cách phần chữ `space.4`. Bên phải là tên (`text.heading`) và một dòng phụ (`text.caption` màu `color.text.secondary`, ví dụ kỷ lục). Khi bấm, nền phủ thêm `color.action.tint`. Trình đọc màn hình đọc cả thẻ thành một nút. Thẻ bị khóa có biểu tượng ổ khóa ở góc và hình minh họa có độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ. Nền thẻ và chữ không mờ đi: ở độ đục 70%, dòng phụ chỉ còn đạt 3,2 lần.
+
+Mỗi hình là một ảnh vuông kín, như một cửa sổ nhỏ nhìn vào bể, và chỉ có một ý để vẫn rõ ở cỡ 56:
+
+| Chế độ | Tệp | Hình |
+| --- | --- | --- |
+| Cổ điển | `mode_classic.webp` | Một cọc có năm vòng coral và vàng xen kẽ |
+| Thư giãn | `mode_relax.webp` | Một vòng vàng trôi giữa bọt nước. Không dùng vòng coral, để không lẫn với biểu tượng app |
+| Xếp màu | `mode_color.webp` | Hai cọc cùng màu với vòng của nó, như trong game: cọc trái và bốn vòng màu coral, cọc phải và bốn vòng màu vàng |
+
+Mỗi tệp cỡ 224 × 224, đủ cho màn hình bốn điểm ảnh một điểm logic. Trình đọc màn hình bỏ qua hình. Vòng vàng trong hình Xếp màu không có ba khía như trong game: ở cỡ này khía chỉ là nhiễu, và tên chế độ nằm ngay bên cạnh.
 
 ### Công tắc
 
@@ -313,4 +335,4 @@ Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên
 ## Những gì chưa có
 
 - Màu chưa được nhìn thử trên màn hình điện thoại ngoài trời.
-- Mới có ảnh vỏ máy từ Asset House: hình minh họa của thẻ chế độ, nền màn hình chính, biểu tượng app và ảnh cho trang store đều chưa được tạo.
+- Biểu tượng app và ảnh cho trang store chưa được tạo.
