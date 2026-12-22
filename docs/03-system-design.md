@@ -84,7 +84,7 @@ lib/
     theme.dart               ThemeData dựng từ token                          (mốc 2)
     components/              Nút chính và nút phụ, nút biểu tượng, công tắc,  (mốc 2)
                              hộp thoại (AppDialog, showAppDialog), Pressable,
-                             khung chung của các trang (AppPage)
+                             khung chung của các trang (AppPage), vỏ máy (Shell)
     plastic.dart             Cách vẽ nhựa trong cho vòng, cọc, nút bơm        (mốc 1)
     game_screen.dart         GameWidget, hai nút bơm, HUD                     (mốc 1)
     clock_text.dart          Chữ và câu đọc của đồng hồ, hàm thuần            (mốc 2)
@@ -108,6 +108,7 @@ test/
   physics_params_test.dart, tuning_panel_test.dart, game_screen_test.dart    (mốc 1)
   classic_mode_test.dart, clock_text_test.dart, storage_test.dart            (mốc 2)
   relax_mode_test.dart, home_screen_test.dart, settings_screen_test.dart      (mốc 2)
+  shell_test.dart            Vẽ ảnh vỏ máy thật ở năm cỡ màn hình             (mốc 2)
 ```
 
 App mở `home_screen.dart`. Bấm một thẻ thì `HomeScreen` tạo chế độ, gọi `gameBuilder` để dựng màn hình chơi và đẩy trang đó lên; `app.dart` truyền `gameBuilder` vào, nên `HomeScreen` không biết các dịch vụ của màn hình chơi. Nút bánh răng mở màn hình cài đặt theo cùng cách, qua `settingsBuilder`. Nút Thoát của Tạm dừng, nút Màn hình chính và nút quay lại ở Kết quả đều đóng trang chơi. Khi trang chơi đóng, `HomeScreen` đọc lại kỷ lục từ `storage.dart`. Nút quay lại ở màn hình chính thoát app.
@@ -247,7 +248,25 @@ Cảm giác chơi không test tự động được. Máy ảo không có gia t�
 | Màn hình tự tắt khi người chơi chỉ nghiêng máy | Chưa kiểm tra. Nếu xảy ra thì thêm một gói giữ màn hình sáng | Trong mốc 1 |
 | Không có phân tích sử dụng và báo lỗi | Chỉ có số liệu của Play Console và App Store Connect | Xem lại sau khi phát hành |
 | Máy phát triển là Windows, không build được iOS | Chờ có máy Mac | Mốc 5 |
-| `asset-house.cmd` chưa nằm trong PATH trên máy phát triển | Asset House đã cài; cần thêm vào PATH hoặc gọi bằng đường dẫn đầy đủ | Trước ticket ảnh đầu tiên của mốc 2 |
+
+## Tạo ảnh bằng Asset House
+
+Asset House được gọi bằng đường dẫn đầy đủ, không thêm vào PATH. Ứng dụng phải đang mở, và khóa Google AI Studio nằm trong ứng dụng. Trong PowerShell:
+
+```powershell
+$ah = "$env:LOCALAPPDATA\Programs\Asset House\resources\asset-house.cmd"
+& $ah --json targets
+& $ah --target <id> capabilities
+& $ah --target <id> run workspace.tree
+& $ah --target <id> run --canvas <số> --params-file batch.json generation.submit
+& $ah --target <id> wait --canvas <số> <id của đợt>
+& $ah --target <id> run --canvas <số> --params-file asset.json --out anh.png assets.render
+```
+
+- `targets` còn liệt kê các phiên cũ ở trạng thái `unresolved`, nên `--target desktop` báo lỗi. Lấy `id` của phiên có trạng thái `active`.
+- `capabilities` in mọi lệnh cùng tham số của nó. `batch.json` có dạng `{"id": "<32 ký tự hex>", "items": [{"model": "gemini-nano-banana-3", "prompt": "…", "refs": ["<id ảnh>"], "ratio": "9:16", "quality": "2K"}]}`; `asset.json` có dạng `{"id": "<id ảnh>"}`.
+- Ảnh của Ring Toy nằm trong project `ring_toy`, mỗi nhóm ảnh một canvas. Ảnh gốc ở lại Asset House; chỉ ảnh đã xử lý mới vào `assets/images/`.
+- Mỗi lần tạo ảnh có thể tốn tiền trên khóa của tác giả.
 
 ## Thứ tự dựng mốc 1
 

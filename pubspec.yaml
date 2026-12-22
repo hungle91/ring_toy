@@ -71,6 +71,7 @@ flutter:
   assets:
     - assets/audio/
     - assets/fonts/OFL.txt
+    - assets/images/
 
   # One variable file: the weight axis gives 600, 700 and 800.
   fonts:
