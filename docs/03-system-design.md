@@ -74,6 +74,7 @@ lib/
     haptics.dart             Rung nhẹ và vừa qua kênh Kotlin; mạnh ở mốc 2    (mốc 1)
     screen_awake.dart        Giữ màn hình sáng khi đang chơi, trừ lúc tạm dừng (mốc 1)
     storage.dart             Kỷ lục, cài đặt, quyền bản đầy đủ                (mốc 2)
+    settings.dart            ChangeNotifier cài đặt, đọc và ghi qua storage   (mốc 2)
     purchases.dart           Mua và khôi phục bản đầy đủ                      (mốc 3)
     ads.dart                 Banner, quảng cáo toàn màn hình, xin đồng ý      (mốc 3)
   ui/

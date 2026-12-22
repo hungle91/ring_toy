@@ -7,12 +7,15 @@ import 'game/physics_params.dart';
 import 'services/audio.dart';
 import 'services/haptics.dart';
 import 'services/screen_awake.dart';
+import 'services/settings.dart';
+import 'services/storage.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await lockPortrait();
   // The shell is drawn under the status and navigation bars.
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  final storage = await Storage.load();
   runApp(
     RingToyApp(
       params: PhysicsParams(),
@@ -22,6 +25,8 @@ Future<void> main() async {
       audio: Audio(),
       haptics: Haptics(),
       screenAwake: ScreenAwake(),
+      storage: storage,
+      settings: Settings(storage),
     ),
   );
 }

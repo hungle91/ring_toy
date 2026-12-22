@@ -5,6 +5,8 @@ import 'game/tilt.dart';
 import 'services/audio.dart';
 import 'services/haptics.dart';
 import 'services/screen_awake.dart';
+import 'services/settings.dart';
+import 'services/storage.dart';
 import 'ui/game_screen.dart';
 import 'ui/theme.dart';
 import 'ui/tuning_panel.dart';
@@ -20,6 +22,8 @@ class RingToyApp extends StatelessWidget {
     this.audio,
     this.haptics,
     this.screenAwake,
+    this.storage,
+    this.settings,
   });
 
   final PhysicsParams params;
@@ -33,6 +37,11 @@ class RingToyApp extends StatelessWidget {
 
   /// See [GameScreen.screenAwake].
   final ScreenAwake? screenAwake;
+
+  /// The records and the settings kept on the phone. Absent in tests that need
+  /// neither.
+  final Storage? storage;
+  final Settings? settings;
 
   @override
   Widget build(BuildContext context) => MaterialApp(

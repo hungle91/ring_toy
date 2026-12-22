@@ -1,0 +1,82 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The modes that keep a best time. Relax has none.
+enum RecordedMode { classic, color }
+
+/// The on/off settings. Each is on until the player turns it off.
+enum Setting { sound, haptics, tilt }
+
+/// What the app keeps on the phone, as in the “Dữ liệu lưu trên máy” table of
+/// docs/03-system-design.md. A value that is missing, of the wrong type or out
+/// of range reads as its default, and a failed write is dropped: the game never
+/// stops for stored data.
+class Storage {
+  Storage._(this._prefs);
+
+  /// The languages the app has strings for.
+  static const languageCodes = {'vi', 'en'};
+
+  static const _localeKey = 'settings_locale';
+
+  static String _bestTimeKey(RecordedMode mode) => 'best_time_${mode.name}_ms';
+  static String _settingKey(Setting setting) => 'settings_${setting.name}';
+
+  static Future<Storage> load() async => Storage._(
+    await SharedPreferencesWithCache.create(
+      cacheOptions: SharedPreferencesWithCacheOptions(
+        allowList: {
+          for (final mode in RecordedMode.values) _bestTimeKey(mode),
+          for (final setting in Setting.values) _settingKey(setting),
+          _localeKey,
+        },
+      ),
+    ),
+  );
+
+  final SharedPreferencesWithCache _prefs;
+
+  Duration? bestTime(RecordedMode mode) {
+    final ms = _read(() => _prefs.getInt(_bestTimeKey(mode)));
+    return ms == null || ms <= 0 ? null : Duration(milliseconds: ms);
+  }
+
+  /// Keeps [time] if there is no best time yet or it is shorter. Returns
+  /// whether it was kept, which is a new record.
+  Future<bool> submitTime(RecordedMode mode, Duration time) async {
+    final best = bestTime(mode);
+    if (best != null && time >= best) return false;
+    await _write(_prefs.setInt(_bestTimeKey(mode), time.inMilliseconds));
+    return true;
+  }
+
+  bool flag(Setting setting) =>
+      _read(() => _prefs.getBool(_settingKey(setting))) ?? true;
+
+  Future<void> setFlag(Setting setting, bool value) =>
+      _write(_prefs.setBool(_settingKey(setting), value));
+
+  /// `null` follows the language of the phone.
+  String? get languageCode {
+    final code = _read(() => _prefs.getString(_localeKey));
+    return languageCodes.contains(code) ? code : null;
+  }
+
+  Future<void> setLanguageCode(String? code) =>
+      _write(_prefs.setString(_localeKey, code ?? ''));
+
+  T? _read<T>(T? Function() read) {
+    try {
+      return read();
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> _write(Future<void> write) async {
+    try {
+      await write;
+    } on Object {
+      // The value stays in the cache for this run.
+    }
+  }
+}
