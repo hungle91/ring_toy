@@ -11,6 +11,7 @@ import '../game/modes/relax_mode.dart';
 import '../game/physics_params.dart';
 import '../game/ring_toy_game.dart';
 import '../game/tilt.dart';
+import '../l10n/app_localizations.dart';
 import '../services/audio.dart';
 import '../services/haptics.dart';
 import '../services/screen_awake.dart';
@@ -244,6 +245,7 @@ class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) {
     final params = widget.params;
     final tankOverlayBuilder = widget.tankOverlayBuilder;
+    final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -276,7 +278,7 @@ class _GameScreenState extends State<GameScreen> {
                           alignment: Alignment.centerLeft,
                           child: AppIconButton(
                             icon: Icons.pause_rounded,
-                            label: 'Tạm dừng',
+                            label: l10n.pause,
                             onPressed: _pause,
                           ),
                         ),
@@ -343,12 +345,12 @@ class _GameScreenState extends State<GameScreen> {
                           _PumpButton(
                             game: _game,
                             jetIndex: 0,
-                            label: 'Bơm trái',
+                            label: l10n.pumpLeft,
                           ),
                           _PumpButton(
                             game: _game,
                             jetIndex: 1,
-                            label: 'Bơm phải',
+                            label: l10n.pumpRight,
                           ),
                         ],
                       ),
@@ -374,8 +376,10 @@ class _RingCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: counted,
-    builder: (context, count, _) =>
-        _HudPill(text: '$count/$total', label: '$count trên $total vòng'),
+    builder: (context, count, _) => _HudPill(
+      text: '$count/$total',
+      label: AppLocalizations.of(context).ringsCount(count, total),
+    ),
   );
 }
 
@@ -388,8 +392,10 @@ class _Clock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: time,
-    builder: (context, now, _) =>
-        _HudPill(text: clockText(now), label: clockLabel(now)),
+    builder: (context, now, _) {
+      final l10n = AppLocalizations.of(context);
+      return _HudPill(text: clockText(now, l10n), label: clockLabel(now, l10n));
+    },
   );
 }
 
@@ -400,16 +406,19 @@ class _ShuffleButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Pressable(
-    onPressed: onPressed,
-    builder: (context, pressed) => SizedBox(
-      height: AppTouch.min,
-      child: Center(
-        widthFactor: 1,
-        child: _HudPill(text: 'Xáo lại', label: 'Xáo lại', pressed: pressed),
+  Widget build(BuildContext context) {
+    final shuffle = AppLocalizations.of(context).shuffle;
+    return Pressable(
+      onPressed: onPressed,
+      builder: (context, pressed) => SizedBox(
+        height: AppTouch.min,
+        child: Center(
+          widthFactor: 1,
+          child: _HudPill(text: shuffle, label: shuffle, pressed: pressed),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// [text] on a pill of the HUD, read out as [label].
@@ -511,46 +520,49 @@ class _Hint extends StatelessWidget {
   final bool matchesColors;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: state,
-    builder: (context, roundState, hint) {
-      final ready = roundState == RoundState.ready;
-      return AnimatedOpacity(
-        opacity: ready ? 1 : 0,
-        // A new round shows it at once.
-        duration: ready ? Duration.zero : AppMotion.base,
-        curve: AppMotion.baseCurve,
-        child: hint,
-      );
-    },
-    child: IgnorePointer(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpace.s4),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.s4,
-                vertical: AppSpace.s2,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder(
+      valueListenable: state,
+      builder: (context, roundState, hint) {
+        final ready = roundState == RoundState.ready;
+        return AnimatedOpacity(
+          opacity: ready ? 1 : 0,
+          // A new round shows it at once.
+          duration: ready ? Duration.zero : AppMotion.base,
+          curve: AppMotion.baseCurve,
+          child: hint,
+        );
+      },
+      child: IgnorePointer(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.s4),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
-              child: Text(
-                [
-                  tilts ? 'Bấm để bơm · Nghiêng để vòng trôi' : 'Bấm để bơm',
-                  if (matchesColors) 'Vòng vào cọc cùng màu',
-                ].join('\n'),
-                style: AppText.body,
-                textAlign: TextAlign.center,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.s4,
+                  vertical: AppSpace.s2,
+                ),
+                child: Text(
+                  [
+                    tilts ? l10n.hintPumpTilt : l10n.hintPump,
+                    if (matchesColors) l10n.hintColor,
+                  ].join('\n'),
+                  style: AppText.body,
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A shadow cast inwards from the edges of the window, deepest at the top.

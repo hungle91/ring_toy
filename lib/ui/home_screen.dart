@@ -4,6 +4,7 @@ import '../game/modes/classic_mode.dart';
 import '../game/modes/color_mode.dart';
 import '../game/modes/game_mode.dart';
 import '../game/modes/relax_mode.dart';
+import '../l10n/app_localizations.dart';
 import '../services/storage.dart';
 import 'clock_text.dart';
 import 'components/app_icon_button.dart';
@@ -47,73 +48,83 @@ class _HomeScreenState extends State<HomeScreen> {
     RecordedMode recorded,
     GameMode Function() newMode,
   ) {
+    final l10n = AppLocalizations.of(context);
     final best = widget.storage?.bestTime(recorded);
     return ModeCard(
       name: name,
-      detail: best == null ? 'Chưa có kỷ lục' : 'Kỷ lục ${clockText(best)}',
-      detailLabel: best == null ? null : 'Kỷ lục ${clockLabel(best)}',
+      detail: best == null
+          ? l10n.noBestTime
+          : l10n.bestTime(clockText(best, l10n)),
+      detailLabel: best == null ? null : l10n.bestTime(clockLabel(best, l10n)),
       onPressed: () => _play(newMode()),
     );
   }
 
   @override
-  Widget build(BuildContext context) => AppPage(
-    child: Column(
-      children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
-            child: AppIconButton(
-              icon: Icons.settings_rounded,
-              label: 'Cài đặt',
-              onPressed: () => Navigator.push(
-                context,
-                appPageRoute(context, widget.settingsBuilder),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AppPage(
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
+              child: AppIconButton(
+                icon: Icons.settings_rounded,
+                label: l10n.settings,
+                onPressed: () => Navigator.push(
+                  context,
+                  appPageRoute(context, widget.settingsBuilder),
+                ),
               ),
             ),
           ),
-        ),
-        Expanded(
-          child: Center(
-            child: SingleChildScrollView(
-              // Room for the shadows, which the scroll view clips.
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.s4,
-                0,
-                AppSpace.s4,
-                AppSpace.s2,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Ring Toy',
-                    style: AppText.title,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpace.s6),
-                  _recordedCard(
-                    'Cổ điển',
-                    RecordedMode.classic,
-                    ClassicMode.new,
-                  ),
-                  const SizedBox(height: AppSpace.s3),
-                  ModeCard(
-                    name: 'Thư giãn',
-                    detail: 'Chơi không giờ',
-                    onPressed: () => _play(RelaxMode()),
-                  ),
-                  const SizedBox(height: AppSpace.s3),
-                  _recordedCard('Xếp màu', RecordedMode.color, ColorMode.new),
-                ],
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                // Room for the shadows, which the scroll view clips.
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.s4,
+                  0,
+                  AppSpace.s4,
+                  AppSpace.s2,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.appTitle,
+                      style: AppText.title,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpace.s6),
+                    _recordedCard(
+                      l10n.modeClassic,
+                      RecordedMode.classic,
+                      ClassicMode.new,
+                    ),
+                    const SizedBox(height: AppSpace.s3),
+                    ModeCard(
+                      name: l10n.modeRelax,
+                      detail: l10n.modeRelaxHint,
+                      onPressed: () => _play(RelaxMode()),
+                    ),
+                    const SizedBox(height: AppSpace.s3),
+                    _recordedCard(
+                      l10n.modeColor,
+                      RecordedMode.color,
+                      ColorMode.new,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// The card of a mode, read out as one button.

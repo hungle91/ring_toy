@@ -46,6 +46,8 @@ flutter run --profile --dart-define=TUNING=true  # on a real device, with the tu
 - **Tuning panel** exists only when built with `--dart-define=TUNING=true`; release builds never set it. Tune and measure frame rate in profile builds on a real phone. Tuned values are copied as JSON and pasted back as defaults in `physics_params.dart`.
 - Feel, tilt, haptics and audio latency cannot be tested on an emulator; issues mark such criteria "(kiểm trên máy thật)" (check on a real device).
 
+Strings: every UI string is in `lib/l10n/app_en.arb` and `app_vi.arb` (same keys); `flutter pub get` generates `AppLocalizations` from them. Pass `localizationsDelegates` of `app.dart` to any `MaterialApp`, never `AppLocalizations.localizationsDelegates`: those have no Material strings for `material_ui`. The tuning panel is left untranslated.
+
 Conventions: Material widgets come from the `material_ui` package (`import 'package:material_ui/material_ui.dart'`), not `package:flutter/material.dart`. Each ticket gets its own branch and a PR into `main`.
 
 ## Agent skills

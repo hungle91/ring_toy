@@ -5,6 +5,8 @@ import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ring_toy/app.dart';
+import 'package:ring_toy/l10n/app_localizations.dart';
 import 'package:ring_toy/game/modes/color_mode.dart';
 import 'package:ring_toy/game/modes/game_mode.dart';
 import 'package:ring_toy/game/modes/relax_mode.dart';
@@ -29,6 +31,9 @@ const _pageBelow = Text('page below');
 Future<RingToyGame> pumpScreen(WidgetTester tester, GameScreen screen) async {
   await tester.pumpWidget(
     MaterialApp(
+      locale: const Locale('vi'),
+      localizationsDelegates: localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       key: UniqueKey(),
       onGenerateRoute: (_) => null,
       onGenerateInitialRoutes: (_) => [
