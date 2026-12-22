@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_soloud/flutter_soloud.dart';
 
-/// Plays the three sounds of the tank. The audio engine starts and loads them
+/// Plays the sounds of the game. The audio engine starts and loads them
 /// in the background: until it has, or if it cannot, the game plays silent.
 class Audio {
   Audio() {
@@ -18,7 +18,8 @@ class Audio {
     );
   }
 
-  ({AudioSource bup, AudioSource tach, AudioSource cach})? _sounds;
+  ({AudioSource bup, AudioSource tach, AudioSource cach, AudioSource win})?
+  _sounds;
 
   Future<void> _load() async {
     try {
@@ -31,6 +32,7 @@ class Audio {
         bup: await load('bup'),
         tach: await load('tach'),
         cach: await load('cach'),
+        win: await load('win'),
       );
     } catch (error) {
       debugPrint('No sound: $error');
@@ -64,6 +66,9 @@ class Audio {
 
   /// A ring was counted.
   void cach() => _play(_sounds?.cach);
+
+  /// The round was won.
+  void win() => _play(_sounds?.win);
 
   void _play(AudioSource? sound, {double volume = 1}) {
     if (sound == null) return;

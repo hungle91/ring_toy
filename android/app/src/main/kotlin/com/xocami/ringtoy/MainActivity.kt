@@ -26,26 +26,36 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "light" -> vibrate(VibrationEffect.EFFECT_CLICK, 20, 160)
                     "medium" -> vibrate(VibrationEffect.EFFECT_HEAVY_CLICK, 40, 255)
+                    // No predefined effect is stronger than the medium one, so
+                    // every phone gets the plain buzz.
+                    "strong" -> vibrate(null, 250, 255)
                     else -> return@setMethodCallHandler result.notImplemented()
                 }
                 result.success(null)
             }
     }
 
-    private fun vibrate(effect: Int, fallbackMillis: Long, fallbackAmplitude: Int) {
+    private fun vibrate(predefined: Int?, millis: Long, amplitude: Int) {
         val vibrator = getSystemService(Vibrator::class.java) ?: return
         if (!vibrator.hasVibrator()) return
-        when {
+        if (Build.VERSION.SDK_INT < 26) {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(millis)
+            return
+        }
+        val effect = if (predefined != null && Build.VERSION.SDK_INT >= 29) {
+            VibrationEffect.createPredefined(predefined)
+        } else {
+            VibrationEffect.createOneShot(millis, amplitude)
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
             // Touch feedback follows the phone's own setting for it.
-            Build.VERSION.SDK_INT >= 33 -> vibrator.vibrate(
-                VibrationEffect.createPredefined(effect),
+            vibrator.vibrate(
+                effect,
                 VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH),
             )
-            Build.VERSION.SDK_INT >= 29 -> vibrator.vibrate(VibrationEffect.createPredefined(effect))
-            Build.VERSION.SDK_INT >= 26 -> vibrator.vibrate(
-                VibrationEffect.createOneShot(fallbackMillis, fallbackAmplitude),
-            )
-            else -> @Suppress("DEPRECATION") vibrator.vibrate(fallbackMillis)
+        } else {
+            vibrator.vibrate(effect)
         }
     }
 }

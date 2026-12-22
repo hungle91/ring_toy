@@ -10,4 +10,7 @@ class Haptics {
 
   /// A ring was counted.
   void medium() => _channel.invokeMethod<void>('medium').ignore();
+
+  /// The round was won.
+  void strong() => _channel.invokeMethod<void>('strong').ignore();
 }

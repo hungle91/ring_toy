@@ -243,7 +243,11 @@ Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đ�
 
 ### Hộp thoại
 
-Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360. Phía sau là `color.scrim`. Hiện ra trong `motion.base`: mờ dần và trồi lên 5% chiều cao của hộp thoại; khi bật giảm chuyển động thì hiện ngay. Mỗi nút trong hộp thoại rộng bằng hộp thoại, cách nhau `space.3`.
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360. Phía sau là `color.scrim`. Hiện ra trong `motion.base`: mờ dần và trồi lên 5% chiều cao của hộp thoại; khi bật giảm chuyển động thì hiện ngay. Mỗi nút trong hộp thoại rộng bằng hộp thoại, cách nhau `space.3`. Hộp thoại không có tiêu đề, như Kết quả, có nhãn riêng cho trình đọc màn hình.
+
+### Huy hiệu kỷ lục mới
+
+Dòng “Kỷ lục mới!” kiểu `text.heading`, giữa hai biểu tượng ngôi sao bo tròn cỡ `size.icon` màu `color.action`, cách chữ `space.2`. Nunito không có ký tự ★ nên ngôi sao là biểu tượng. Huy hiệu nằm trên thời gian vừa đạt ở Kết quả, cách `space.3`, và phóng to từ 0 theo `motion.pop`; khi bật giảm chuyển động thì hiện ngay ở cỡ đầy đủ.
 
 ### Ô quảng cáo
 

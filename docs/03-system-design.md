@@ -70,9 +70,9 @@ lib/
       relax_mode.dart        Luật Thư giãn                                    (mốc 2)
       color_mode.dart        Luật Xếp màu                                     (mốc 2)
   services/
-    audio.dart               Phát ba tiếng “bụp”, “tách”, “cạch”              (mốc 1)
-    haptics.dart             Rung nhẹ và vừa qua kênh Kotlin; mạnh ở mốc 2    (mốc 1)
-    screen_awake.dart        Giữ màn hình sáng khi đang chơi, trừ lúc tạm dừng (mốc 1)
+    audio.dart               Phát “bụp”, “tách”, “cạch”; nhạc thắng ở mốc 2   (mốc 1)
+    haptics.dart             Rung nhẹ, vừa và mạnh qua kênh Kotlin            (mốc 1)
+    screen_awake.dart        Giữ màn hình sáng, trừ lúc tạm dừng và khi thắng (mốc 1)
     storage.dart             Kỷ lục, cài đặt, quyền bản đầy đủ                (mốc 2)
     settings.dart            ChangeNotifier cài đặt, đọc và ghi qua storage   (mốc 2)
     purchases.dart           Mua và khôi phục bản đầy đủ                      (mốc 3)
@@ -105,7 +105,7 @@ test/
   classic_mode_test.dart, clock_text_test.dart, storage_test.dart            (mốc 2)
 ```
 
-Cho tới khi có màn hình chính, `main.dart` mở thẳng `game_screen.dart`, và nút Thoát của Tạm dừng rời app.
+Cho tới khi có màn hình chính, `main.dart` mở thẳng `game_screen.dart`, và nút Thoát của Tạm dừng, nút Màn hình chính và nút quay lại ở Kết quả đều rời app.
 
 ## Các phần và trách nhiệm
 
@@ -141,7 +141,7 @@ Cách nối chế độ với lớp game:
 - `classic_mode.dart` thêm đồng hồ và luật thắng. Đồng hồ cộng dồn các bước vật lý đã bị chặn ở 1/30 giây, tức thời gian mà vật lý thực sự chạy; game dừng thì đồng hồ đứng yên, và một khung hình bị khựng không làm người chơi mất thời gian. Đồng hồ giữ thời gian tới micro giây. HUD cắt xuống phần mười giây. Kỷ lục lưu theo mili giây, ở khóa `best_time_classic_ms` của bảng dưới.
 - Chơi lại là `restart()` của lớp game: lớp game rải lại các vòng rồi đưa chế độ về Sẵn sàng.
 
-**Dịch vụ.** Mỗi dịch vụ là một lớp nhỏ, được tạo một lần lúc khởi động và truyền xuống qua constructor. `audio.dart` và `haptics.dart` được truyền tới lớp game, vì ba sự kiện của mốc 1 đều do lớp game biết: bấm nút bơm (“bụp”, rung nhẹ), mép vòng va chạm (“tách”) và vòng được tính (“cạch”, rung vừa). Không truyền hai dịch vụ này thì game im lặng và không rung, như trong test. Chỉ các mép vòng báo va chạm (`enableHitEvents`); va chạm giữa hai vòng bị bỏ qua. `audio.dart` khởi động SoLoud và nạp ba tệp ở nền, không chặn lúc mở app; chưa nạp xong hoặc khởi động lỗi thì không có tiếng.
+**Dịch vụ.** Mỗi dịch vụ là một lớp nhỏ, được tạo một lần lúc khởi động và truyền xuống qua constructor. `audio.dart` và `haptics.dart` được truyền tới lớp game, vì ba sự kiện của mốc 1 đều do lớp game biết: bấm nút bơm (“bụp”, rung nhẹ), mép vòng va chạm (“tách”) và vòng được tính (“cạch”, rung vừa). Việc thắng ván thì màn hình chơi biết qua trạng thái ván: khi ván chuyển sang Hoàn thành, `game_screen.dart` phát nhạc thắng và rung mạnh, gửi thời gian cho `storage.dart`, rồi mở hộp thoại Kết quả ngay. `submitTime` trả lời ngay có phải kỷ lục mới không và ghi xuống máy ở nền, nên hộp thoại không phải chờ. Không truyền hai dịch vụ này thì game im lặng và không rung, như trong test. Chỉ các mép vòng báo va chạm (`enableHitEvents`); va chạm giữa hai vòng bị bỏ qua. `audio.dart` khởi động SoLoud và nạp các tệp âm thanh ở nền, không chặn lúc mở app; chưa nạp xong hoặc khởi động lỗi thì không có tiếng.
 
 ## Luồng dữ liệu
 
@@ -154,8 +154,10 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
                              Chế độ chơi ◄────────────────────┘
                                   │
                                   ├──► ValueNotifier ──► HUD (đồng hồ, “7/10”)
-                                  ├──► audio.dart, haptics.dart
-                                  └──► storage.dart (kỷ lục)
+                                  └──► game_screen.dart, khi Hoàn thành
+                                         ├──► audio.dart, haptics.dart (nhạc thắng)
+                                         ├──► storage.dart (kỷ lục)
+                                         └──► result_dialog.dart
 ```
 
 ## Trạng thái
@@ -192,7 +194,7 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 - App mất focus khi ván đang chơi: vào nền, kéo thanh thông báo xuống, hoặc cửa sổ khác được focus khi chia đôi màn hình. Ván chuyển sang Tạm dừng và màn hình chơi mở hộp thoại Tạm dừng. Ván ở trạng thái khác thì không đổi.
 - App vào nền: hủy đăng ký gia tốc kế, dừng âm thanh.
 - App quay lại: ván giữ trạng thái Tạm dừng cho đến khi người chơi bấm Tiếp tục; gia tốc kế được đăng ký lại khi ván rời Tạm dừng.
-- Màn hình chơi giữ màn hình sáng suốt lúc mở, trừ khi ván đang Tạm dừng, và không phụ thuộc cài đặt nghiêng máy, vì gia tốc kế không tính là thao tác chạm. Khi app vào nền, vật lý tự dừng nhờ `FlameGame.pauseWhenBackgrounded`.
+- Màn hình chơi giữ màn hình sáng suốt lúc mở, trừ khi ván đang Tạm dừng hoặc đã Hoàn thành, và không phụ thuộc cài đặt nghiêng máy, vì gia tốc kế không tính là thao tác chạm. Khi app vào nền, vật lý tự dừng nhờ `FlameGame.pauseWhenBackgrounded`.
 - Gia tốc kế chỉ được đăng ký khi màn hình chơi đang mở, cài đặt nghiêng máy đang bật và ván không ở Tạm dừng.
 - Máy không có gia tốc kế: cài đặt nghiêng máy tự tắt, trọng lực cố định hướng xuống đáy bể.
 
@@ -231,7 +233,7 @@ Cảm giác chơi không test tự động được. Máy ảo không có gia t�
 | Rải vòng bằng cách thử lại | Mỗi vòng thử tối đa 100 vị trí; hết lượt thì nhận vị trí cuối, có thể đè lên vòng khác hoặc cắt trục cọc. Với bố cục mặc định chưa gặp | Khi có kiểu máy chật hơn |
 | Elip của vòng cao hơn thân va chạm | Vòng được vẽ như nhìn từ hơi cao: nửa trục đứng của elip là 0,3 đơn vị, trong khi thân va chạm chỉ cao 0,4 (hai mép bán kính 0,2). Vì vậy vòng nằm ở đáy lấn xuống dưới đáy bể khoảng 0,1 đơn vị, và phần đó bị cửa sổ bể cắt | Chấp nhận: đã thử trên máy thật, giữ 0,3 và 0,1 |
 | Độ trễ của tiếng “bụp” trên Android | `flutter_soloud` được chọn thẳng, không qua `flame_audio`: `FlameAudio.createPool` dùng chế độ `mediaPlayer`, còn `FlameAudio.play` tạo một player mới, qua 3 đến 4 lần gọi kênh nền tảng, ở mỗi tiếng; tiếng “tách” lại phát dày với âm lượng riêng mỗi lần. SoLoud phát bằng một lệnh FFI đồng bộ, `bufferSize` mặc định 2048 mẫu (khoảng 46 ms). Mặc định SoLoud dừng đầu ra 0,5 s sau tiếng cuối; trên Xiaomi 13T (Android 16), logcat cho thấy lần bấm sau đó phải chờ khoảng 185 ms để đầu ra chạy lại, dù Dart gọi phát chỉ 2 ms sau khi chạm. Vì vậy `audio.dart` giữ đầu ra chạy (im lặng) khi app hiện trên màn hình và cho dừng khi app ẩn; đổi lại, app giữ đầu ra âm thanh suốt lúc đang mở. Thử tay trên Xiaomi 13T ngày 21/12/2026, bản profile: tiếng “bụp” và rung đến ngay khi chạm, không cảm thấy trễ, nên giữ `flutter_soloud` và `bufferSize` 2048. Chưa có số trung vị từ chạm tới tiếng. Nếu một máy khác thấy trễ: gõ nút bơm bằng móng tay 20 lần, ghi âm bằng máy khác, đo từ tiếng móng tay tới đầu tiếng “bụp” trong Audacity, lấy trung vị; trên 80 ms thì hạ `bufferSize` xuống 1024 rồi 512 | Xong trên Xiaomi 13T; kiểm lại trên máy yếu ở ticket đo khung hình |
-| Mức rung trên Android | Không dùng `HapticFeedback`: trên Android, `lightImpact` và `mediumImpact` của Flutter gọi `VIRTUAL_KEY` và `KEYBOARD_TAP`, mà theo hiểu biết của nhóm (chưa kiểm chứng) Android gốc cho ra cùng một hiệu ứng. Kênh Kotlin dùng `EFFECT_CLICK` cho rung nhẹ và `EFFECT_HEAVY_CLICK` cho rung vừa. Thử tay trên Xiaomi 13T ngày 21/12/2026: hai mức phân biệt được. Máy Android 9 trở xuống dùng rung một lần với thời lượng và cường độ dự phòng, chưa thử | Xong trên Xiaomi 13T |
+| Mức rung trên Android | Không dùng `HapticFeedback`: trên Android, `lightImpact` và `mediumImpact` của Flutter gọi `VIRTUAL_KEY` và `KEYBOARD_TAP`, mà theo hiểu biết của nhóm (chưa kiểm chứng) Android gốc cho ra cùng một hiệu ứng. Kênh Kotlin dùng `EFFECT_CLICK` cho rung nhẹ và `EFFECT_HEAVY_CLICK` cho rung vừa. Rung mạnh khi thắng ván là một nhịp 250 ms ở cường độ tối đa, vì không có hiệu ứng dựng sẵn nào mạnh hơn mức vừa (Android 7 không chỉnh được cường độ); mức này chưa thử trên máy thật. Thử tay trên Xiaomi 13T ngày 21/12/2026: hai mức nhẹ và vừa phân biệt được. Máy Android 9 trở xuống dùng rung một lần với thời lượng và cường độ dự phòng, chưa thử | Nhẹ và vừa: xong trên Xiaomi 13T. Mạnh: chờ thử trên máy thật |
 | Rung không theo cài đặt phản hồi chạm trên Android 10 đến 12 | Từ Android 13, rung gắn `USAGE_TOUCH` nên tắt phản hồi chạm của máy thì game không rung; máy cũ hơn vẫn rung. Công tắc rung riêng của game ở mốc 2 | Chấp nhận |
 | iOS chưa có rung | Kênh rung chỉ có ở `MainActivity`; trên iOS lời gọi không có ai trả lời nên máy không rung | Mốc 5 |
 | Màn hình tự tắt khi người chơi chỉ nghiêng máy | Chưa kiểm tra. Nếu xảy ra thì thêm một gói giữ màn hình sáng | Trong mốc 1 |

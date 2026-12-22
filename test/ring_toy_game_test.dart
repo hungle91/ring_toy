@@ -15,6 +15,7 @@ import 'package:ring_toy/services/audio.dart';
 import 'package:ring_toy/services/haptics.dart';
 import 'package:ring_toy/ui/tokens.dart';
 
+import 'fakes.dart';
 import 'game_loading.dart';
 
 const frame = 1 / 60;
@@ -58,35 +59,6 @@ class CircleCanvas implements Canvas {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-/// Keeps the sounds it is asked to play, in order.
-class FakeAudio implements Audio {
-  final played = <String>[];
-  final tachVolumes = <double>[];
-
-  @override
-  void bup() => played.add('bup');
-
-  @override
-  void tach(double volume) {
-    played.add('tach');
-    tachVolumes.add(volume);
-  }
-
-  @override
-  void cach() => played.add('cach');
-}
-
-/// Keeps the vibrations it is asked to play, in order.
-class FakeHaptics implements Haptics {
-  final played = <String>[];
-
-  @override
-  void light() => played.add('light');
-
-  @override
-  void medium() => played.add('medium');
 }
 
 /// Starts a game. With [rings], it holds one ring lying at each of those

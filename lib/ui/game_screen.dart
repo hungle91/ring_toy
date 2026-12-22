@@ -13,10 +13,12 @@ import '../game/tilt.dart';
 import '../services/audio.dart';
 import '../services/haptics.dart';
 import '../services/screen_awake.dart';
+import '../services/storage.dart';
 import 'clock_text.dart';
 import 'components/app_icon_button.dart';
 import 'pause_dialog.dart';
 import 'plastic.dart';
+import 'result_dialog.dart';
 import 'tokens.dart';
 
 // Dark icons: white ones do not stand out on the shell.
@@ -40,6 +42,7 @@ class GameScreen extends StatefulWidget {
     this.audio,
     this.haptics,
     this.screenAwake,
+    this.storage,
   });
 
   final PhysicsParams params;
@@ -48,9 +51,13 @@ class GameScreen extends StatefulWidget {
   final Audio? audio;
   final Haptics? haptics;
 
-  /// Kept on while this screen is open and the round is not paused, so that
-  /// the screen stays lit however long the player only tilts the phone.
+  /// Kept on while this screen is open and the round is neither paused nor
+  /// won, so that the screen stays lit however long the player only tilts the
+  /// phone.
   final ScreenAwake? screenAwake;
+
+  /// Keeps the best time. Without it Kết quả shows only the time.
+  final Storage? storage;
 
   /// The readings that tilt the gravity in the tank; see
   /// [RingToyGame.setAccelerometer]. Listened to only while the app is in the
@@ -122,11 +129,40 @@ class _GameScreenState extends State<GameScreen> {
     super.dispose();
   }
 
-  // The tilt and the lit screen serve only a round that is not paused.
   void _followRound() {
     _listenToAccelerometer();
-    widget.screenAwake?.keep(!_mode.isPaused);
+    final finished = _mode.state.value == RoundState.finished;
+    widget.screenAwake?.keep(!_mode.isPaused && !finished);
+    if (finished) _showResult();
   }
+
+  /// Celebrates the won round, keeps its time, and does what the player chose
+  /// in Kết quả.
+  Future<void> _showResult() async {
+    widget.audio?.win();
+    widget.haptics?.strong();
+    const mode = RecordedMode.classic;
+    final time = _mode.clock.value;
+    final storage = widget.storage;
+    final isNewBest = storage?.submitTime(mode, time) ?? false;
+    final choice = await showResultDialog(
+      context,
+      time: time,
+      best: storage?.bestTime(mode),
+      isNewBest: isNewBest,
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case ResultChoice.restart:
+        _game.restart();
+      case ResultChoice.home:
+        await _leave();
+    }
+  }
+
+  // shortcut: leaves the app, since the play screen is the only page. Pop back
+  // to the home screen once it exists (#30).
+  Future<void> _leave() => SystemNavigator.pop();
 
   /// Stands the round still under Tạm dừng, and does what the player chose
   /// there.
@@ -141,9 +177,7 @@ class _GameScreenState extends State<GameScreen> {
       case PauseChoice.restart:
         _game.restart();
       case PauseChoice.quit:
-        // shortcut: leaves the app, since the play screen is the only page.
-        // Pop back to the home screen once it exists (#30).
-        await SystemNavigator.pop();
+        await _leave();
     }
   }
 

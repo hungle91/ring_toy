@@ -41,11 +41,11 @@ class Storage {
   }
 
   /// Keeps [time] if there is no best time yet or it is shorter. Returns
-  /// whether it was kept, which is a new record.
-  Future<bool> submitTime(RecordedMode mode, Duration time) async {
+  /// whether it was kept, which is a new record, without waiting for the write.
+  bool submitTime(RecordedMode mode, Duration time) {
     final best = bestTime(mode);
     if (best != null && time >= best) return false;
-    await _write(_prefs.setInt(_bestTimeKey(mode), time.inMilliseconds));
+    _write(_prefs.setInt(_bestTimeKey(mode), time.inMilliseconds)).ignore();
     return true;
   }
 

@@ -53,6 +53,7 @@ class RingToyApp extends StatelessWidget {
       audio: audio,
       haptics: haptics,
       screenAwake: screenAwake,
+      storage: storage,
       tankOverlayBuilder: _tuning
           ? (onParamsChanged) =>
                 TuningPanel(params: params, onChanged: onParamsChanged)

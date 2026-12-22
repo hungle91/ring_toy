@@ -2,22 +2,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
 
-/// The card of a dialog: a title, then [content], then [actions] from top to
+/// The card of a dialog: [title], then [content], then [actions] from top to
 /// bottom, each as wide as the card. Show it with [showAppDialog].
 class AppDialog extends StatelessWidget {
   const AppDialog({
     super.key,
-    required this.title,
+    this.title,
+    this.label,
     this.content,
     this.actions = const [],
-  });
+  }) : assert(title != null || label != null);
 
-  final String title;
+  final String? title;
+
+  /// Read out when the dialog opens, instead of [title].
+  final String? label;
   final Widget? content;
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
+    final title = this.title;
     final content = this.content;
     return Center(
       child: Padding(
@@ -28,7 +33,7 @@ class AppDialog extends StatelessWidget {
             scopesRoute: true,
             namesRoute: true,
             explicitChildNodes: true,
-            label: title,
+            label: label ?? title,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: AppColors.surface,
@@ -44,11 +49,10 @@ class AppDialog extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(title, style: AppText.title),
-                      if (content != null) ...[
+                      if (title != null) Text(title, style: AppText.title),
+                      if (title != null && content != null)
                         const SizedBox(height: AppSpace.s3),
-                        content,
-                      ],
+                      ?content,
                       if (actions.isNotEmpty)
                         const SizedBox(height: AppSpace.s6),
                       for (final (i, action) in actions.indexed) ...[
@@ -81,7 +85,10 @@ Future<T?> showAppDialog<T>(
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: AppColors.scrim,
     transitionDuration: reducedMotion ? Duration.zero : AppMotion.base,
-    pageBuilder: (context, _, _) => SafeArea(child: builder(context)),
+    pageBuilder: (context, _, _) => MediaQuery.withClampedTextScaling(
+      maxScaleFactor: AppText.maxScale,
+      child: SafeArea(child: Builder(builder: builder)),
+    ),
     transitionBuilder: (context, animation, _, child) {
       if (MediaQuery.disableAnimationsOf(context)) return child;
       final curved = CurvedAnimation(

@@ -8,21 +8,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/game/tilt.dart';
-import 'package:ring_toy/services/screen_awake.dart';
+import 'package:ring_toy/services/storage.dart';
+import 'package:ring_toy/ui/components/app_dialog.dart';
 import 'package:ring_toy/ui/game_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
 import 'package:ring_toy/ui/tuning_panel.dart';
 
+import 'fakes.dart';
 import 'game_loading.dart';
 
 const frame = Duration(milliseconds: 16);
-
-class FakeScreenAwake implements ScreenAwake {
-  var kept = false;
-
-  @override
-  Future<void> keep(bool awake) async => kept = awake;
-}
 
 Future<RingToyGame> pumpScreen(WidgetTester tester, GameScreen screen) async {
   await tester.pumpWidget(MaterialApp(home: screen));
@@ -33,9 +28,10 @@ Future<RingToyGame> pumpScreen(WidgetTester tester, GameScreen screen) async {
   return game;
 }
 
+final _clockTexts = find.textContaining(RegExp(r'^\d+:\d\d,\d$'));
+
 /// The time on the HUD clock.
-String clock(WidgetTester tester) =>
-    tester.widget<Text>(find.textContaining(RegExp(r'^\d+:\d\d,\d$'))).data!;
+String clock(WidgetTester tester) => tester.widget<Text>(_clockTexts).data!;
 
 Future<void> playFor(WidgetTester tester, int frames) async {
   for (var i = 0; i < frames; i++) {
@@ -64,6 +60,20 @@ Future<void> pressBack(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(AppMotion.base);
   await tester.pump(frame);
+}
+
+/// Records the calls to the platform, such as the one that leaves the app.
+List<String> recordPlatformCalls(WidgetTester tester) {
+  final calls = <String>[];
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    calls.add(call.method);
+    return null;
+  });
+  addTearDown(
+    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+  return calls;
 }
 
 void main() {
@@ -433,15 +443,7 @@ void main() {
 
     testWidgets('Thoát leaves the app, while the play screen is its only '
         'page', (tester) async {
-      final calls = <String>[];
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        calls.add(call.method);
-        return null;
-      });
-      addTearDown(
-        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-      );
+      final calls = recordPlatformCalls(tester);
       await pumpScreen(tester, GameScreen(params: PhysicsParams()));
 
       await openPause(tester);
@@ -464,6 +466,229 @@ void main() {
       expect(find.text('Tiếp tục'), findsNothing);
       await playFor(tester, 60);
       expect(clock(tester), isNot(pausedAt));
+    });
+  });
+
+  group('Kết quả', () {
+    // The test font is much wider than Nunito.
+    setUpAll(
+      () => (FontLoader(
+        AppText.family,
+      )..addFont(rootBundle.load('assets/fonts/Nunito.ttf'))).load(),
+    );
+    setUp(useStored);
+
+    /// Opens a screen with one ring and wins its round, up to the frame in
+    /// which Kết quả opens.
+    Future<RingToyGame> win(
+      WidgetTester tester, {
+      Storage? storage,
+      FakeAudio? audio,
+      FakeHaptics? haptics,
+      FakeScreenAwake? screenAwake,
+    }) async {
+      final params = PhysicsParams()..ringCount = 1;
+      final game = await pumpScreen(
+        tester,
+        GameScreen(
+          params: params,
+          storage: storage,
+          audio: audio,
+          haptics: haptics,
+          screenAwake: screenAwake,
+        ),
+      );
+      game.rings.single.moveTo(
+        Vector2(params.pegXs[0], params.tankHeight - params.rimRadius - 1),
+      );
+      // The right jet does not reach the ring.
+      await tester.tap(find.bySemanticsLabel('Bơm phải'));
+      for (var i = 0; i < 60 && game.countedRings.value == 0; i++) {
+        await tester.pump(frame);
+      }
+      expect(game.countedRings.value, 1);
+      await tester.pump();
+      return game;
+    }
+
+    /// The best time that Classic starts with.
+    Future<Storage> storageWithBest(int ms) {
+      useStored({'best_time_classic_ms': ms});
+      return Storage.load();
+    }
+
+    String timeInDialog(WidgetTester tester) => tester
+        .widget<Text>(
+          find.descendant(of: find.byType(AppDialog), matching: _clockTexts),
+        )
+        .data!;
+
+    String clockBehind(WidgetTester tester) =>
+        tester.widgetList<Text>(_clockTexts).first.data!;
+
+    testWidgets('opens on the win with the win jingle and one strong '
+        'vibration', (tester) async {
+      final audio = FakeAudio();
+      final haptics = FakeHaptics();
+      await win(tester, audio: audio, haptics: haptics);
+      await playFor(tester, 60);
+
+      expect(audio.played.where((sound) => sound == 'win'), hasLength(1));
+      expect(haptics.played.where((buzz) => buzz == 'strong'), hasLength(1));
+      // A later vibration would cut the strong one off.
+      expect(haptics.played.last, 'strong');
+      expect(find.byType(AppDialog), findsOneWidget);
+      expect(timeInDialog(tester), clockBehind(tester));
+    });
+
+    testWidgets('of the first win shows the time as a new record and keeps '
+        'it', (tester) async {
+      final storage = await Storage.load();
+      await win(tester, storage: storage);
+
+      final time = timeInDialog(tester);
+      expect(find.text('Kỷ lục mới!'), findsOneWidget);
+      expect(find.text('Kỷ lục $time'), findsOneWidget);
+      final reopened = await Storage.load();
+      expect(reopened.bestTime(RecordedMode.classic), isNotNull);
+      expect(
+        reopened.bestTime(RecordedMode.classic),
+        storage.bestTime(RecordedMode.classic),
+      );
+    });
+
+    testWidgets('of a faster round shows the badge and the new record', (
+      tester,
+    ) async {
+      final storage = await storageWithBest(58700);
+      await win(tester, storage: storage);
+
+      expect(find.text('Kỷ lục mới!'), findsOneWidget);
+      expect(find.text('Kỷ lục ${timeInDialog(tester)}'), findsOneWidget);
+      expect(
+        storage.bestTime(RecordedMode.classic)!,
+        lessThan(const Duration(seconds: 2)),
+      );
+    });
+
+    testWidgets('of a slower round shows the old record without the badge', (
+      tester,
+    ) async {
+      final storage = await storageWithBest(100);
+      await win(tester, storage: storage);
+
+      expect(find.text('Kỷ lục mới!'), findsNothing);
+      expect(find.text('Kỷ lục 0:00,1'), findsOneWidget);
+      expect(
+        storage.bestTime(RecordedMode.classic),
+        const Duration(milliseconds: 100),
+      );
+    });
+
+    testWidgets('stays under a tap beside it, and Chơi lại readies a new '
+        'round', (tester) async {
+      final game = await win(tester);
+      await tester.pump(AppMotion.pop);
+      await tester.tapAt(const Offset(10, 10));
+      await playFor(tester, 30);
+      expect(find.byType(AppDialog), findsOneWidget);
+
+      await choose(tester, 'Chơi lại');
+
+      expect(find.byType(AppDialog), findsNothing);
+      expect(clock(tester), '0:00,0');
+      expect(game.countedRings.value, 0);
+    });
+
+    testWidgets('leaves the app with Màn hình chính, while there is no home '
+        'screen', (tester) async {
+      final calls = recordPlatformCalls(tester);
+      await win(tester);
+      await tester.pump(AppMotion.pop);
+      expect(calls, isNot(contains('SystemNavigator.pop')));
+
+      await choose(tester, 'Màn hình chính');
+
+      expect(calls, contains('SystemNavigator.pop'));
+    });
+
+    testWidgets('leaves the app with the back button of Android too', (
+      tester,
+    ) async {
+      final calls = recordPlatformCalls(tester);
+      await win(tester);
+      await tester.pump(AppMotion.pop);
+
+      await pressBack(tester);
+
+      expect(calls, contains('SystemNavigator.pop'));
+      expect(find.text('Tiếp tục'), findsNothing);
+    });
+
+    testWidgets('pops the badge up, but shows it at full size at once when '
+        'motion is reduced', (tester) async {
+      final storage = await Storage.load();
+      double badgeWidth() => tester.getRect(find.text('Kỷ lục mới!')).width;
+
+      await win(tester, storage: storage);
+      final starting = badgeWidth();
+      await tester.pump(AppMotion.pop);
+      final full = badgeWidth();
+      expect(starting, lessThan(full));
+
+      await tester.pumpWidget(const SizedBox());
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      useStored();
+      await win(tester, storage: await Storage.load());
+      expect(badgeWidth(), full);
+    });
+
+    testWidgets('lets the screen turn off until the next round', (
+      tester,
+    ) async {
+      final screenAwake = FakeScreenAwake();
+      await win(tester, screenAwake: screenAwake);
+      expect(screenAwake.kept, isFalse);
+
+      await tester.pump(AppMotion.pop);
+      await choose(tester, 'Chơi lại');
+      expect(screenAwake.kept, isTrue);
+    });
+
+    testWidgets('leaves room for a banner on a small phone with the largest '
+        'text', (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 640)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await win(tester, storage: await Storage.load());
+      await tester.pump(AppMotion.pop);
+
+      final card = tester.getSize(
+        find
+            .descendant(
+              of: find.byType(AppDialog),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      // The banner is 50 high, under a gap.
+      expect(
+        card.height + AppSpace.s6 + 50,
+        lessThanOrEqualTo(640 - 2 * AppSpace.s6),
+      );
+      // One line at 1.3 times the size of the token.
+      expect(
+        tester.getSize(find.text('Kỷ lục mới!')).height,
+        closeTo(26 * 1.3, 1),
+      );
     });
   });
 
