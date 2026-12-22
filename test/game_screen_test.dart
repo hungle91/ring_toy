@@ -23,8 +23,20 @@ import 'game_loading.dart';
 
 const frame = Duration(milliseconds: 16);
 
+const _pageBelow = Text('page below');
+
+/// Opens [screen] over another page, as the home screen does.
 Future<RingToyGame> pumpScreen(WidgetTester tester, GameScreen screen) async {
-  await tester.pumpWidget(MaterialApp(home: screen));
+  await tester.pumpWidget(
+    MaterialApp(
+      key: UniqueKey(),
+      onGenerateRoute: (_) => null,
+      onGenerateInitialRoutes: (_) => [
+        MaterialPageRoute(builder: (_) => _pageBelow),
+        MaterialPageRoute(builder: (_) => screen),
+      ],
+    ),
+  );
   final game = tester
       .widget<GameWidget<RingToyGame>>(find.byType(GameWidget<RingToyGame>))
       .game!;
@@ -64,20 +76,6 @@ Future<void> pressBack(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(AppMotion.base);
   await tester.pump(frame);
-}
-
-/// Records the calls to the platform, such as the one that leaves the app.
-List<String> recordPlatformCalls(WidgetTester tester) {
-  final calls = <String>[];
-  final messenger = tester.binding.defaultBinaryMessenger;
-  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-    calls.add(call.method);
-    return null;
-  });
-  addTearDown(
-    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-  );
-  return calls;
 }
 
 void main() {
@@ -445,15 +443,15 @@ void main() {
       expect(ignored(), isFalse);
     });
 
-    testWidgets('Thoát leaves the app, while the play screen is its only '
-        'page', (tester) async {
-      final calls = recordPlatformCalls(tester);
+    testWidgets('Thoát goes back to the page below', (tester) async {
       await pumpScreen(tester, GameScreen(params: PhysicsParams()));
 
       await openPause(tester);
       await choose(tester, 'Thoát');
+      await tester.pumpAndSettle();
 
-      expect(calls, contains('SystemNavigator.pop'));
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.byWidget(_pageBelow), findsOneWidget);
     });
 
     testWidgets('opens from the back button of Android, which then resumes '
@@ -619,29 +617,30 @@ void main() {
       expect(game.countedRings.value, 0);
     });
 
-    testWidgets('leaves the app with Màn hình chính, while there is no home '
-        'screen', (tester) async {
-      final calls = recordPlatformCalls(tester);
-      await win(tester);
-      await tester.pump(AppMotion.pop);
-      expect(calls, isNot(contains('SystemNavigator.pop')));
-
-      await choose(tester, 'Màn hình chính');
-
-      expect(calls, contains('SystemNavigator.pop'));
-    });
-
-    testWidgets('leaves the app with the back button of Android too', (
+    testWidgets('goes back to the page below with Màn hình chính', (
       tester,
     ) async {
-      final calls = recordPlatformCalls(tester);
+      await win(tester);
+      await tester.pump(AppMotion.pop);
+
+      await choose(tester, 'Màn hình chính');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.byWidget(_pageBelow), findsOneWidget);
+    });
+
+    testWidgets('goes back with the back button of Android too', (
+      tester,
+    ) async {
       await win(tester);
       await tester.pump(AppMotion.pop);
 
       await pressBack(tester);
+      await tester.pumpAndSettle();
 
-      expect(calls, contains('SystemNavigator.pop'));
-      expect(find.text('Tiếp tục'), findsNothing);
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.byWidget(_pageBelow), findsOneWidget);
     });
 
     testWidgets('pops the badge up, but shows it at full size at once when '
@@ -866,7 +865,9 @@ void main() {
     );
     expect(screenAwake.kept, isTrue);
 
-    await tester.pumpWidget(const SizedBox());
+    await openPause(tester);
+    await choose(tester, 'Thoát');
+    await tester.pumpAndSettle();
 
     expect(screenAwake.kept, isFalse);
   });

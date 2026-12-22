@@ -1,8 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'game/modes/color_mode.dart';
-import 'game/modes/game_mode.dart';
-import 'game/modes/relax_mode.dart';
 import 'game/physics_params.dart';
 import 'game/tilt.dart';
 import 'services/audio.dart';
@@ -11,19 +9,22 @@ import 'services/screen_awake.dart';
 import 'services/settings.dart';
 import 'services/storage.dart';
 import 'ui/game_screen.dart';
+import 'ui/home_screen.dart';
 import 'ui/theme.dart';
 import 'ui/tuning_panel.dart';
 
 // A compile-time constant, so a build without the flag drops the tuning panel.
 const _tuning = bool.fromEnvironment('TUNING');
 
-// shortcut: --dart-define=MODE=relax or MODE=color opens that mode instead of
-// Classic. Remove once the home screen opens the modes (#30).
-GameMode? _modeOfBuild() => switch (const String.fromEnvironment('MODE')) {
-  'relax' => RelaxMode(),
-  'color' => ColorMode(),
-  _ => null,
-};
+// Dark icons: white ones stand out neither on the shell nor on the surface
+// color.
+const _systemBars = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.dark,
+  statusBarBrightness: Brightness.light,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarIconBrightness: Brightness.dark,
+);
 
 class RingToyApp extends StatelessWidget {
   const RingToyApp({
@@ -58,19 +59,26 @@ class RingToyApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Ring Toy',
     theme: buildTheme(),
-    home: GameScreen(
-      params: params,
-      mode: _modeOfBuild(),
-      accelerometer: accelerometer,
-      audio: audio,
-      haptics: haptics,
-      screenAwake: screenAwake,
+    builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: _systemBars,
+      child: child!,
+    ),
+    home: HomeScreen(
       storage: storage,
-      tankOverlayBuilder: _tuning
-          ? (onParamsChanged) =>
-                TuningPanel(params: params, onChanged: onParamsChanged)
-          : null,
-      showForceZones: _tuning,
+      gameBuilder: (mode) => GameScreen(
+        params: params,
+        mode: mode,
+        accelerometer: accelerometer,
+        audio: audio,
+        haptics: haptics,
+        screenAwake: screenAwake,
+        storage: storage,
+        tankOverlayBuilder: _tuning
+            ? (onParamsChanged) =>
+                  TuningPanel(params: params, onChanged: onParamsChanged)
+            : null,
+        showForceZones: _tuning,
+      ),
     ),
   );
 }

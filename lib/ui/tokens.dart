@@ -167,12 +167,16 @@ abstract final class AppSize {
   static const switchWidth = 56.0;
   static const switchHeight = 32.0;
   static const dialogMaxWidth = 360.0;
+  static const modePicture = 56.0;
 }
 
-/// The fixed parts of the play screen of docs/05-screens.md.
+/// The fixed parts of the screens of docs/05-screens.md.
 abstract final class AppLayout {
   static const hudHeight = 56.0;
   static const hudPillHeight = 36.0;
   static const pumpZoneHeight = 136.0;
   static const tankMaxWidth = 480.0;
+
+  /// Of every page but the play screen.
+  static const contentMaxWidth = 480.0;
 }

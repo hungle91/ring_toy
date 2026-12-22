@@ -88,6 +88,7 @@ lib/
     clock_text.dart          Chữ và câu đọc của đồng hồ, hàm thuần            (mốc 2)
     tuning_panel.dart        Bảng chỉnh thông số, bật bằng cờ build           (mốc 1)
     home_screen.dart         Chọn chế độ                                      (mốc 2)
+    page_route.dart          Chuyển trang mờ dần, dùng chung cho các trang    (mốc 2)
     settings_screen.dart     Âm thanh, rung, nghiêng máy, ngôn ngữ            (mốc 2)
     pause_dialog.dart        Tạm dừng                                         (mốc 2)
     result_dialog.dart       Kết quả ván Cổ điển và Xếp màu                   (mốc 2)
@@ -104,10 +105,10 @@ test/
   ring_toy_game_test.dart    Mô phỏng vật lý thật, không cần màn hình         (mốc 1)
   physics_params_test.dart, tuning_panel_test.dart, game_screen_test.dart    (mốc 1)
   classic_mode_test.dart, clock_text_test.dart, storage_test.dart            (mốc 2)
-  relax_mode_test.dart                                                       (mốc 2)
+  relax_mode_test.dart, home_screen_test.dart                                (mốc 2)
 ```
 
-Cho tới khi có màn hình chính, `main.dart` mở thẳng `game_screen.dart`, và nút Thoát của Tạm dừng, nút Màn hình chính và nút quay lại ở Kết quả đều rời app.
+App mở `home_screen.dart`. Bấm một thẻ thì `HomeScreen` tạo chế độ, gọi `gameBuilder` để dựng màn hình chơi và đẩy trang đó lên; `app.dart` truyền `gameBuilder` vào, nên `HomeScreen` không biết các dịch vụ của màn hình chơi. Nút Thoát của Tạm dừng, nút Màn hình chính và nút quay lại ở Kết quả đều đóng trang chơi. Khi trang chơi đóng, `HomeScreen` đọc lại kỷ lục từ `storage.dart`. Nút quay lại ở màn hình chính thoát app.
 
 ## Các phần và trách nhiệm
 
@@ -143,7 +144,7 @@ Cách nối chế độ với lớp game:
 - `classic_mode.dart` thêm đồng hồ và luật thắng. Đồng hồ cộng dồn các bước vật lý đã bị chặn ở 1/30 giây, tức thời gian mà vật lý thực sự chạy; game dừng thì đồng hồ đứng yên, và một khung hình bị khựng không làm người chơi mất thời gian. Đồng hồ giữ thời gian tới micro giây. HUD cắt xuống phần mười giây. Kỷ lục lưu theo mili giây, ở khóa `best_time_classic_ms` của bảng dưới.
 - `relax_mode.dart` thêm việc mừng và xáo lại. Nó cộng dồn các bước vật lý từ lúc đủ vòng, nên ván dừng thì việc chờ và mờ cũng đứng yên. Sau mỗi lần gọi `update`, lớp game đọc `wantsShuffle` để rải lại vòng và `ringOpacity` để vẽ vòng mờ. `celebrating` báo cho `game_screen.dart` phát tiếng chuông, rung nhẹ và bọt nước. Nút “Xáo lại” gọi `resetRings()` của lớp game rồi `endCelebration()` của chế độ.
 - `color_mode.dart` kế thừa Cổ điển và chỉ thêm `pegGroups`: nhóm màu của từng cọc, từ trái sang phải. Lớp game đọc `pegGroups` khi đếm vòng, để vòng ở trên cọc khác màu không được tính và không phát tiếng “cạch”, và khi dựng bể, để tô màu cọc và vẽ hoa văn của nhóm B. Các chế độ khác trả về `null`: cọc nào cũng nhận mọi vòng. Mỗi nhóm có 5 vòng, nên luật thắng của Cổ điển dùng lại được nguyên vẹn. Kỷ lục nằm ở khóa `best_time_color_ms`.
-- `GameScreen` nhận chế độ qua constructor, mặc định là Cổ điển. Cho tới khi có màn hình chính, build với `--dart-define=MODE=relax` để mở Thư giãn, hoặc `--dart-define=MODE=color` để mở Xếp màu.
+- `GameScreen` nhận chế độ qua constructor, mặc định là Cổ điển.
 - Chơi lại là `restart()` của lớp game: lớp game rải lại các vòng rồi đưa chế độ về Sẵn sàng.
 
 **Dịch vụ.** Mỗi dịch vụ là một lớp nhỏ, được tạo một lần lúc khởi động và truyền xuống qua constructor. `audio.dart` và `haptics.dart` được truyền tới lớp game, vì ba sự kiện của mốc 1 đều do lớp game biết: bấm nút bơm (“bụp”, rung nhẹ), mép vòng va chạm (“tách”) và vòng được tính (“cạch”, rung vừa). Việc thắng ván thì màn hình chơi biết qua trạng thái ván: khi ván chuyển sang Hoàn thành, `game_screen.dart` phát nhạc thắng và rung mạnh, gửi thời gian cho `storage.dart`, rồi mở hộp thoại Kết quả ngay. Khi đủ vòng ở Thư giãn, nó phát tiếng chuông và rung nhẹ. `submitTime` trả lời ngay có phải kỷ lục mới không và ghi xuống máy ở nền, nên hộp thoại không phải chờ. Không truyền hai dịch vụ này thì game im lặng và không rung, như trong test. Chỉ các mép vòng báo va chạm (`enableHitEvents`); va chạm giữa hai vòng bị bỏ qua. `audio.dart` khởi động SoLoud và nạp các tệp âm thanh ở nền, không chặn lúc mở app; chưa nạp xong hoặc khởi động lỗi thì không có tiếng.

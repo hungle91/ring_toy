@@ -78,7 +78,7 @@ Trong code, token gốc là hằng private của file token. Token ngữ nghĩa 
 | `color.text.onAction` | `white` | Chữ trên nút chính |
 | `color.action` | `teal.700` | Nền nút chính, công tắc đang bật |
 | `color.action.pressed` | `teal.900` | Nền nút chính khi đang bấm |
-| `color.action.tint` | `color.action`, độ đục 10% | Nền nút phụ và nút biểu tượng khi đang bấm, vòng sáng quanh núm công tắc khi đang bấm |
+| `color.action.tint` | `color.action`, độ đục 10% | Nền nút phụ, nút biểu tượng và thẻ chế độ khi đang bấm, ô hình của thẻ khi chưa có ảnh, vòng sáng quanh núm công tắc khi đang bấm |
 | `color.danger` | `coral.800` | Chữ báo lỗi |
 | `color.scrim` | `ink.900`, độ đục 50% | Lớp phủ sau hộp thoại |
 | `color.switch.off` | `ink.600`, độ đục 30% | Nền công tắc đang tắt |
@@ -144,10 +144,10 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | Bề dày viền | `stroke.outline` = 2, `stroke.edge` = 3, `stroke.bubble` = 1 |
 | Đổ bóng | `shadow.sm`: lệch xuống 2, nhòe 4, `ink.900` 20% · `shadow.md`: lệch xuống 4, nhòe 12, `ink.900` 25% |
 | Độ dày nút | `depth.pump` = 6, `depth.pumpPressed` = 1, `depth.button` = 4 |
-| Kích thước component | `size.button` = 52, `size.icon` = 24, `size.switchWidth` = 56, `size.switchHeight` = 32, `size.dialogMaxWidth` = 360 |
+| Kích thước component | `size.button` = 52, `size.icon` = 24, `size.switchWidth` = 56, `size.switchHeight` = 32, `size.dialogMaxWidth` = 360, `size.modePicture` = 56 |
 | Độ đục | `opacity.disabled` = 0,4, `opacity.pumpPaused` = 0,5 |
 | Vùng chạm | `touch.min` = 48, `touch.pump` = 88 |
-| Bố cục màn hình chơi | `layout.hudHeight` = 56, `layout.pumpZoneHeight` = 136, `layout.tankMaxWidth` = 480, theo [05-screens.md](05-screens.md) |
+| Bố cục màn hình | `layout.hudHeight` = 56, `layout.pumpZoneHeight` = 136, `layout.tankMaxWidth` = 480, `layout.contentMaxWidth` = 480, theo [05-screens.md](05-screens.md) |
 
 Đơn vị là điểm logic của Flutter. Vật thể trong bể dùng đơn vị của bể theo [02-game-spec.md](02-game-spec.md), trừ bề dày viền và đường kính bọt nước: viền luôn dày `stroke.outline` điểm logic (viền bọt nước dày `stroke.bubble`), và bọt nước luôn có đường kính từ 4 đến 12 điểm logic, dù bể to hay nhỏ.
 
@@ -161,7 +161,7 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | `motion.pop` | 400 ms, giảm tốc có nảy | Huy hiệu kỷ lục mới, bộ đếm khi có vòng mới được tính |
 | `motion.fade` | 600 ms, tuyến tính | Vòng mờ đi ở Thư giãn; hiện lại cũng mất chừng đó |
 
-Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứng mừng (đợt bọt nước khi đủ vòng ở Thư giãn), hộp thoại hiện ngay không trượt. Chuyển động vật lý của vòng và bọt nước giữ nguyên, vì đó là nội dung của game.
+Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứng mừng (đợt bọt nước khi đủ vòng ở Thư giãn), hộp thoại hiện ngay không trượt, trang mới hiện ngay không mờ dần. Chuyển động vật lý của vòng và bọt nước giữ nguyên, vì đó là nội dung của game.
 
 ## Cách vẽ từng chất liệu
 
@@ -239,7 +239,7 @@ Một viên thuốc nền `color.surface`, bo góc `radius.pill`, đệm ngang `
 
 ### Thẻ chế độ
 
-Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa nhỏ của chế độ (ảnh làm bằng Asset House), bên phải là tên (`text.heading`) và một dòng phụ (`text.caption`, ví dụ kỷ lục). Thẻ bị khóa có biểu tượng ổ khóa ở góc và độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ.
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa của chế độ (ảnh làm bằng Asset House) trong ô vuông `size.modePicture`, bo góc `radius.md`, cách phần chữ `space.4`; khi chưa có ảnh, ô tô phẳng `color.action.tint`. Bên phải là tên (`text.heading`) và một dòng phụ (`text.caption` màu `color.text.secondary`, ví dụ kỷ lục). Khi bấm, nền phủ thêm `color.action.tint`. Trình đọc màn hình đọc cả thẻ thành một nút. Thẻ bị khóa có biểu tượng ổ khóa ở góc và độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ.
 
 ### Công tắc
 
