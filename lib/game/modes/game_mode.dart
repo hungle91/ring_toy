@@ -22,6 +22,12 @@ abstract class GameMode {
   /// The game stands still, the bubbles and the pulses included.
   bool get isPaused => state.value == RoundState.paused;
 
+  /// Read after every [update]: whether the game is to scatter the rings now.
+  bool get wantsShuffle => false;
+
+  /// How opaque the rings are drawn, from 0 to 1.
+  double get ringOpacity => 1;
+
   var _beforePause = RoundState.ready;
 
   /// The round stands still, from whatever state it is in, until [resume].

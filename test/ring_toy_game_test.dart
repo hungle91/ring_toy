@@ -9,6 +9,7 @@ import 'package:ring_toy/game/components/ring.dart';
 import 'package:ring_toy/game/components/tank.dart';
 import 'package:ring_toy/game/modes/classic_mode.dart';
 import 'package:ring_toy/game/modes/game_mode.dart';
+import 'package:ring_toy/game/modes/relax_mode.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/services/audio.dart';
@@ -1575,6 +1576,34 @@ void main() {
       expect(mode.clock.value, Duration.zero);
       expect(game.countedRings.value, 0);
       expect(pegsThrough(game.rings.single), isEmpty);
+    });
+
+    testWidgets('of Relax fades the counted ring away and scatters it near '
+        'the floor, off the peg', (tester) async {
+      final mode = RelaxMode();
+      final aroundPeg = Vector2(defaults.pegXs[0], lyingY);
+      final game = await startGame(tester, rings: [aroundPeg], mode: mode);
+      final ring = game.rings.single;
+      game
+        ..pump(1)
+        ..releasePump(1);
+      run(game, 1);
+      expect(mode.celebrating.value, isTrue);
+      expect(ring.opacity, 1);
+
+      var faintest = 1.0;
+      var frames = 0;
+      while (mode.celebrating.value && frames++ < 180) {
+        game.update(frame);
+        faintest = min(faintest, ring.opacity);
+      }
+
+      expect(faintest, lessThan(0.05));
+      expect(game.countedRings.value, 0);
+      expect(pegsThrough(ring), isEmpty);
+      run(game, 1);
+      expect(ring.opacity, 1);
+      expect(mode.state.value, RoundState.playing);
     });
 
     testWidgets('that is paused stands still and ignores the pump buttons, '

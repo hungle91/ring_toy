@@ -48,13 +48,14 @@ class Bubbles extends Component with HasGameReference {
     for (final bubble in _bubbles) bubble.position.clone(),
   ];
 
-  /// Sends a burst of bubbles up from the mouth of the jet at [jetX].
-  void burst(double jetX) {
+  /// Sends a burst of bubbles, as wide as the mouth of a jet, up from the
+  /// tank floor at [x].
+  void burst(double x) {
     for (var i = 0; i < _bubblesPerBurst; i++) {
       _bubbles.add(
         _Bubble(
           Vector2(
-            jetX + (_random.nextDouble() - 0.5) * params.forceZoneMouthWidth,
+            x + (_random.nextDouble() - 0.5) * params.forceZoneMouthWidth,
             params.tankHeight,
           ),
           _between(_slowestRise, _fastestRise),

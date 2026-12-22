@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/modes/classic_mode.dart';
 import '../game/modes/game_mode.dart';
+import '../game/modes/relax_mode.dart';
 import '../game/physics_params.dart';
 import '../game/ring_toy_game.dart';
 import '../game/tilt.dart';
@@ -16,6 +17,7 @@ import '../services/screen_awake.dart';
 import '../services/storage.dart';
 import 'clock_text.dart';
 import 'components/app_icon_button.dart';
+import 'components/pressable.dart';
 import 'pause_dialog.dart';
 import 'plastic.dart';
 import 'result_dialog.dart';
@@ -36,6 +38,7 @@ class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
     required this.params,
+    this.mode,
     this.accelerometer,
     this.tankOverlayBuilder,
     this.showForceZones = false,
@@ -46,6 +49,10 @@ class GameScreen extends StatefulWidget {
   });
 
   final PhysicsParams params;
+
+  /// The rules to play by; Classic without it. Read only when the screen
+  /// opens.
+  final GameMode? mode;
 
   /// See [RingToyGame.audio].
   final Audio? audio;
@@ -78,7 +85,7 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  final _mode = ClassicMode();
+  late final _mode = widget.mode ?? ClassicMode();
   late final _game = RingToyGame(
     widget.params,
     showForceZones: widget.showForceZones,
@@ -111,6 +118,9 @@ class _GameScreenState extends State<GameScreen> {
     _foreground = _onScreen(WidgetsBinding.instance.lifecycleState);
     _listenToAccelerometer();
     _mode.state.addListener(_followRound);
+    if (_mode case RelaxMode(:final celebrating)) {
+      celebrating.addListener(_celebrate);
+    }
   }
 
   // An inactive app, under a system dialog for one, is still on screen. The
@@ -124,6 +134,9 @@ class _GameScreenState extends State<GameScreen> {
   void dispose() {
     widget.screenAwake?.keep(false);
     _mode.state.removeListener(_followRound);
+    if (_mode case RelaxMode(:final celebrating)) {
+      celebrating.removeListener(_celebrate);
+    }
     _lifecycle.dispose();
     _accelerometer?.cancel();
     super.dispose();
@@ -133,16 +146,34 @@ class _GameScreenState extends State<GameScreen> {
     _listenToAccelerometer();
     final finished = _mode.state.value == RoundState.finished;
     widget.screenAwake?.keep(!_mode.isPaused && !finished);
-    if (finished) _showResult();
+    if (_mode case ClassicMode(:final clock) when finished) {
+      _showResult(clock.value);
+    }
   }
 
-  /// Celebrates the won round, keeps its time, and does what the player chose
-  /// in Kết quả.
-  Future<void> _showResult() async {
+  /// Every ring is counted in Relax: a chime, a light vibration and a burst of
+  /// bubbles from each jet and peg.
+  void _celebrate() {
+    if (_mode case RelaxMode(:final celebrating) when celebrating.value) {
+      widget.audio?.chime();
+      widget.haptics?.light();
+      if (MediaQuery.disableAnimationsOf(context)) return;
+      final params = widget.params;
+      [...params.jetXs, ...params.pegXs].forEach(_game.bubbles.burst);
+    }
+  }
+
+  void _shuffle(RelaxMode mode) {
+    _game.resetRings();
+    mode.endCelebration();
+  }
+
+  /// Celebrates the round won in [time], keeps the time, and does what the
+  /// player chose in Kết quả.
+  Future<void> _showResult(Duration time) async {
     widget.audio?.win();
     widget.haptics?.strong();
     const mode = RecordedMode.classic;
-    final time = _mode.clock.value;
     final storage = widget.storage;
     final isNewBest = storage?.submitTime(mode, time) ?? false;
     final choice = await showResultDialog(
@@ -264,7 +295,13 @@ class _GameScreenState extends State<GameScreen> {
                           ),
                           Align(
                             alignment: Alignment.centerRight,
-                            child: _Clock(_mode.clock),
+                            child: switch (_mode) {
+                              ClassicMode(:final clock) => _Clock(clock),
+                              final RelaxMode mode => _ShuffleButton(
+                                onPressed: () => _shuffle(mode),
+                              ),
+                              _ => null,
+                            },
                           ),
                         ],
                       ),
@@ -362,12 +399,38 @@ class _Clock extends StatelessWidget {
   );
 }
 
+/// Scatters the rings again, in the place of the clock.
+class _ShuffleButton extends StatelessWidget {
+  const _ShuffleButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    onPressed: onPressed,
+    builder: (context, pressed) => SizedBox(
+      height: AppTouch.min,
+      child: Center(
+        widthFactor: 1,
+        child: _HudPill(text: 'Xáo lại', label: 'Xáo lại', pressed: pressed),
+      ),
+    ),
+  );
+}
+
 /// [text] on a pill of the HUD, read out as [label].
 class _HudPill extends StatelessWidget {
-  const _HudPill({required this.text, required this.label});
+  const _HudPill({
+    required this.text,
+    required this.label,
+    this.pressed = false,
+  });
 
   final String text;
   final String label;
+
+  /// Whether a finger is down on a pill that is a button.
+  final bool pressed;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -377,7 +440,9 @@ class _HudPill extends StatelessWidget {
       height: AppLayout.hudPillHeight,
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s3),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: pressed
+            ? Color.alphaBlend(AppColors.actionTint, AppColors.surface)
+            : AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Center(widthFactor: 1, child: Text(text, style: AppText.hud)),

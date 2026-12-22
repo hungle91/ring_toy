@@ -52,7 +52,7 @@ Một lần phun nước, sinh ra từ một lần bấm nút bơm.
 _Avoid_: cú bơm, lần phun
 
 **Bọt nước** (bubble):
-Hình tròn nhỏ bay lên từ vòi ở mỗi nhịp bơm; chỉ là hình vẽ, không va chạm.
+Hình tròn nhỏ bay lên từ vòi ở mỗi nhịp bơm, và từ vòi và cọc khi đủ vòng ở Thư giãn; chỉ là hình vẽ, không va chạm.
 _Avoid_: bong bóng, hạt nước
 
 **Nghiêng máy** (tilt):

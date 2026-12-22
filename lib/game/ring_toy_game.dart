@@ -221,6 +221,7 @@ class RingToyGame extends Forge2DGame {
 
   @override
   void update(double dt) {
+    final mode = this.mode;
     if (mode?.isPaused ?? false) return;
     final step = min(dt, params.maxTimeStep);
     _setGravity(step);
@@ -243,7 +244,12 @@ class RingToyGame extends Forge2DGame {
     }
     _seconds += step;
     _countRings(step);
-    mode?.update(step, counted: countedRings.value, total: rings.length);
+    if (mode == null) return;
+    mode.update(step, counted: countedRings.value, total: rings.length);
+    if (mode.wantsShuffle) resetRings();
+    for (final ring in rings) {
+      ring.opacity = mode.ringOpacity;
+    }
   }
 
   void _countRings(double step) {

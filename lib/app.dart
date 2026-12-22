@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'game/modes/relax_mode.dart';
 import 'game/physics_params.dart';
 import 'game/tilt.dart';
 import 'services/audio.dart';
@@ -13,6 +14,10 @@ import 'ui/tuning_panel.dart';
 
 // A compile-time constant, so a build without the flag drops the tuning panel.
 const _tuning = bool.fromEnvironment('TUNING');
+
+// shortcut: opens Relax with --dart-define=MODE=relax. Remove once the home
+// screen opens the modes (#30).
+const _relax = String.fromEnvironment('MODE') == 'relax';
 
 class RingToyApp extends StatelessWidget {
   const RingToyApp({
@@ -49,6 +54,7 @@ class RingToyApp extends StatelessWidget {
     theme: buildTheme(),
     home: GameScreen(
       params: params,
+      mode: _relax ? RelaxMode() : null,
       accelerometer: accelerometer,
       audio: audio,
       haptics: haptics,

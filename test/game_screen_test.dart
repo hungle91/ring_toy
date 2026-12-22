@@ -5,11 +5,14 @@ import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ring_toy/game/modes/game_mode.dart';
+import 'package:ring_toy/game/modes/relax_mode.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/game/tilt.dart';
 import 'package:ring_toy/services/storage.dart';
 import 'package:ring_toy/ui/components/app_dialog.dart';
+import 'package:ring_toy/ui/components/pressable.dart';
 import 'package:ring_toy/ui/game_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
 import 'package:ring_toy/ui/tuning_panel.dart';
@@ -709,6 +712,120 @@ void main() {
     states.forEach(tester.binding.handleAppLifecycleStateChanged);
     return tester.pump();
   }
+
+  group('Thư giãn', () {
+    /// Opens Relax with one ring and gets it counted.
+    Future<RingToyGame> countAll(
+      WidgetTester tester,
+      RelaxMode mode, {
+      FakeAudio? audio,
+      FakeHaptics? haptics,
+    }) async {
+      final params = PhysicsParams()..ringCount = 1;
+      final game = await pumpScreen(
+        tester,
+        GameScreen(params: params, mode: mode, audio: audio, haptics: haptics),
+      );
+      game.rings.single.moveTo(
+        Vector2(params.pegXs[0], params.tankHeight - params.rimRadius - 1),
+      );
+      // The right jet does not reach the ring.
+      await tester.tap(find.bySemanticsLabel('Bơm phải'));
+      for (var i = 0; i < 60 && game.countedRings.value == 0; i++) {
+        await tester.pump(frame);
+      }
+      expect(game.countedRings.value, 1);
+      return game;
+    }
+
+    testWidgets('has Xáo lại in the place of the clock, big enough to touch', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        GameScreen(params: PhysicsParams(), mode: RelaxMode()),
+      );
+
+      expect(_clockTexts, findsNothing);
+      final shuffle = find.bySemanticsLabel('Xáo lại');
+      expect(
+        tester.getSemantics(shuffle),
+        isSemantics(label: 'Xáo lại', isButton: true, hasTapAction: true),
+      );
+      final size = tester.getSize(find.byType(Pressable).last);
+      expect(size.width, greaterThanOrEqualTo(AppTouch.min));
+      expect(size.height, greaterThanOrEqualTo(AppTouch.min));
+    });
+
+    testWidgets('celebrates all rings with one chime, a light vibration and '
+        'bubbles, then scatters them without a dialog', (tester) async {
+      final audio = FakeAudio();
+      final haptics = FakeHaptics();
+      final mode = RelaxMode();
+      final game = await countAll(tester, mode, audio: audio, haptics: haptics);
+
+      expect(haptics.played.last, 'light');
+      // Eight from the pump, and eight from each jet and peg.
+      expect(game.bubbles.positions.length, greaterThan(8));
+
+      await playFor(tester, 240);
+
+      expect(audio.played.where((sound) => sound == 'chime'), hasLength(1));
+      expect(audio.played, isNot(contains('win')));
+      expect(haptics.played, isNot(contains('strong')));
+      expect(find.byType(AppDialog), findsNothing);
+      expect(game.countedRings.value, 0);
+      expect(mode.state.value, RoundState.playing);
+    });
+
+    testWidgets('leaves out the bubbles of the celebration with reduced '
+        'motion, but not the chime', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final audio = FakeAudio();
+      final game = await countAll(tester, RelaxMode(), audio: audio);
+
+      expect(audio.played, contains('chime'));
+      expect(game.bubbles.positions.length, lessThanOrEqualTo(8));
+    });
+
+    testWidgets('scatters the rings at once with Xáo lại, even during the '
+        'celebration, and plays on', (tester) async {
+      final mode = RelaxMode();
+      final game = await countAll(tester, mode);
+      expect(mode.celebrating.value, isTrue);
+
+      await tester.tap(find.text('Xáo lại'));
+      await tester.pump(frame);
+
+      expect(game.countedRings.value, 0);
+      expect(mode.celebrating.value, isFalse);
+      expect(mode.state.value, RoundState.playing);
+      expect(game.rings.single.opacity, 1);
+    });
+
+    testWidgets('stays ready with Xáo lại before the first pump', (
+      tester,
+    ) async {
+      final mode = RelaxMode();
+      final game = await pumpScreen(
+        tester,
+        GameScreen(params: PhysicsParams(), mode: mode),
+      );
+      final before = [for (final ring in game.rings) ring.body.position.x];
+
+      await tester.tap(find.text('Xáo lại'));
+      await tester.pump(frame);
+
+      expect([
+        for (final ring in game.rings) ring.body.position.x,
+      ], isNot(before));
+      expect(mode.state.value, RoundState.ready);
+    });
+  });
 
   testWidgets('keeps the screen awake while the play screen is open', (
     tester,

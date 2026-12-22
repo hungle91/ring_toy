@@ -23,6 +23,9 @@ class FakeAudio implements Audio {
 
   @override
   void win() => played.add('win');
+
+  @override
+  void chime() => played.add('chime');
 }
 
 /// Keeps the vibrations it is asked to play, in order.

@@ -18,6 +18,8 @@ enum RingGroup { a, b }
 const _outerHalfHeight = 0.3;
 const _holeHalfHeight = 0.1;
 const _lightWidth = 0.05;
+// More than the outline sticks out of the ring on the smallest tank.
+const _outlineRoom = 0.1;
 
 /// A ring seen from the side: one rigid body made of two rims, with nothing
 /// in between. It draws its back half; [front] draws the front half over the
@@ -55,14 +57,16 @@ class Ring extends BodyComponent {
     ),
   };
 
+  late final _outer = Rect.fromCenter(
+    center: Offset.zero,
+    width: params.rimDistance + 2 * params.rimRadius,
+    height: 2 * _outerHalfHeight,
+  );
+
   /// One half of the ring lying flat, cut along its long axis. Its outline
   /// leaves out the cut.
   ({Path fill, Path outline}) _halfShape({required bool back}) {
-    final outer = Rect.fromCenter(
-      center: Offset.zero,
-      width: params.rimDistance + 2 * params.rimRadius,
-      height: 2 * _outerHalfHeight,
-    );
+    final outer = _outer;
     final hole = Rect.fromCenter(
       center: Offset.zero,
       width: params.rimDistance - 2 * params.rimRadius,
@@ -156,7 +160,16 @@ class Ring extends BodyComponent {
   void _paintHalf(Canvas canvas, Plastic half) {
     canvas.save();
     if (cos(body.angle) < 0) canvas.rotate(pi);
+    // The paints of a half overlap, so they fade as one layer.
+    final fading = opacity < 1;
+    if (fading) {
+      canvas.saveLayer(
+        _outer.inflate(_outlineRoom),
+        Paint()..color = Color.fromRGBO(0, 0, 0, opacity),
+      );
+    }
     half.paint(canvas);
+    if (fading) canvas.restore();
     canvas.restore();
   }
 }

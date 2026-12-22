@@ -157,9 +157,9 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | `motion.fast` | 150 ms, giảm tốc | Công tắc, đổi trạng thái nhỏ |
 | `motion.base` | 250 ms, giảm tốc | Hộp thoại hiện ra, chuyển màn hình, dòng gợi ý mờ đi |
 | `motion.pop` | 400 ms, giảm tốc có nảy | Huy hiệu kỷ lục mới, bộ đếm khi có vòng mới được tính |
-| `motion.fade` | 600 ms, tuyến tính | Vòng mờ đi rồi hiện lại ở Thư giãn |
+| `motion.fade` | 600 ms, tuyến tính | Vòng mờ đi ở Thư giãn; hiện lại cũng mất chừng đó |
 
-Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứng mừng, hộp thoại hiện ngay không trượt. Chuyển động vật lý của vòng và bọt nước giữ nguyên, vì đó là nội dung của game.
+Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứng mừng (đợt bọt nước khi đủ vòng ở Thư giãn), hộp thoại hiện ngay không trượt. Chuyển động vật lý của vòng và bọt nước giữ nguyên, vì đó là nội dung của game.
 
 ## Cách vẽ từng chất liệu
 
@@ -228,6 +228,8 @@ Vùng chạm `touch.min`, biểu tượng 24, màu `color.text.primary`. Dùng b
 ### Bộ đếm và đồng hồ
 
 Mỗi cái là một viên thuốc nền `color.surface`, bo góc `radius.pill`, cao 36, đệm ngang `space.3`, chữ `text.hud` màu `color.text.primary`. Khi có vòng mới được tính, bộ đếm phóng to theo `motion.pop`.
+
+Ở Thư giãn, nút “Xáo lại” thay cho đồng hồ và dùng cùng kiểu viên thuốc, với vùng chạm cao `touch.min`. Khi bấm, nền phủ thêm `color.action.tint`.
 
 ### Dòng gợi ý
 

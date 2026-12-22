@@ -136,8 +136,11 @@ Một vòng được **tính** khi nó ở trên cọc liên tục 0,3 giây. V�
 
 - Không đồng hồ, không kết quả, không kỷ lục.
 - Màn hình hiện số vòng đang được tính.
-- Khi cả 10 vòng được tính: phát hiệu ứng mừng nhẹ, sau 2 giây các vòng mờ đi rồi xuất hiện lại ở đáy bể.
-- Có nút “Xáo lại” để đưa các vòng về đáy bể bất cứ lúc nào.
+- Khi cả 10 vòng được tính: phát hiệu ứng mừng nhẹ, sau 2 giây các vòng mờ đi rồi xuất hiện lại ở đáy bể. Hiệu ứng là một đợt bọt nước từ mỗi vòi và mỗi cọc.
+- Trong lúc chờ và lúc mờ, nút bơm và nghiêng máy vẫn có tác dụng. Vòng rời cọc trong lúc đó không hủy việc xáo lại, và không gây ra lần mừng thứ hai.
+- Có nút “Xáo lại” để đưa các vòng về đáy bể bất cứ lúc nào. Nút này xáo ngay, không mờ, và bỏ lần mừng đang dở.
+- Mỗi lần xáo, nhịp bơm đang đẩy dở tắt và bọt nước biến mất, như khi chơi lại.
+- Cả hai cách xáo đều giữ nguyên trạng thái ván: đang chơi thì chơi tiếp, không quay về Sẵn sàng.
 
 ### Xếp màu (bản đầy đủ)
 

@@ -18,7 +18,13 @@ class Audio {
     );
   }
 
-  ({AudioSource bup, AudioSource tach, AudioSource cach, AudioSource win})?
+  ({
+    AudioSource bup,
+    AudioSource tach,
+    AudioSource cach,
+    AudioSource win,
+    AudioSource chime,
+  })?
   _sounds;
 
   Future<void> _load() async {
@@ -33,6 +39,7 @@ class Audio {
         tach: await load('tach'),
         cach: await load('cach'),
         win: await load('win'),
+        chime: await load('chime'),
       );
     } catch (error) {
       debugPrint('No sound: $error');
@@ -69,6 +76,9 @@ class Audio {
 
   /// The round was won.
   void win() => _play(_sounds?.win);
+
+  /// Every ring was counted in Relax.
+  void chime() => _play(_sounds?.chime);
 
   void _play(AudioSource? sound, {double volume = 1}) {
     if (sound == null) return;
