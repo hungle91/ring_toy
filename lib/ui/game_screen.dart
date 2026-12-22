@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/modes/classic_mode.dart';
+import '../game/modes/color_mode.dart';
 import '../game/modes/game_mode.dart';
 import '../game/modes/relax_mode.dart';
 import '../game/physics_params.dart';
@@ -173,7 +174,7 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _showResult(Duration time) async {
     widget.audio?.win();
     widget.haptics?.strong();
-    const mode = RecordedMode.classic;
+    final mode = _mode is ColorMode ? RecordedMode.color : RecordedMode.classic;
     final storage = widget.storage;
     final isNewBest = storage?.submitTime(mode, time) ?? false;
     final choice = await showResultDialog(
@@ -317,7 +318,11 @@ class _GameScreenState extends State<GameScreen> {
                           aspectRatio: params.tankWidth / params.tankHeight,
                           game: GameWidget(game: _game),
                           overlays: [
-                            _Hint(state: _mode.state, tilts: _tilts),
+                            _Hint(
+                              state: _mode.state,
+                              tilts: _tilts,
+                              matchesColors: _mode is ColorMode,
+                            ),
                             ?tankOverlayBuilder?.call(_onParamsChanged),
                           ],
                         ),
@@ -502,12 +507,19 @@ class _TankWindow extends StatelessWidget {
 
 /// What to do, in the middle of the tank while the round is ready.
 class _Hint extends StatelessWidget {
-  const _Hint({required this.state, required this.tilts});
+  const _Hint({
+    required this.state,
+    required this.tilts,
+    required this.matchesColors,
+  });
 
   final ValueListenable<RoundState> state;
 
   /// Whether the tilt of the phone moves the rings.
   final bool tilts;
+
+  /// Whether a ring counts only on the peg of its colour.
+  final bool matchesColors;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
@@ -537,7 +549,10 @@ class _Hint extends StatelessWidget {
                 vertical: AppSpace.s2,
               ),
               child: Text(
-                tilts ? 'Bấm để bơm · Nghiêng để vòng trôi' : 'Bấm để bơm',
+                [
+                  tilts ? 'Bấm để bơm · Nghiêng để vòng trôi' : 'Bấm để bơm',
+                  if (matchesColors) 'Vòng vào cọc cùng màu',
+                ].join('\n'),
                 style: AppText.body,
                 textAlign: TextAlign.center,
               ),

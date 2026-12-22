@@ -5,6 +5,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ring_toy/game/modes/color_mode.dart';
 import 'package:ring_toy/game/modes/game_mode.dart';
 import 'package:ring_toy/game/modes/relax_mode.dart';
 import 'package:ring_toy/game/physics_params.dart';
@@ -485,6 +486,7 @@ void main() {
     /// which Kết quả opens.
     Future<RingToyGame> win(
       WidgetTester tester, {
+      GameMode? mode,
       Storage? storage,
       FakeAudio? audio,
       FakeHaptics? haptics,
@@ -495,6 +497,7 @@ void main() {
         tester,
         GameScreen(
           params: params,
+          mode: mode,
           storage: storage,
           audio: audio,
           haptics: haptics,
@@ -571,6 +574,19 @@ void main() {
       expect(
         storage.bestTime(RecordedMode.classic)!,
         lessThan(const Duration(seconds: 2)),
+      );
+    });
+
+    testWidgets('of the colour mode keeps a record of its own', (tester) async {
+      final storage = await storageWithBest(100);
+      await win(tester, mode: ColorMode(), storage: storage);
+
+      expect(find.text('Kỷ lục mới!'), findsOneWidget);
+      expect(find.text('Kỷ lục ${timeInDialog(tester)}'), findsOneWidget);
+      expect(storage.bestTime(RecordedMode.color), isNotNull);
+      expect(
+        storage.bestTime(RecordedMode.classic),
+        const Duration(milliseconds: 100),
       );
     });
 
@@ -825,6 +841,19 @@ void main() {
       ], isNot(before));
       expect(mode.state.value, RoundState.ready);
     });
+  });
+
+  testWidgets('the hint tells the rule of the colours only in the colour '
+      'mode', (tester) async {
+    await pumpScreen(tester, GameScreen(params: PhysicsParams()));
+    expect(find.text('Bấm để bơm'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpScreen(
+      tester,
+      GameScreen(params: PhysicsParams(), mode: ColorMode()),
+    );
+    expect(find.text('Bấm để bơm\nVòng vào cọc cùng màu'), findsOneWidget);
   });
 
   testWidgets('keeps the screen awake while the play screen is open', (

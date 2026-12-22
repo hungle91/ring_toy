@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show ValueNotifier;
 
+import '../ring_group.dart';
+
 /// The states of a round, as in the “Trạng thái ván” table of
 /// docs/02-game-spec.md.
 enum RoundState { ready, playing, paused, finished }
@@ -21,6 +23,10 @@ abstract class GameMode {
 
   /// The game stands still, the bubbles and the pulses included.
   bool get isPaused => state.value == RoundState.paused;
+
+  /// The only group whose rings count on each peg, from left to right. Without
+  /// it every ring counts on every peg.
+  List<RingGroup>? get pegGroups => null;
 
   /// Read after every [update]: whether the game is to scatter the rings now.
   bool get wantsShuffle => false;

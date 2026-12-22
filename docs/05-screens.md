@@ -96,7 +96,7 @@ Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở 
 - **Bể**: hình chữ nhật 10:16 lớn nhất nằm vừa giữa thanh HUD và vùng nút bơm, rộng tối đa 480, canh giữa theo chiều ngang.
 - **Vùng nút bơm**, cao 136: hai nút bơm, mỗi nút cách mép màn hình `space.6`. Hai nút nằm ở vị trí ngón cái khi cầm máy hai tay.
 - Ở Thư giãn, chỗ của đồng hồ là nút “Xáo lại”.
-- Ở trạng thái Sẵn sàng, giữa bể có dòng gợi ý “Bấm để bơm · Nghiêng để vòng trôi”. Dòng này mờ đi ở lần bấm nút bơm đầu tiên, cũng là lúc nghiêng máy bắt đầu có tác dụng. Khi nghiêng máy đang tắt trong cài đặt, dòng gợi ý chỉ còn “Bấm để bơm”.
+- Ở trạng thái Sẵn sàng, giữa bể có dòng gợi ý “Bấm để bơm · Nghiêng để vòng trôi”. Dòng này mờ đi ở lần bấm nút bơm đầu tiên, cũng là lúc nghiêng máy bắt đầu có tác dụng. Khi nghiêng máy đang tắt trong cài đặt, dòng gợi ý chỉ còn “Bấm để bơm”. Ở Xếp màu, dưới dòng đó có thêm dòng “Vòng vào cọc cùng màu”.
 - Màn hình khóa ở chiều dọc. Bố cục tránh vùng tai thỏ và thanh điều hướng của hệ thống.
 
 Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm giữ nguyên kích thước. Ví dụ với màn hình 360 × 640: sau khi trừ thanh trạng thái, thanh HUD, vùng nút bơm và khoảng đệm, bể cao khoảng 420 và rộng khoảng 262. Cần kiểm tra trên máy thật xem bể cỡ này có còn chơi được không.
@@ -235,6 +235,7 @@ Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuy
 | `unlockFull` | Mở bản đầy đủ | Unlock full version |
 | `hintPumpTilt` | Bấm để bơm · Nghiêng để vòng trôi | Tap to pump · Tilt to drift |
 | `hintPump` | Bấm để bơm | Tap to pump |
+| `hintColor` | Vòng vào cọc cùng màu | Match each ring to its peg color |
 | `shuffle` | Xáo lại | Shuffle |
 | `paused` | Tạm dừng | Paused |
 | `resume` | Tiếp tục | Resume |

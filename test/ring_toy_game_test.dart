@@ -1,16 +1,20 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flame/components.dart' show Component;
 import 'package:flame/game.dart';
-import 'package:flame_forge2d/flame_forge2d.dart' show Rot;
+import 'package:flame_forge2d/flame_forge2d.dart'
+    show Body, Capsule, Circle, Rot;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ring_toy/game/components/ring.dart';
 import 'package:ring_toy/game/components/tank.dart';
 import 'package:ring_toy/game/modes/classic_mode.dart';
+import 'package:ring_toy/game/modes/color_mode.dart';
 import 'package:ring_toy/game/modes/game_mode.dart';
 import 'package:ring_toy/game/modes/relax_mode.dart';
 import 'package:ring_toy/game/physics_params.dart';
+import 'package:ring_toy/game/ring_group.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/services/audio.dart';
 import 'package:ring_toy/services/haptics.dart';
@@ -61,6 +65,53 @@ class CircleCanvas implements Canvas {
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
+
+/// A canvas that keeps the colour of the first fill and how many separate
+/// lines the outlines are made of.
+class OutlineCanvas implements Canvas {
+  Color? base;
+  var lines = 0;
+
+  @override
+  void drawPath(Path path, Paint paint) {
+    if (paint.style == PaintingStyle.stroke) {
+      lines += path.computeMetrics().length;
+    } else {
+      base ??= paint.color;
+    }
+  }
+
+  @override
+  Float64List getTransform() => Float64List(16)
+    ..[0] = 1
+    ..[5] = 1
+    ..[10] = 1
+    ..[15] = 1;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+OutlineCanvas drawn(void Function(Canvas canvas) render) {
+  final canvas = OutlineCanvas();
+  render(canvas);
+  return canvas;
+}
+
+/// The numbers that make the shapes of [body] what they are.
+List<Object> geometryOf(Body body) => [
+  for (final shape in body.shapes)
+    switch (shape.geometry) {
+      Circle(:final center, :final radius) => ('circle', center, radius),
+      Capsule(:final center1, :final center2, :final radius) => (
+        'capsule',
+        center1,
+        center2,
+        radius,
+      ),
+      final other => fail('unexpected $other'),
+    },
+];
 
 /// Starts a game. With [rings], it holds one ring lying at each of those
 /// spots instead of the scattered ones.
@@ -1409,6 +1460,122 @@ void main() {
 
     expect(await drift(fan: false), closeTo(0, 0.01));
     expect(await drift(fan: true), greaterThan(0.2));
+  });
+
+  group('in the colour mode', () {
+    final leftPeg = Vector2(defaults.pegXs[0], lyingY);
+    final rightPeg = Vector2(defaults.pegXs[1], lyingY);
+
+    testWidgets('a ring counts only on the peg of its colour, and makes no '
+        'sound on the other one', (tester) async {
+      final audio = FakeAudio();
+      final haptics = FakeHaptics();
+      final game = await startGame(
+        tester,
+        audio: audio,
+        haptics: haptics,
+        // The first ring is of group A, the second of group B.
+        rings: [rightPeg, leftPeg],
+        mode: ColorMode(),
+      );
+      run(game, 1);
+
+      expect(pegsThrough(game.rings[0]), [defaults.pegXs[1]]);
+      expect(pegsThrough(game.rings[1]), [defaults.pegXs[0]]);
+      expect(game.countedRings.value, 0);
+      expect(audio.played, isNot(contains('cach')));
+      expect(haptics.played, isEmpty);
+
+      game.rings[0].moveTo(leftPeg);
+      game.rings[1].moveTo(rightPeg);
+      run(game, 1);
+
+      expect(game.countedRings.value, 2);
+      expect(audio.played.where((sound) => sound == 'cach'), hasLength(2));
+    });
+
+    /// Plays a round in which every ring lies on a peg, five on each: those
+    /// of group A on the left one, but for the first [swapped] of each group.
+    Future<(RingToyGame, ColorMode)> stack(
+      WidgetTester tester, {
+      required int swapped,
+    }) async {
+      final mode = ColorMode();
+      final game = await startGame(
+        tester,
+        rings: [
+          for (var index = 0; index < 10; index++)
+            Vector2(
+              defaults.pegXs[index ~/ 2 < swapped ? 1 - index % 2 : index % 2],
+              15.0 - index ~/ 2,
+            ),
+        ],
+        mode: mode,
+      );
+      mode.pumped();
+      run(game, 3);
+      return (game, mode);
+    }
+
+    testWidgets('the round finishes with five rings of its colour on each '
+        'peg', (tester) async {
+      final (game, mode) = await stack(tester, swapped: 0);
+
+      expect(game.countedRings.value, 10);
+      expect(mode.state.value, RoundState.finished);
+    });
+
+    testWidgets('the round goes on while a ring is on the wrong peg', (
+      tester,
+    ) async {
+      final (game, mode) = await stack(tester, swapped: 1);
+
+      expect(game.countedRings.value, 8);
+      expect(mode.state.value, RoundState.playing);
+    });
+  });
+
+  testWidgets('only the colour mode gives the pegs the colours of the groups, '
+      'and three more lines to the peg and the rings of group B', (
+    tester,
+  ) async {
+    for (final mode in [null, ClassicMode(), RelaxMode(), ColorMode()]) {
+      final game = await startGame(tester, mode: mode);
+      final colored = mode is ColorMode;
+      final [left, right] = [for (final peg in game.pegs) drawn(peg.render)];
+      final [ringA, ringB] = [
+        for (final ring in game.rings.take(2)) drawn(ring.front.render),
+      ];
+
+      expect(
+        left.base,
+        isSameColorAs(colored ? AppColors.ringA : AppColors.pegNeutral),
+      );
+      expect(
+        right.base,
+        isSameColorAs(colored ? AppColors.ringB : AppColors.pegNeutral),
+      );
+      final extra = colored ? 3 : 0;
+      expect(right.lines - left.lines, extra, reason: '$mode');
+      expect(ringB.lines - ringA.lines, extra, reason: '$mode');
+      final [backA, backB] = [
+        for (final ring in game.rings.take(2)) drawn(ring.render),
+      ];
+      expect(backB.lines, backA.lines);
+    }
+  });
+
+  testWidgets('the groups have the same bodies in the colour mode', (
+    tester,
+  ) async {
+    final game = await startGame(tester, mode: ColorMode());
+
+    final [ringA, ringB, ...] = game.rings;
+    expect(geometryOf(ringA.body), hasLength(2));
+    expect(geometryOf(ringB.body), geometryOf(ringA.body));
+    final [left, right] = game.pegs;
+    expect(geometryOf(left.body), hasLength(1));
+    expect(geometryOf(right.body), geometryOf(left.body));
   });
 
   group('a round', () {

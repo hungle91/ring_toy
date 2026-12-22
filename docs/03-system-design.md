@@ -57,6 +57,7 @@ lib/
     peg_detection.dart       Kiểm tra vòng trên cọc, hàm thuần                (mốc 1)
     floor.dart               Độ cao đáy bể tại một điểm, hàm thuần            (mốc 1)
     tach.dart                Âm lượng và giới hạn tần suất của tiếng “tách”   (mốc 1)
+    ring_group.dart          Hai nhóm màu của vòng                            (mốc 2)
     components/
       tank.dart              Hai thành bên và đỉnh bể; vẽ nước                (mốc 1)
       tank_floor.dart        Đáy bể, phẳng hoặc dốc; vẽ đáy dốc               (mốc 1)
@@ -133,7 +134,7 @@ Bảng dựng thanh trượt từ danh sách `tunables` và công tắc từ dan
 - Báo cho lớp game khi ván đang Tạm dừng. Lớp game khi đó bỏ qua nút bơm và bỏ trọn mỗi khung hình: vật lý, nhịp bơm, bọt nước và đồng hồ đứng yên.
 
 Cách nối chế độ với lớp game:
-- Chế độ không phụ thuộc Flame, Forge2D hay cảm biến; nó chỉ dùng `ValueNotifier` của `package:flutter/foundation.dart`, và token `AppMotion.fade` ở Thư giãn.
+- Chế độ không phụ thuộc Flame, Forge2D hay cảm biến; nó chỉ dùng `ValueNotifier` của `package:flutter/foundation.dart`, `RingGroup` của `ring_group.dart`, và token `AppMotion.fade` ở Thư giãn.
 - Lớp game nhận chế độ qua constructor.
 - Mỗi khung hình, sau khi đếm vòng, lớp game gọi `update` của chế độ với bước thời gian và số vòng được tính.
 - Mỗi lần nút bơm được bấm xuống, lớp game hỏi chế độ có bỏ qua nút bơm không. Nếu không, nó gọi `pumped` rồi phát nhịp bơm. Ở Hoàn thành và Tạm dừng, lần bấm không sinh ra nhịp bơm, tiếng hay rung. Ở Hoàn thành, nhịp đang đẩy dở cũng thôi tác dụng; ở Tạm dừng, nó đứng yên cùng ván và đẩy nốt khi ván tiếp tục.
@@ -141,7 +142,8 @@ Cách nối chế độ với lớp game:
 - `game_mode.dart` giữ phần chung của cả ba chế độ: trạng thái ván, việc mở ván ở lần bơm đầu, việc giữ trọng lực hướng xuống, việc bỏ qua nút bơm ở Hoàn thành và Tạm dừng, việc tạm dừng và tiếp tục, và việc về Sẵn sàng khi chơi lại. `pause()` nhớ trạng thái đang có rồi chuyển sang Tạm dừng; `resume()` trả ván về đúng trạng thái đó.
 - `classic_mode.dart` thêm đồng hồ và luật thắng. Đồng hồ cộng dồn các bước vật lý đã bị chặn ở 1/30 giây, tức thời gian mà vật lý thực sự chạy; game dừng thì đồng hồ đứng yên, và một khung hình bị khựng không làm người chơi mất thời gian. Đồng hồ giữ thời gian tới micro giây. HUD cắt xuống phần mười giây. Kỷ lục lưu theo mili giây, ở khóa `best_time_classic_ms` của bảng dưới.
 - `relax_mode.dart` thêm việc mừng và xáo lại. Nó cộng dồn các bước vật lý từ lúc đủ vòng, nên ván dừng thì việc chờ và mờ cũng đứng yên. Sau mỗi lần gọi `update`, lớp game đọc `wantsShuffle` để rải lại vòng và `ringOpacity` để vẽ vòng mờ. `celebrating` báo cho `game_screen.dart` phát tiếng chuông, rung nhẹ và bọt nước. Nút “Xáo lại” gọi `resetRings()` của lớp game rồi `endCelebration()` của chế độ.
-- `GameScreen` nhận chế độ qua constructor, mặc định là Cổ điển. Cho tới khi có màn hình chính, build với `--dart-define=MODE=relax` để mở Thư giãn.
+- `color_mode.dart` kế thừa Cổ điển và chỉ thêm `pegGroups`: nhóm màu của từng cọc, từ trái sang phải. Lớp game đọc `pegGroups` khi đếm vòng, để vòng ở trên cọc khác màu không được tính và không phát tiếng “cạch”, và khi dựng bể, để tô màu cọc và vẽ hoa văn của nhóm B. Các chế độ khác trả về `null`: cọc nào cũng nhận mọi vòng. Mỗi nhóm có 5 vòng, nên luật thắng của Cổ điển dùng lại được nguyên vẹn. Kỷ lục nằm ở khóa `best_time_color_ms`.
+- `GameScreen` nhận chế độ qua constructor, mặc định là Cổ điển. Cho tới khi có màn hình chính, build với `--dart-define=MODE=relax` để mở Thư giãn, hoặc `--dart-define=MODE=color` để mở Xếp màu.
 - Chơi lại là `restart()` của lớp game: lớp game rải lại các vòng rồi đưa chế độ về Sẵn sàng.
 
 **Dịch vụ.** Mỗi dịch vụ là một lớp nhỏ, được tạo một lần lúc khởi động và truyền xuống qua constructor. `audio.dart` và `haptics.dart` được truyền tới lớp game, vì ba sự kiện của mốc 1 đều do lớp game biết: bấm nút bơm (“bụp”, rung nhẹ), mép vòng va chạm (“tách”) và vòng được tính (“cạch”, rung vừa). Việc thắng ván thì màn hình chơi biết qua trạng thái ván: khi ván chuyển sang Hoàn thành, `game_screen.dart` phát nhạc thắng và rung mạnh, gửi thời gian cho `storage.dart`, rồi mở hộp thoại Kết quả ngay. Khi đủ vòng ở Thư giãn, nó phát tiếng chuông và rung nhẹ. `submitTime` trả lời ngay có phải kỷ lục mới không và ghi xuống máy ở nền, nên hộp thoại không phải chờ. Không truyền hai dịch vụ này thì game im lặng và không rung, như trong test. Chỉ các mép vòng báo va chạm (`enableHitEvents`); va chạm giữa hai vòng bị bỏ qua. `audio.dart` khởi động SoLoud và nạp các tệp âm thanh ở nền, không chặn lúc mở app; chưa nạp xong hoặc khởi động lỗi thì không có tiếng.

@@ -113,7 +113,9 @@ Hai hệ quả:
 
 ### Không dựa vào màu
 
-Ở Xếp màu, nhóm A và nhóm B còn khác nhau về hoa văn: vòng nhóm B có ba khía ngang trên thân, và cọc nhóm B có ba vạch ngang cùng kiểu. Người không phân biệt được màu vẫn chơi được. Hoa văn chỉ là hình vẽ; hình dạng va chạm của vòng và cọc hai nhóm giống hệt nhau, đầu cọc nào cũng bo tròn như spec yêu cầu.
+Ở Xếp màu, nhóm A và nhóm B còn khác nhau về hoa văn: vòng nhóm B có ba khía ngang trên thân, và cọc nhóm B có ba vạch ngang cùng kiểu. Người không phân biệt được màu vẫn chơi được. Các chế độ khác không vẽ hoa văn, vì ở đó màu không mang luật.
+
+Ba khía cắt ngang nửa trước của vòng, từ lỗ ra mép ngoài: một khía ở giữa, hai khía cách nó 0,25 đơn vị bể. Ba vạch nằm gần đỉnh cọc, cách đỉnh 0,25, 0,5 và 0,75 đơn vị bể, để vẫn thấy được khi cọc đã có đủ 5 vòng. Cả hai dùng màu `color.outline` và dày `stroke.outline`: tương phản với `color.ring.b` là 6,9 lần, còn `color.ring.b.shade` chỉ đạt 2,3 lần. Hoa văn chỉ là hình vẽ; hình dạng va chạm của vòng và cọc hai nhóm giống hệt nhau, đầu cọc nào cũng bo tròn như spec yêu cầu.
 
 ## Chữ
 
@@ -190,7 +192,7 @@ Hình chữ nhật tỉ lệ 10:16, bo góc `radius.lg`, khung `color.shell.edge
 ### Vòng và cọc
 
 - **Vòng:** vẽ thành hình elip dẹt có lỗ ở giữa, như nhìn từ hơi cao, nên elip cao hơn thân va chạm: nửa trục đứng của elip là 0,3 đơn vị bể, của lỗ là 0,1, chốt sau khi thử trên điện thoại thật. Vòng được cắt theo trục dài thành hai nửa; đường cắt không có viền. Nửa sau chỉ tô màu `shade` của nhóm và có viền `color.outline`. Nửa trước vẽ đủ cách vẽ nhựa trong, với màu chính của nhóm và cạnh tối màu `shade`. Khi vòng xoay quá một phần tư vòng, hình được vẽ xoay ngược lại nửa vòng: đường viền không đổi, và nửa sau luôn là nửa ở trên.
-- **Cọc:** màu `color.peg.neutral`, hoặc màu của nhóm ở Xếp màu; vẽ theo cách vẽ nhựa trong nhưng không có cạnh tối, vì cọc không có màu `shade`; viền `color.outline`; đầu bo tròn.
+- **Cọc:** màu `color.peg.neutral`, hoặc màu của nhóm ở Xếp màu; vẽ theo cách vẽ nhựa trong nhưng không có cạnh tối, vì cọc không có màu `shade`, kể cả khi mang màu của nhóm; viền `color.outline`; đầu bo tròn.
 - Thứ tự vẽ: nửa sau của vòng, cọc, nửa trước của vòng.
 
 ### Nút bơm

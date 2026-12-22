@@ -18,6 +18,7 @@ import 'jet.dart';
 import 'modes/game_mode.dart';
 import 'peg_detection.dart';
 import 'physics_params.dart';
+import 'ring_group.dart';
 import 'tach.dart';
 import 'tilt.dart';
 
@@ -56,10 +57,10 @@ class RingToyGame extends Forge2DGame {
   late final tankFloor = TankFloor(params);
   late final bubbles = Bubbles(params);
 
-  /// How many rings are counted: on a peg for [PhysicsParams.pegConfirmTime]
-  /// without a break.
+  /// How many rings are counted: on a peg that takes them for
+  /// [PhysicsParams.pegConfirmTime] without a break.
   final countedRings = ValueNotifier(0);
-  // Only the rings that are on a peg now.
+  // Only the rings that are now on a peg that takes them.
   final _secondsOnPeg = <Ring, double>{};
   var _counted = <Ring>{};
   late final _pulses = [for (final _ in params.jetXs) Pulse()];
@@ -80,13 +81,19 @@ class RingToyGame extends Forge2DGame {
     camera.viewfinder
       ..anchor = Anchor.topLeft
       ..visibleGameSize = Vector2(params.tankWidth, params.tankHeight);
+    final pegGroups = mode?.pegGroups;
     pegs.addAll([
       for (var index = 0; index < params.pegXs.length; index++)
-        Peg(params, index),
+        Peg(params, index, group: pegGroups?[index]),
     ]);
     rings.addAll([
       for (final (index, spot) in _scatterRings(params.ringCount).indexed)
-        Ring(params, index.isEven ? RingGroup.a : RingGroup.b, spot),
+        Ring(
+          params,
+          index.isEven ? RingGroup.a : RingGroup.b,
+          spot,
+          groupMatters: pegGroups != null,
+        ),
     ]);
     await world.addAll([
       Tank(params),
@@ -253,16 +260,19 @@ class RingToyGame extends Forge2DGame {
   }
 
   void _countRings(double step) {
+    final pegGroups = mode?.pegGroups;
     for (final ring in rings.where((ring) => ring.isMounted)) {
       final [a, b] = ring.rims;
-      final onPeg = params.pegXs.any(
-        (pegX) => isOnPeg(
-          (x: a.x, y: a.y),
-          (x: b.x, y: b.y),
-          (x: pegX, y: params.tankHeight),
-          (x: pegX, y: params.pegTopY),
-        ),
-      );
+      final onPeg = params.pegXs.indexed.any((peg) {
+        final (index, pegX) = peg;
+        return (pegGroups == null || pegGroups[index] == ring.group) &&
+            isOnPeg(
+              (x: a.x, y: a.y),
+              (x: b.x, y: b.y),
+              (x: pegX, y: params.tankHeight),
+              (x: pegX, y: params.pegTopY),
+            );
+      });
       if (onPeg) {
         _secondsOnPeg.update(
           ring,
