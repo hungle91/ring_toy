@@ -93,7 +93,7 @@ Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở 
 ```
 
 - Toàn màn hình là vỏ máy. Không có ô quảng cáo.
-- **Thanh HUD**, cao 56, đệm ngang `space.4` bằng đệm của bể: nút tạm dừng bên trái, bộ đếm ở giữa, đồng hồ bên phải. Đồng hồ có dạng `m:ss,d`: số phút không giới hạn, phần mười giây được cắt xuống chứ không làm tròn.
+- **Thanh HUD**, cao 56, đệm ngang `space.4` bằng đệm của bể: nút tạm dừng bên trái, bộ đếm ở giữa, đồng hồ bên phải. Đồng hồ có dạng `m:ss,d` (tiếng Anh: `m:ss.d`): số phút không giới hạn, phần mười giây được cắt xuống chứ không làm tròn.
 - **Bể**: hình chữ nhật 10:16 lớn nhất nằm vừa giữa thanh HUD và vùng nút bơm, rộng tối đa 480, canh giữa theo chiều ngang.
 - **Vùng nút bơm**, cao 136: hai nút bơm, mỗi nút cách mép màn hình `space.6`. Hai nút nằm ở vị trí ngón cái khi cầm máy hai tay.
 - Ở Thư giãn, chỗ của đồng hồ là nút “Xáo lại”.
@@ -164,7 +164,7 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 - Nút quay lại và tiêu đề (`text.title`) cố định ở trên; phần bên dưới cuộn được.
 - Ba công tắc có hiệu lực ngay, không cần nút lưu.
 - Dưới dòng “Nghiêng máy” có một dòng ghi chú: “Tắt nếu bạn chơi khi nằm hoặc dùng tablet.”
-- “Ngôn ngữ” mở danh sách chọn: Theo máy, Tiếng Việt, English.
+- “Ngôn ngữ” mở hộp thoại có danh sách chọn: Theo máy, Tiếng Việt, English. Dòng đang chọn có dấu ✓; chạm một dòng là đổi ngay và đóng hộp thoại.
 - “Mở bản đầy đủ” biến mất sau khi mua. “Khôi phục giao dịch” luôn hiện.
 - “Tùy chọn quyền riêng tư” chỉ hiện khi dịch vụ quảng cáo báo là người chơi ở vùng cần có lối vào này. Nó mở lại biểu mẫu đồng ý.
 - “Chính sách riêng tư” mở trang web trong trình duyệt.
@@ -240,6 +240,7 @@ Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuy
 | `hintColor` | Vòng vào cọc cùng màu | Match each ring to its peg color |
 | `shuffle` | Xáo lại | Shuffle |
 | `paused` | Tạm dừng | Paused |
+| `pause` | Tạm dừng | Pause |
 | `resume` | Tiếp tục | Resume |
 | `restart` | Chơi lại | Play again |
 | `quit` | Thoát | Quit |
@@ -269,3 +270,6 @@ Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuy
 | `pumpRight` | Bơm phải | Right pump |
 | `ringsCount` | {count} trên {total} vòng | {count} of {total} rings |
 | `clockLabel` | {minutes} phút {seconds} giây | {minutes} min {seconds} s |
+| `languageVi` | Tiếng Việt | Tiếng Việt |
+| `languageEn` | English | English |
+| `decimalSeparator` | , | . |

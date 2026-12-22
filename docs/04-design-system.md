@@ -255,6 +255,10 @@ Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`.
 
 Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đục 30%. Núm trắng có bóng `shadow.sm`, chuyển trong `motion.fast`. Công tắc nằm ở cuối một dòng cài đặt, cách nhãn ít nhất `space.4`. Nhãn dùng `text.body`; ghi chú, nếu có, nằm dưới nhãn và dùng `text.caption` màu `color.text.secondary`. Cả dòng là vùng chạm, cao ít nhất `touch.min`, đệm dọc `space.2`, và được đọc thành một công tắc. Khi bấm bất kỳ đâu trên dòng, một vòng tròn `color.action.tint` đường kính 40 hiện quanh núm; khi vô hiệu, cả dòng có độ đục 40%.
 
+### Dòng chọn
+
+Dòng để mở hoặc chọn một thứ, như “Ngôn ngữ” ở cài đặt và từng lựa chọn trong hộp thoại của nó. Nhãn `text.body` bên trái, phần cuối dòng bên phải, cách nhau ít nhất `space.4`; cao ít nhất `touch.min`, đệm dọc `space.2`. Ở cài đặt, phần cuối là giá trị đang dùng, chữ `text.body` màu `color.text.secondary`. Trong danh sách chọn, dòng đang chọn có biểu tượng dấu ✓ bo tròn cỡ `size.icon` màu `color.action`, và trình đọc màn hình đọc là đang được chọn. Khi bấm, nền phủ `color.action.tint`, bo góc `radius.md`.
+
 ### Hộp thoại
 
 Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360. Phía sau là `color.scrim`. Hiện ra trong `motion.base`: mờ dần và trồi lên 5% chiều cao của hộp thoại; khi bật giảm chuyển động thì hiện ngay. Mỗi nút trong hộp thoại rộng bằng hộp thoại, cách nhau `space.3`. Hộp thoại không có tiêu đề, như Kết quả, có nhãn riêng cho trình đọc màn hình.

@@ -5,7 +5,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ring_toy/app.dart';
 import 'package:ring_toy/game/physics_params.dart';
+import 'package:ring_toy/l10n/app_localizations.dart';
 import 'package:ring_toy/ui/components/shell.dart';
 import 'package:ring_toy/ui/game_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
@@ -136,7 +138,12 @@ void main() {
         '${size.width.toInt()} × ${size.height.toInt()}', (tester) async {
       _useScreen(tester, size);
       await tester.pumpWidget(
-        MaterialApp(home: GameScreen(params: PhysicsParams())),
+        MaterialApp(
+          locale: const Locale('vi'),
+          localizationsDelegates: localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: GameScreen(params: PhysicsParams()),
+        ),
       );
       expect(tester.takeException(), isNull);
       final pause = tester.getRect(find.byIcon(Icons.pause_rounded));

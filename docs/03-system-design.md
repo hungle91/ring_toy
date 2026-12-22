@@ -24,7 +24,7 @@ Phiên bản dưới đây là bản mới nhất trên pub.dev vào ngày 20/12
 | Lưu trữ | `shared_preferences` | 2.5.6 | Mốc 2 |
 | Mua trong app | `in_app_purchase` | 3.3.2 | Mốc 3 |
 | Quảng cáo | `google_mobile_ads` | 9.3.0 | Mốc 3 |
-| Song ngữ | `flutter_localizations` và công cụ gen-l10n có sẵn | theo SDK | Mốc 2 |
+| Song ngữ | `flutter_localizations`, `intl` và công cụ gen-l10n có sẵn | theo SDK | Mốc 2 |
 
 Không dùng gói quản lý trạng thái, gói điều hướng, Firebase hay máy chủ.
 
@@ -83,7 +83,8 @@ lib/
     tokens.dart              Mọi token màu, chữ, khoảng cách, chuyển động     (mốc 1)
     theme.dart               ThemeData dựng từ token                          (mốc 2)
     components/              Nút chính và nút phụ, nút biểu tượng, công tắc,  (mốc 2)
-                             hộp thoại (AppDialog, showAppDialog), Pressable,
+                             hộp thoại (AppDialog, showAppDialog), dòng chọn
+                             (AppRow), Pressable,
                              khung chung của các trang (AppPage), vỏ máy (Shell)
     plastic.dart             Cách vẽ nhựa trong cho vòng, cọc, nút bơm        (mốc 1)
     game_screen.dart         GameWidget, hai nút bơm, HUD                     (mốc 1)
@@ -92,11 +93,12 @@ lib/
     home_screen.dart         Chọn chế độ                                      (mốc 2)
     page_route.dart          Chuyển trang mờ dần, dùng chung cho các trang    (mốc 2)
     settings_screen.dart     Âm thanh, rung, nghiêng máy, ngôn ngữ            (mốc 2)
+    language_dialog.dart     Danh sách chọn ngôn ngữ                          (mốc 2)
     pause_dialog.dart        Tạm dừng                                         (mốc 2)
     result_dialog.dart       Kết quả ván Cổ điển và Xếp màu                   (mốc 2)
     paywall_dialog.dart      Mua và khôi phục bản đầy đủ                      (mốc 3)
   l10n/
-    app_en.arb, app_vi.arb                                                    (mốc 2)
+    app_en.arb, app_vi.arb   Mọi chuỗi giao diện; code sinh ra không commit    (mốc 2)
 assets/
   audio/                     Ba tệp ở mốc 1, nhạc thắng ở mốc 2               (mốc 1)
   images/                    Ảnh từ Asset House: vỏ máy, thẻ chế độ, nền      (mốc 2)

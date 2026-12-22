@@ -36,7 +36,7 @@ Future<RingToyApp> app({
 );
 
 void main() {
-  setUp(useStored);
+  setUp(() => useStored({'settings_locale': 'vi'}));
 
   test('locks the screen to portrait', () async {
     TestWidgetsFlutterBinding.ensureInitialized();

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import 'components/app_button.dart';
 import 'components/app_dialog.dart';
 
@@ -12,22 +13,25 @@ Future<PauseChoice> showPauseDialog(BuildContext context) async =>
     await showAppDialog<PauseChoice>(
       context,
       barrierDismissible: false,
-      builder: (context) => AppDialog(
-        title: 'Tạm dừng',
-        actions: [
-          AppButton.primary(
-            label: 'Tiếp tục',
-            onPressed: () => Navigator.pop(context, PauseChoice.resume),
-          ),
-          AppButton.secondary(
-            label: 'Chơi lại',
-            onPressed: () => Navigator.pop(context, PauseChoice.restart),
-          ),
-          AppButton.secondary(
-            label: 'Thoát',
-            onPressed: () => Navigator.pop(context, PauseChoice.quit),
-          ),
-        ],
-      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        return AppDialog(
+          title: l10n.paused,
+          actions: [
+            AppButton.primary(
+              label: l10n.resume,
+              onPressed: () => Navigator.pop(context, PauseChoice.resume),
+            ),
+            AppButton.secondary(
+              label: l10n.restart,
+              onPressed: () => Navigator.pop(context, PauseChoice.restart),
+            ),
+            AppButton.secondary(
+              label: l10n.quit,
+              onPressed: () => Navigator.pop(context, PauseChoice.quit),
+            ),
+          ],
+        );
+      },
     ) ??
     PauseChoice.resume;

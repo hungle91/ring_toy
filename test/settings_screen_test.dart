@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ring_toy/app.dart';
+import 'package:ring_toy/l10n/app_localizations.dart';
 import 'package:ring_toy/game/tilt.dart';
 import 'package:ring_toy/services/settings.dart';
 import 'package:ring_toy/services/storage.dart';
@@ -31,6 +33,9 @@ void main() {
     final settings = Settings(await Storage.load());
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: SettingsScreen(
           settings: settings,
           accelerometer: accelerometer.stream,

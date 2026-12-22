@@ -1,0 +1,91 @@
+{
+  "@@locale": "en",
+  "appTitle": "Ring Toy",
+  "modeClassic": "Classic",
+  "modeRelax": "Relax",
+  "modeColor": "Color Match",
+  "modeRelaxHint": "No timer, just play",
+  "bestTime": "Best {time}",
+  "@bestTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noBestTime": "No best time yet",
+  "fullVersion": "Full version",
+  "unlockFull": "Unlock full version",
+  "hintPumpTilt": "Tap to pump · Tilt to drift",
+  "hintPump": "Tap to pump",
+  "hintColor": "Match each ring to its peg color",
+  "shuffle": "Shuffle",
+  "paused": "Paused",
+  "pause": "Pause",
+  "resume": "Resume",
+  "restart": "Play again",
+  "quit": "Quit",
+  "home": "Home",
+  "newBest": "New best!",
+  "settings": "Settings",
+  "back": "Back",
+  "sound": "Sound",
+  "haptics": "Vibration",
+  "tilt": "Tilt control",
+  "tiltNote": "Turn off if you play lying down or on a tablet.",
+  "language": "Language",
+  "languageSystem": "System default",
+  "restorePurchase": "Restore purchase",
+  "privacyOptions": "Privacy options",
+  "privacyPolicy": "Privacy policy",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "benefitNoAds": "Remove all ads",
+  "benefitColorMode": "Unlock Color Match",
+  "buy": "Buy · {price}",
+  "@buy": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTime": "One-time purchase. Yours forever.",
+  "later": "Not now",
+  "storeUnavailable": "Can't reach the store. Try again later.",
+  "purchaseFailed": "The purchase didn't go through. Try again later.",
+  "restoreNone": "No purchase found.",
+  "pumpLeft": "Left pump",
+  "pumpRight": "Right pump",
+  "ringsCount": "{count} of {total} rings",
+  "@ringsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "clockLabel": "{minutes} min {seconds} s",
+  "@clockLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "languageVi": "Tiếng Việt",
+  "languageEn": "English",
+  "decimalSeparator": "."
+}

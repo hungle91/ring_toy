@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ring_toy/app.dart';
+import 'package:ring_toy/l10n/app_localizations.dart';
 import 'package:ring_toy/game/modes/classic_mode.dart';
 import 'package:ring_toy/game/modes/color_mode.dart';
 import 'package:ring_toy/game/modes/game_mode.dart';
@@ -29,6 +31,9 @@ void main() {
     final opened = <GameMode>[];
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: HomeScreen(
           storage: storage,
           gameBuilder: (mode) {

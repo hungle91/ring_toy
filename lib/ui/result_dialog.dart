@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import 'clock_text.dart';
 import 'components/app_button.dart';
 import 'components/app_dialog.dart';
@@ -20,37 +21,40 @@ Future<ResultChoice> showResultDialog(
     await showAppDialog<ResultChoice>(
       context,
       barrierDismissible: false,
-      builder: (context) => AppDialog(
-        label: clockLabel(time),
-        content: Column(
-          children: [
-            if (isNewBest) ...[
-              const _NewBestBadge(),
-              const SizedBox(height: AppSpace.s3),
-            ],
-            Text(
-              clockText(time),
-              semanticsLabel: clockLabel(time),
-              style: AppText.display,
-            ),
-            if (best != null)
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        return AppDialog(
+          label: clockLabel(time, l10n),
+          content: Column(
+            children: [
+              if (isNewBest) ...[
+                const _NewBestBadge(),
+                const SizedBox(height: AppSpace.s3),
+              ],
               Text(
-                'Kỷ lục ${clockText(best)}',
-                semanticsLabel: 'Kỷ lục ${clockLabel(best)}',
+                clockText(time, l10n),
+                semanticsLabel: clockLabel(time, l10n),
+                style: AppText.display,
               ),
+              if (best != null)
+                Text(
+                  l10n.bestTime(clockText(best, l10n)),
+                  semanticsLabel: l10n.bestTime(clockLabel(best, l10n)),
+                ),
+            ],
+          ),
+          actions: [
+            AppButton.primary(
+              label: l10n.restart,
+              onPressed: () => Navigator.pop(context, ResultChoice.restart),
+            ),
+            AppButton.secondary(
+              label: l10n.home,
+              onPressed: () => Navigator.pop(context, ResultChoice.home),
+            ),
           ],
-        ),
-        actions: [
-          AppButton.primary(
-            label: 'Chơi lại',
-            onPressed: () => Navigator.pop(context, ResultChoice.restart),
-          ),
-          AppButton.secondary(
-            label: 'Màn hình chính',
-            onPressed: () => Navigator.pop(context, ResultChoice.home),
-          ),
-        ],
-      ),
+        );
+      },
     ) ??
     ResultChoice.home;
 
@@ -80,7 +84,7 @@ class _NewBestBadge extends StatelessWidget {
           const SizedBox(width: AppSpace.s2),
           Flexible(
             child: Text(
-              'Kỷ lục mới!',
+              AppLocalizations.of(context).newBest,
               style: AppText.heading,
               textAlign: TextAlign.center,
             ),

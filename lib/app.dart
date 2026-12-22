@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'game/physics_params.dart';
 import 'game/tilt.dart';
+import 'l10n/app_localizations.dart';
 import 'services/audio.dart';
 import 'services/haptics.dart';
 import 'services/screen_awake.dart';
@@ -26,6 +27,13 @@ const _systemBars = SystemUiOverlayStyle(
   systemNavigationBarColor: Colors.transparent,
   systemNavigationBarIconBrightness: Brightness.dark,
 );
+
+/// Not [AppLocalizations.localizationsDelegates]: the Material strings in that
+/// list are for `flutter/material.dart`, so `material_ui` would have none.
+const localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  AppLocalizations.delegate,
+  ...GlobalMaterialLocalizations.delegates,
+];
 
 class RingToyApp extends StatelessWidget {
   const RingToyApp({
@@ -62,33 +70,39 @@ class RingToyApp extends StatelessWidget {
   final Storage? storage;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Ring Toy',
-    theme: buildTheme(),
-    builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-      value: _systemBars,
-      child: child!,
-    ),
-    home: HomeScreen(
-      storage: storage,
-      gameBuilder: (mode) => GameScreen(
-        params: params,
-        mode: mode,
-        accelerometer: settings.tilt ? accelerometer : null,
-        audio: settings.sound ? audio : null,
-        haptics: settings.haptics ? haptics : null,
-        screenAwake: screenAwake,
-        storage: storage,
-        tankOverlayBuilder: _tuning
-            ? (onParamsChanged) =>
-                  TuningPanel(params: params, onChanged: onParamsChanged)
-            : null,
-        showForceZones: _tuning,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: settings,
+    builder: (context, _) => MaterialApp(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      locale: settings.locale,
+      localizationsDelegates: localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: buildTheme(),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: _systemBars,
+        child: child!,
       ),
-      settingsBuilder: (_) => SettingsScreen(
-        settings: settings,
-        accelerometer: accelerometer,
-        version: version,
+      home: HomeScreen(
+        storage: storage,
+        gameBuilder: (mode) => GameScreen(
+          params: params,
+          mode: mode,
+          accelerometer: settings.tilt ? accelerometer : null,
+          audio: settings.sound ? audio : null,
+          haptics: settings.haptics ? haptics : null,
+          screenAwake: screenAwake,
+          storage: storage,
+          tankOverlayBuilder: _tuning
+              ? (onParamsChanged) =>
+                    TuningPanel(params: params, onChanged: onParamsChanged)
+              : null,
+          showForceZones: _tuning,
+        ),
+        settingsBuilder: (_) => SettingsScreen(
+          settings: settings,
+          accelerometer: accelerometer,
+          version: version,
+        ),
       ),
     ),
   );
