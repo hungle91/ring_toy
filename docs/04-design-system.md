@@ -57,7 +57,7 @@ Trong code, token gốc là hằng private của file token. Token ngữ nghĩa 
 | `color.shell.highlight` | `teal.200` | Vệt sáng trên vỏ máy |
 | `color.shell.shade` | `teal.700` | Cạnh tối của vỏ máy |
 | `color.shell.edge` | `teal.900` | Viền ngoài vỏ máy, khung cửa sổ bể |
-| `color.water.top` | `water.200` | Đầu trên của gradient nước; màu nằm dưới ảnh nền và ba hình minh họa của màn hình chính trong lúc ảnh chưa giải mã xong |
+| `color.water.top` | `water.200` | Đầu trên của gradient nước; màu nằm dưới ảnh nền và ba hình minh họa của màn hình chính trong lúc ảnh chưa giải mã xong; nền màn hình khởi động, giống nhau ở chế độ sáng và chế độ tối của máy |
 | `color.water.bottom` | `water.500` | Đầu dưới của gradient nước |
 | `color.water.band` | `white`, độ đục 10% | Dải sáng trôi trong nước |
 | `color.tank.floor` | `water.700` | Đáy bể dốc |

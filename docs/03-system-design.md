@@ -114,6 +114,7 @@ test/
   home_pictures_test.dart    Vẽ ảnh nền màn hình chính thật ở năm cỡ đó       (mốc 2)
   drawn.dart                 Năm cỡ màn hình và cách đo điểm ảnh, dùng chung  (mốc 2)
   app_icon_test.dart         Vùng an toàn và cỡ của các tệp biểu tượng app    (mốc 2)
+  launch_screen_test.dart    Màu nền màn hình khởi động ở chế độ sáng và tối  (mốc 2)
 ```
 
 App mở `home_screen.dart`. Bấm một thẻ thì `HomeScreen` tạo chế độ, gọi `gameBuilder` để dựng màn hình chơi và đẩy trang đó lên; `app.dart` truyền `gameBuilder` vào, nên `HomeScreen` không biết các dịch vụ của màn hình chơi. Nút bánh răng mở màn hình cài đặt theo cùng cách, qua `settingsBuilder`. Nút Thoát của Tạm dừng, nút Màn hình chính và nút quay lại ở Kết quả đều đóng trang chơi. Khi trang chơi đóng, `HomeScreen` đọc lại kỷ lục từ `storage.dart`. Nút quay lại ở màn hình chính thoát app.

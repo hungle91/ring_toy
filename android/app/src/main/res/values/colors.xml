@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- color.water.top of docs/04-design-system.md; test/launch_screen_test.dart keeps them equal. -->
+    <color name="launch_background">#BFEFFF</color>
+</resources>
