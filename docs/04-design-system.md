@@ -278,10 +278,11 @@ Quy tắc:
 | “Tách” | Nhựa gõ nhựa, nhỏ và khô | Khoảng 40 ms |
 | “Cạch” | Nhựa rơi vào khớp, rõ hơn “tách” | Khoảng 80 ms |
 | Nhạc thắng | Ba nốt đi lên, tiếng chuông đồ chơi | Khoảng 1 giây |
+| Tiếng chuông của Thư giãn | Một tiếng chuông nhỏ, nhẹ hơn nhạc thắng | Khoảng 1 giây |
 
 Không có nhạc nền.
 
-Bốn tệp âm thanh lấy từ nguồn miễn phí, do tác giả chọn. Nguồn và giấy phép của từng tệp được ghi ở `docs/credits.md`.
+Năm tệp âm thanh lấy từ nguồn miễn phí, do tác giả chọn. Nguồn và giấy phép của từng tệp được ghi ở `docs/credits.md`.
 
 ## Biểu tượng app
 
@@ -291,4 +292,4 @@ Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên
 
 - Màu chưa được nhìn thử trên màn hình điện thoại ngoài trời.
 - Chưa có ảnh nào từ Asset House: vỏ máy, hình minh họa của thẻ chế độ, nền màn hình chính, biểu tượng app và ảnh cho trang store đều chưa được tạo.
-- `docs/credits.md` mới ghi ba âm của mốc 1; ảnh Asset House và nhạc thắng sẽ được thêm khi có.
+- `docs/credits.md` mới ghi âm thanh và font; ảnh Asset House sẽ được thêm khi có.
