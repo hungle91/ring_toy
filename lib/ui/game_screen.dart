@@ -19,6 +19,7 @@ import '../services/storage.dart';
 import 'clock_text.dart';
 import 'components/app_icon_button.dart';
 import 'components/pressable.dart';
+import 'components/shell.dart';
 import 'pause_dialog.dart';
 import 'plastic.dart';
 import 'result_dialog.dart';
@@ -253,15 +254,7 @@ class _GameScreenState extends State<GameScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.shellEdge,
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.shellBase,
-            borderRadius: BorderRadius.circular(AppRadius.shell),
-            border: Border.all(
-              color: AppColors.shellEdge,
-              width: AppStroke.edge,
-            ),
-          ),
+        body: Shell(
           child: SafeArea(
             child: Column(
               children: [

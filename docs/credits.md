@@ -1,5 +1,41 @@
 # Ghi nguồn
 
+## Ảnh (`assets/images/`)
+
+Mọi ảnh làm bằng Asset House với model Nano Banana 3 (`gemini-nano-banana-3`, Google AI Studio API), do Claude Code điều khiển qua dòng lệnh. Prompt viết riêng cho Ring Toy. Không dùng tác phẩm của bên thứ ba, ảnh hay prompt của Tile Toy làm đầu vào.
+
+Giấy phép: điều khoản của Gemini API (https://aistudio.google.com/docs/terms, bản có hiệu lực 23/03/2026, đọc ngày 22/12/2026) nói Google không nhận quyền sở hữu nội dung được tạo ra, và dịch vụ dành cho người làm phần mềm dùng vào mục đích nghề nghiệp hoặc kinh doanh. Điều khoản cũng cấm dùng dịch vụ như một phần của ứng dụng nhắm tới, hoặc nhiều khả năng được dùng bởi, người dưới 18 tuổi. Ring Toy không gọi API này: app chỉ chứa ảnh tĩnh đã tạo sẵn.
+
+### Vỏ máy (22/12/2026)
+
+Project `ring_toy`, canvas `shell` của Asset House. Tổng cộng 9 ảnh.
+
+**Ảnh concept**, tham chiếu kiểu dáng cho mọi ảnh của Ring Toy, không vào app. Đợt đầu có 4 ảnh, 9:16, 1K, chỉ khác nhau ở câu “Finish”; tác giả chọn ảnh thứ hai (`7045017356695e518da2b2f5421852ec`) nhưng thích cọc của ảnh thứ ba (`ee119fb087215979b9b19b550f8f6b78`). Prompt của ảnh thứ hai:
+
+> Original design of a handheld water ring-toss toy, a single upright device filling the whole tall frame, straight-on front view, no perspective, no hands, no table. The body is one thick piece of glossy see-through teal plastic (#19B5A5), a tall rectangle with large rounded corners and a chunky raised rim. In the middle a large tall window with rounded corners and a dark teal frame (#0A4F4A) opens onto a tank of clear pale blue water, lighter at the top (#BFEFFF) and deeper blue at the bottom (#4FB8E8). Two short cream pegs (#FFF8EC) with round tops stand on the tank floor. Ten small flat rings float and rest in the water, five coral red (#FF5A5F) and five sunny yellow (#FFC83D), with a few round air bubbles. Below the window, two large round orange push buttons (#FF8A3D), one at the left and one at the right. Soft light from the top left: a bright soft highlight along the top left edge of the plastic, a darker teal shade (#0E7F75) along the bottom right edge. Finish: thick bubble-like plastic with a wide rounded bevel, soft light bending inside the rim. Polished 3D toy render for a mobile game, bright and cheerful, plain dark teal background outside the rounded corners. No text, no letters, no numbers, no logo, no brand, no stickers, no characters, not a copy of any existing product.
+
+Ảnh concept cuối cùng (`253f9204d78e594a9a72e9cadc996fd4`) ghép hai ảnh đó, với cả hai làm ảnh đầu vào:
+
+> Edit the first image. Replace only its two cream pegs with the two pegs of the second image: a slim cream stem with a round ball on top and a small round foot. Keep the pegs at the same two places on the tank floor. Keep everything else of the first image exactly the same: the teal plastic body, the rim, the highlights, the window, the water, the rings, the bubbles, the orange buttons, the light and the background. No text, no logo, no brand.
+
+**`shell.webp`**: 4 ảnh, 9:16, 2K (1530 × 2720), với ảnh concept thứ hai làm ảnh tham chiếu. Ảnh đầu tiên (`a37aa8972f1352b1b2543e1b196231c9`) được chọn. Prompt:
+
+> The empty front plate of the toy in the reference image, made of the same glossy see-through teal plastic with the same rim and the same light, but with nothing on it: no window, no tank, no water, no rings, no pegs, no buttons, no holes, no screws, no lines, no patterns. One flat upright rounded rectangle, straight-on front view, no perspective, perfectly symmetrical outline, straight parallel sides, filling almost the whole tall frame with only a thin even margin around it. Plain dark teal background (#0A4F4A) in the margin, no shadow on the background. The corners are round, with a radius of about one tenth of the plate width. Along the outline runs a narrow glossy raised rim, thin, about one thirtieth of the plate width, the same thickness on all four sides, with a crisp bright highlight along the top left and a darker teal (#0E7F75) along the bottom right. Inside the rim the whole plate is one smooth, even, bright teal surface (#19B5A5), slightly lighter (#4CCFC1) toward the top left corner, a very soft gradient with no streaks, no spots, no reflections and no texture. The rim looks like clear candy plastic with light bending softly inside it. Polished clean 3D render for a mobile game. No text, no letters, no logo, no brand.
+
+Các bước xử lý:
+
+1. Cắt sát mép vỏ: 1226 × 2064 điểm ảnh, từ điểm (152, 328).
+2. Dựng lại ở cỡ 1152 × 2048 theo chín mảnh: góc 314 × 314 thu về 144 × 144, để bán kính góc bo là 40 điểm logic và viền nhựa dày khoảng 11; các cạnh và mảnh giữa giãn theo.
+3. Làm mịn phần thân bên trong viền bằng Gaussian blur, sigma 48, chỉ lấy điểm ảnh của phần thân để màu viền không loang vào.
+4. Pha 10% màu `color.shell.highlight` vào phần thân, để đạt mức tương phản của [04-design-system.md](04-design-system.md).
+5. Vẽ đè viền rõ hơn, vì trên điện thoại thật viền gốc quá nhạt. Số đo là khoảng cách tới mép ảnh, tính bằng điểm ảnh (3 điểm ảnh là một điểm logic):
+   - 0 đến 6: nét ngoài `color.shell.edge`, đậm 55%. Đậm hơn thì nét lẫn vào nền phía sau, trông như vỏ hở mép.
+   - 10 đến 21: gờ sáng `#E9FFFB`, mạnh ở phía trên bên trái, yếu ở phía dưới bên phải.
+   - 22 đến 32: rãnh `color.shell.edge`, nhạt đi 80% ở hai góc dưới để giữ tương phản quanh nút bơm.
+   - 32 đến 36: mép sáng `#E9FFFB`.
+   - Từ 36 trở vào: bóng đổ mềm rộng khoảng 10 lên thân vỏ, nhạt dần rồi hết trước vùng nút bơm. Thân vỏ sáng thêm về góc trên bên trái và đậm thêm về góc dưới bên phải.
+6. Lưu WebP, chất lượng 95.
+
 ## Âm thanh (`assets/audio/`)
 
 Lấy từ Freesound ngày 2026-12-20, riêng âm của `win.wav` và `chime.wav` ngày 2026-12-22. Mọi âm nguồn đều là CC0 1.0 (tuyên bố trao vào phạm vi công cộng, https://creativecommons.org/publicdomain/zero/1.0/): giấy phép ghi trên trang của từng âm đã được kiểm tra vào ngày đó. CC0 không đòi ghi tên tác giả, nhưng nguồn vẫn được ghi ở đây.

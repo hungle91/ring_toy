@@ -10,6 +10,7 @@ import 'clock_text.dart';
 import 'components/app_icon_button.dart';
 import 'components/app_page.dart';
 import 'components/pressable.dart';
+import 'components/shell.dart';
 import 'page_route.dart';
 import 'tokens.dart';
 
@@ -34,6 +35,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  // So that a play screen opens with its shell already decoded.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(Shell.image, context);
+  }
+
   Future<void> _play(GameMode mode) async {
     await Navigator.push(
       context,

@@ -181,7 +181,17 @@ Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứ
 
 ### Vỏ máy
 
-Chiếm toàn màn hình chơi. Vỏ máy là ảnh làm bằng Asset House: nhựa trong màu `color.shell.base`, vệt sáng ở phía trên bên trái và cạnh tối ở phía dưới bên phải, cùng hướng sáng với các vật thể vẽ bằng code. Ảnh phải phủ được mọi tỉ lệ màn hình mà không méo; cách cắt và kéo giãn ảnh được chốt trong ticket vỏ máy của mốc 2. Trong mốc 1, vỏ máy là một nền phẳng màu `color.shell.base`, bo góc `radius.shell`, viền `color.shell.edge` dày `stroke.edge`; nền phía sau góc bo là `color.shell.edge`. Vỏ máy nằm cả dưới thanh trạng thái và thanh điều hướng của hệ thống, và biểu tượng trên hai thanh này màu tối. Vỏ máy chứa ba vùng từ trên xuống: thanh HUD, cửa sổ bể, vùng nút bơm.
+Chiếm toàn màn hình chơi. Vỏ máy là ảnh làm bằng Asset House: nhựa trong màu `color.shell.base`, vệt sáng ở phía trên bên trái và cạnh tối ở phía dưới bên phải, cùng hướng sáng với các vật thể vẽ bằng code. Ảnh chỉ có thân vỏ và viền nhựa; khung cửa sổ bể và nút bơm vẽ bằng code đè lên. Nền phía sau góc bo là `color.shell.edge`, và màu `color.shell.base` nằm dưới ảnh trong lúc ảnh chưa giải mã xong. Vỏ máy nằm cả dưới thanh trạng thái và thanh điều hướng của hệ thống, và biểu tượng trên hai thanh này màu tối. Vỏ máy chứa ba vùng từ trên xuống: thanh HUD, cửa sổ bể, vùng nút bơm.
+
+Cách cắt và kéo giãn ảnh, để phủ mọi tỉ lệ màn hình mà không méo:
+
+- Một tệp `assets/images/shell.webp` cỡ 1152 × 2048 dùng cho mọi máy, vẽ ở tỉ lệ 3 điểm ảnh cho một điểm logic.
+- Ảnh được cắt thành chín mảnh. Bốn góc 48 × 48 điểm logic giữ nguyên cỡ và chứa trọn đường cong cùng các vệt sáng. Bốn cạnh chỉ giãn theo chiều dọc của cạnh đó. Mảnh giữa giãn theo cả hai chiều.
+- Vì vậy phần nằm ngoài bốn góc phải trơn: cạnh thẳng và đều, mảnh giữa chỉ có một gradient mềm, không có chi tiết hay hoa văn.
+- Mép vỏ trong ảnh trùng với mép ảnh. Góc bo trong ảnh có bán kính `radius.shell`, và code cắt ảnh theo cùng bán kính đó.
+- Viền nhựa dày tối đa 12 điểm logic, để không chạm khung bể vốn cách mép màn hình `space.4`.
+
+`test/shell_test.dart` vẽ ảnh thật ở năm cỡ màn hình, từ 360 × 640 đến 1024 × 1366. Test kiểm góc giống nhau ở mọi cỡ, ảnh phủ tới mép, `color.text.primary` đạt 4,5 lần dưới nút tạm dừng và `color.outline` đạt 3 lần quanh nút bơm. Ảnh mới không đạt thì sửa ảnh, không hạ ngưỡng.
 
 ### Cửa sổ bể
 
@@ -276,7 +286,7 @@ Claude Code điều khiển ứng dụng Asset House qua dòng lệnh để tạ
 Quy tắc:
 
 - Prompt viết riêng cho Ring Toy. Không dùng tác phẩm của bên thứ ba làm ảnh đầu vào, và không mô tả một món đồ chơi có thương hiệu.
-- Ảnh theo hướng nhựa trong và bảng màu ở mục “Màu”. Trong một nhóm ảnh, ảnh đầu tiên được chọn làm ảnh tham chiếu kiểu dáng cho các ảnh còn lại.
+- Ảnh theo hướng nhựa trong và bảng màu ở mục “Màu”. Ảnh tham chiếu kiểu dáng cho mọi ảnh là ảnh concept cả món đồ chơi, ghi ở `docs/credits.md`; ảnh này nằm trong Asset House và không vào app.
 - Chữ đặt trên ảnh vẫn phải đạt mức tương phản nêu ở mục “Độ tương phản đã kiểm tra”.
 - Mỗi đợt tạo ảnh được ghi vào `docs/credits.md`: ngày, model, prompt và giấy phép.
 
@@ -303,5 +313,4 @@ Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên
 ## Những gì chưa có
 
 - Màu chưa được nhìn thử trên màn hình điện thoại ngoài trời.
-- Chưa có ảnh nào từ Asset House: vỏ máy, hình minh họa của thẻ chế độ, nền màn hình chính, biểu tượng app và ảnh cho trang store đều chưa được tạo.
-- `docs/credits.md` mới ghi âm thanh và font; ảnh Asset House sẽ được thêm khi có.
+- Mới có ảnh vỏ máy từ Asset House: hình minh họa của thẻ chế độ, nền màn hình chính, biểu tượng app và ảnh cho trang store đều chưa được tạo.
