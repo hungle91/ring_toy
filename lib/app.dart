@@ -80,7 +80,7 @@ class RingToyApp extends StatelessWidget {
       theme: buildTheme(),
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: _systemBars,
-        child: child!,
+        child: MediaQuery.withNoTextScaling(child: child!),
       ),
       home: HomeScreen(
         storage: storage,

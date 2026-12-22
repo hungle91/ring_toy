@@ -29,7 +29,6 @@ Future<void> showLanguageDialog(BuildContext context, Settings settings) =>
               for (final locale in const [null, Locale('vi'), Locale('en')])
                 AppRow(
                   label: languageName(locale, l10n),
-                  selected: locale == current,
                   trailing: locale == current
                       ? const Icon(
                           Icons.check_rounded,

@@ -24,23 +24,14 @@ Future<ResultChoice> showResultDialog(
       builder: (context) {
         final l10n = AppLocalizations.of(context);
         return AppDialog(
-          label: clockLabel(time, l10n),
           content: Column(
             children: [
               if (isNewBest) ...[
                 const _NewBestBadge(),
                 const SizedBox(height: AppSpace.s3),
               ],
-              Text(
-                clockText(time, l10n),
-                semanticsLabel: clockLabel(time, l10n),
-                style: AppText.display,
-              ),
-              if (best != null)
-                Text(
-                  l10n.bestTime(clockText(best, l10n)),
-                  semanticsLabel: l10n.bestTime(clockLabel(best, l10n)),
-                ),
+              Text(clockText(time, l10n), style: AppText.display),
+              if (best != null) Text(l10n.bestTime(clockText(best, l10n))),
             ],
           ),
           actions: [
@@ -70,10 +61,9 @@ class _NewBestBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: reducedMotion ? 1 : 0, end: 1),
-      duration: reducedMotion ? Duration.zero : AppMotion.pop,
+      tween: Tween(begin: 0, end: 1),
+      duration: AppMotion.pop,
       curve: AppMotion.popCurve,
       builder: (context, scale, badge) =>
           Transform.scale(scale: scale, child: badge),

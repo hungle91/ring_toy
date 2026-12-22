@@ -7,7 +7,7 @@ const _thumb = AppSize.switchHeight - 2 * AppSpace.s1;
 const _halo = AppSize.switchHeight + AppSpace.s2;
 
 /// A row of the settings: its [label], a [note] under it if given, and a switch
-/// at the end. The whole row is the touch area, read out as one switch. A null
+/// at the end. The whole row is the touch area. A null
 /// [onChanged] disables it.
 class AppSwitchRow extends StatelessWidget {
   const AppSwitchRow({
@@ -27,36 +27,33 @@ class AppSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final note = this.note;
     final onChanged = this.onChanged;
-    return MergeSemantics(
-      child: Pressable(
-        toggled: value,
-        onPressed: onChanged == null ? null : () => onChanged(!value),
-        builder: (context, pressed) => ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppTouch.min),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label, style: AppText.body),
-                      if (note != null)
-                        Text(
-                          note,
-                          style: AppText.caption.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+    return Pressable(
+      onPressed: onChanged == null ? null : () => onChanged(!value),
+      builder: (context, pressed) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppTouch.min),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: AppText.body),
+                    if (note != null)
+                      Text(
+                        note,
+                        style: AppText.caption.copyWith(
+                          color: AppColors.textSecondary,
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-                const SizedBox(width: AppSpace.s4),
-                _Switch(value: value, pressed: pressed),
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpace.s4),
+              _Switch(value: value, pressed: pressed),
+            ],
           ),
         ),
       ),

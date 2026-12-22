@@ -73,10 +73,9 @@ void main() {
 
   Future<void> openLanguageList(
     WidgetTester tester, {
-    required String settings,
     required String language,
   }) async {
-    await tester.tap(find.bySemanticsLabel(settings));
+    await tester.tap(find.byIcon(Icons.settings_rounded));
     await tester.pumpAndSettle();
     await tester.tap(find.text(language));
     await tester.pumpAndSettle();
@@ -89,23 +88,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the pause button is read out as an action, not as a state', (
-    tester,
-  ) async {
-    useStored({'settings_locale': 'en'});
-    await openApp(tester);
-    await tester.tap(find.text('Relax'));
-    await tester.pump();
-    await tester.pump(AppMotion.base);
-
-    expect(find.bySemanticsLabel('Pause'), findsOneWidget);
-  });
-
   testWidgets('a language chosen in the settings shows at once, and stays '
       'when the app opens again', (tester) async {
     phoneSpeaks(tester, const [Locale('en', 'US')]);
     await openApp(tester);
-    await openLanguageList(tester, settings: 'Settings', language: 'Language');
+    await openLanguageList(tester, language: 'Language');
 
     await choose(tester, 'Tiếng Việt');
 
@@ -122,7 +109,7 @@ void main() {
     useStored({'settings_locale': 'vi'});
     phoneSpeaks(tester, const [Locale('en', 'US')]);
     await openApp(tester);
-    await openLanguageList(tester, settings: 'Cài đặt', language: 'Ngôn ngữ');
+    await openLanguageList(tester, language: 'Ngôn ngữ');
 
     await choose(tester, 'Theo máy');
 
@@ -131,44 +118,14 @@ void main() {
     expect(Settings(await Storage.load()).locale, isNull);
   });
 
-  testWidgets('the list tells a screen reader which language is in use', (
-    tester,
-  ) async {
-    useStored({'settings_locale': 'vi'});
-    await openApp(tester);
-    await openLanguageList(tester, settings: 'Cài đặt', language: 'Ngôn ngữ');
-
-    for (final (option, selected) in [
-      ('Theo máy', false),
-      ('Tiếng Việt', true),
-      ('English', false),
-    ]) {
-      expect(
-        tester.getSemantics(
-          find.descendant(
-            of: find.byType(AppDialog),
-            matching: find.text(option),
-          ),
-        ),
-        isSemantics(
-          label: option,
-          isButton: true,
-          isSelected: selected,
-          hasTapAction: true,
-        ),
-      );
-    }
-  });
-
   for (final code in ['vi', 'en']) {
-    testWidgets('no page or dialog overflows in $code on a small phone with '
-        'the largest text', (tester) async {
+    testWidgets('no page or dialog overflows in $code on a small phone', (
+      tester,
+    ) async {
       tester.view
         ..physicalSize = const Size(360, 640)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       useStored({'settings_locale': code, 'best_time_classic_ms': 83456});
       final l10n = lookupAppLocalizations(Locale(code));
       // Not pumpAndSettle: the game of the play screen never settles.
@@ -190,13 +147,13 @@ void main() {
 
       await openApp(tester);
       await wait();
-      await tap(find.bySemanticsLabel(l10n.settings));
+      await tap(find.byIcon(Icons.settings_rounded));
       await tap(find.text(l10n.language));
       await back();
       await back();
       for (final mode in [l10n.modeClassic, l10n.modeRelax, l10n.modeColor]) {
         await tap(find.text(mode));
-        await tap(find.bySemanticsLabel(l10n.pause));
+        await tap(find.byIcon(Icons.pause_rounded));
         await tap(find.text(l10n.quit));
       }
       showResultDialog(

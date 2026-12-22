@@ -8,8 +8,3 @@ String clockText(Duration time, AppLocalizations l10n) {
   final seconds = (tenths ~/ 10 % 60).toString().padLeft(2, '0');
   return '${tenths ~/ 600}:$seconds${l10n.decimalSeparator}${tenths % 10}';
 }
-
-/// The clock read out as a sentence, in whole seconds so that it changes
-/// once a second.
-String clockLabel(Duration time, AppLocalizations l10n) =>
-    l10n.clockLabel(time.inMinutes, time.inSeconds % 60);

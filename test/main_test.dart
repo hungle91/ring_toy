@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/app.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
@@ -43,9 +44,9 @@ void main() {
     final calls = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      calls.add(call);
-      return null;
-    });
+          calls.add(call);
+          return null;
+        });
 
     await lockPortrait();
 
@@ -67,11 +68,21 @@ void main() {
     await tester.pump();
     await tester.pump(AppMotion.base);
 
-    expect(find.bySemanticsLabel('Bơm trái'), findsOneWidget);
+    expect(find.byKey(const Key('pumpLeft')), findsOneWidget);
     expect(
       find.text('Chỉnh'),
       const bool.fromEnvironment('TUNING') ? findsOneWidget : findsNothing,
     );
+  });
+
+  testWidgets('the text stays the same size whatever the phone asks for', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(await app());
+
+    expect(tester.getSize(find.text('Ring Toy')).height, closeTo(34, 1));
   });
 
   testWidgets('the app opens on the home screen, and Thoát of a round comes '
@@ -82,7 +93,7 @@ void main() {
     await tester.pump(AppMotion.base);
     expect(find.text('Xáo lại'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Tạm dừng'));
+    await tester.tap(find.byIcon(Icons.pause_rounded));
     await tester.pump();
     await tester.pump(AppMotion.base);
     await tester.tap(find.text('Thoát'));
@@ -95,13 +106,11 @@ void main() {
   testWidgets('a round opened while the last one still fades out keeps the '
       'screen awake', (tester) async {
     final screenAwake = FakeScreenAwake();
-    await tester.pumpWidget(
-      await app(screenAwake: screenAwake),
-    );
+    await tester.pumpWidget(await app(screenAwake: screenAwake));
     await tester.tap(find.text('Cổ điển'));
     await tester.pump();
     await tester.pump(AppMotion.base);
-    await tester.tap(find.bySemanticsLabel('Tạm dừng'));
+    await tester.tap(find.byIcon(Icons.pause_rounded));
     await tester.pump();
     await tester.pump(AppMotion.base);
     await tester.tap(find.text('Thoát'));
@@ -110,10 +119,7 @@ void main() {
 
     await tester.tap(find.text('Thư giãn'));
     await tester.pump();
-    expect(
-      find.byType(GameScreen, skipOffstage: false),
-      findsNWidgets(2),
-    );
+    expect(find.byType(GameScreen, skipOffstage: false), findsNWidgets(2));
     for (var i = 0; i < 4; i++) {
       await tester.pump(AppMotion.base);
     }
@@ -141,13 +147,13 @@ void main() {
           haptics: haptics,
         ),
       );
-      await tester.tap(find.bySemanticsLabel('Cài đặt'));
+      await tester.tap(find.byIcon(Icons.settings_rounded));
       await tester.pumpAndSettle();
       for (final label in switches) {
         await tester.tap(find.text(label));
       }
       await tester.pump();
-      await tester.tap(find.bySemanticsLabel('Quay lại'));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cổ điển'));
       await tester.pump();
@@ -166,7 +172,7 @@ void main() {
       final haptics = FakeHaptics();
       await playAfter(tester, ['Âm thanh'], audio: audio, haptics: haptics);
 
-      await tester.tap(find.bySemanticsLabel('Bơm trái'));
+      await tester.tap(find.byKey(const Key('pumpLeft')));
       await tester.pump(const Duration(milliseconds: 16));
 
       expect(audio.played, isEmpty);
@@ -180,7 +186,7 @@ void main() {
       final haptics = FakeHaptics();
       await playAfter(tester, ['Rung'], audio: audio, haptics: haptics);
 
-      await tester.tap(find.bySemanticsLabel('Bơm trái'));
+      await tester.tap(find.byKey(const Key('pumpLeft')));
       await tester.pump(const Duration(milliseconds: 16));
 
       expect(audio.played, contains('bup'));
@@ -193,7 +199,7 @@ void main() {
       expect(find.text('Bấm để bơm'), findsOneWidget);
       expect(accelerometer.hasListener, isFalse);
 
-      await tester.tap(find.bySemanticsLabel('Bơm trái'));
+      await tester.tap(find.byKey(const Key('pumpLeft')));
       accelerometer.add((x: 9.80665, y: 0));
       await tester.pump(const Duration(milliseconds: 16));
 
@@ -202,12 +208,9 @@ void main() {
 
     testWidgets('leaves the tilt on by default', (tester) async {
       final game = await playAfter(tester, []);
-      expect(
-        find.text('Bấm để bơm · Nghiêng để vòng trôi'),
-        findsOneWidget,
-      );
+      expect(find.text('Bấm để bơm · Nghiêng để vòng trôi'), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Bơm trái'));
+      await tester.tap(find.byKey(const Key('pumpLeft')));
       await tester.pump(const Duration(milliseconds: 16));
       accelerometer.add((x: 9.80665, y: 0));
       await tester.pump(const Duration(milliseconds: 16));

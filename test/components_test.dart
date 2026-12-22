@@ -107,7 +107,7 @@ void main() {
       await finger.up();
     });
 
-    testWidgets('a disabled button is dimmed, cannot be pressed and says so', (
+    testWidgets('a disabled button is dimmed, cannot be pressed', (
       tester,
     ) async {
       await _pump(
@@ -123,54 +123,18 @@ void main() {
       await tester.pump(AppMotion.press);
       expect(_faceColor(tester), AppColors.action);
       await finger.up();
-      expect(
-        tester.getSemantics(find.byType(AppButton)),
-        isSemantics(
-          label: 'Chơi',
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: false,
-        ),
-      );
-    });
-
-    testWidgets('an enabled button is read as a button that can be tapped', (
-      tester,
-    ) async {
-      await _pump(tester, AppButton.primary(label: 'Chơi', onPressed: () {}));
-
-      expect(
-        tester.getSemantics(find.byType(AppButton)),
-        isSemantics(
-          label: 'Chơi',
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: true,
-          hasTapAction: true,
-        ),
-      );
     });
   });
 
   group('AppIconButton', () {
-    testWidgets('has a 48 point touch area and a label for screen readers', (
-      tester,
-    ) async {
+    testWidgets('has a 48 point touch area', (tester) async {
       var taps = 0;
       await _pump(
         tester,
-        AppIconButton(
-          icon: Icons.settings_rounded,
-          label: 'Cài đặt',
-          onPressed: () => taps++,
-        ),
+        AppIconButton(icon: Icons.settings_rounded, onPressed: () => taps++),
       );
 
       expect(tester.getSize(find.byType(AppIconButton)), const Size.square(48));
-      expect(
-        tester.getSemantics(find.byType(AppIconButton)),
-        isSemantics(label: 'Cài đặt', isButton: true, hasTapAction: true),
-      );
       await tester.tap(find.byType(AppIconButton));
       expect(taps, 1);
     });
@@ -180,11 +144,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        AppIconButton(
-          icon: Icons.settings_rounded,
-          label: 'Cài đặt',
-          onPressed: () {},
-        ),
+        AppIconButton(icon: Icons.settings_rounded, onPressed: () {}),
       );
       final finger = await tester.startGesture(
         tester.getCenter(find.byType(AppIconButton)),
@@ -202,11 +162,7 @@ void main() {
 
       await _pump(
         tester,
-        const AppIconButton(
-          icon: Icons.settings_rounded,
-          label: 'Cài đặt',
-          onPressed: null,
-        ),
+        const AppIconButton(icon: Icons.settings_rounded, onPressed: null),
       );
       expect(_opacity(tester, AppIconButton), AppOpacity.disabled);
     });
@@ -229,48 +185,35 @@ void main() {
       expect(asked, [true, true, true]);
     });
 
-    testWidgets(
-      'has a 56 by 32 switch on a row at least 48 high, and is read as one '
-      'switch that is on or off, with its note',
-      (tester) async {
-        await _pump(
-          tester,
-          AppSwitchRow(
-            label: 'Rung',
-            note: 'Ghi chú',
-            value: true,
-            onChanged: (_) {},
-          ),
-        );
+    testWidgets('has a 56 by 32 switch on a row at least 48 high', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        AppSwitchRow(
+          label: 'Rung',
+          note: 'Ghi chú',
+          value: true,
+          onChanged: (_) {},
+        ),
+      );
 
-        expect(
-          tester.getSize(find.byType(AppSwitchRow)).height,
-          greaterThanOrEqualTo(48),
-        );
-        final track = tester.widget<AnimatedContainer>(
-          find.byType(AnimatedContainer),
-        );
-        expect(
-          track.constraints!.tighten(),
-          const BoxConstraints.tightFor(
-            width: AppSize.switchWidth,
-            height: AppSize.switchHeight,
-          ),
-        );
-        expect((track.decoration! as BoxDecoration).color, AppColors.action);
-        expect(
-          tester.getSemantics(find.byType(AppSwitchRow)),
-          isSemantics(
-            label: 'Rung\nGhi chú',
-            isToggled: true,
-            hasToggledState: true,
-            hasEnabledState: true,
-            isEnabled: true,
-            hasTapAction: true,
-          ),
-        );
-      },
-    );
+      expect(
+        tester.getSize(find.byType(AppSwitchRow)).height,
+        greaterThanOrEqualTo(48),
+      );
+      final track = tester.widget<AnimatedContainer>(
+        find.byType(AnimatedContainer),
+      );
+      expect(
+        track.constraints!.tighten(),
+        const BoxConstraints.tightFor(
+          width: AppSize.switchWidth,
+          height: AppSize.switchHeight,
+        ),
+      );
+      expect((track.decoration! as BoxDecoration).color, AppColors.action);
+    });
 
     testWidgets('an off switch has the off color and the thumb on the left', (
       tester,
@@ -312,33 +255,18 @@ void main() {
       );
       expect(dimmed, findsOneWidget);
       await tester.tap(find.byType(AppSwitchRow));
-      expect(
-        tester.getSemantics(find.byType(AppSwitchRow)),
-        isSemantics(
-          isToggled: true,
-          hasToggledState: true,
-          hasEnabledState: true,
-          isEnabled: false,
-        ),
-      );
     });
   });
 
   group('AppDialog', () {
     Future<Future<int?>> open(
       WidgetTester tester, {
-      bool reducedMotion = false,
       bool barrierDismissible = true,
     }) async {
       late BuildContext context;
       await tester.pumpWidget(
         MaterialApp(
           theme: buildTheme(),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(disableAnimations: reducedMotion),
-            child: child!,
-          ),
           home: Builder(
             builder: (c) {
               context = c;
@@ -434,22 +362,13 @@ void main() {
       expect(find.byType(AppDialog), findsOneWidget);
     });
 
-    testWidgets('appears in motion.base, or at once when motion is reduced', (
-      tester,
-    ) async {
+    testWidgets('appears in motion.base', (tester) async {
       await open(tester);
       await tester.pump();
       await tester.pump(AppMotion.base ~/ 2);
       expect(tester.hasRunningAnimations, isTrue);
       await tester.pump(AppMotion.base);
       expect(tester.hasRunningAnimations, isFalse);
-
-      await tester.pumpWidget(const SizedBox());
-      await open(tester, reducedMotion: true);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(tester.hasRunningAnimations, isFalse);
-      expect(find.text('Tạm dừng'), findsOneWidget);
     });
   });
 }

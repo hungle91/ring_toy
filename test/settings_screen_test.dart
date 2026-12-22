@@ -135,21 +135,14 @@ void main() {
       addTearDown(tester.view.reset);
     }
 
-    testWidgets('fits a small phone with the largest text', (tester) async {
+    testWidgets('fits a small phone', (tester) async {
       useScreen(tester, const Size(360, 640));
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpSettings(tester);
 
       expect(tester.takeException(), isNull);
       expect(
         tester.getBottomLeft(find.text('Phiên bản 1.2.3')).dy,
         lessThan(640),
-      );
-      // One line at 1.3 times the size of the token.
-      expect(
-        tester.getSize(find.text('Âm thanh')).height,
-        closeTo(22 * 1.3, 1),
       );
     });
 

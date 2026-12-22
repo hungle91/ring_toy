@@ -104,7 +104,7 @@ Kết quả đo trong mô phỏng:
 **Vòi giữa và lực xòe.** Đây là phương án đang thử cho khe giữa hai cọc, nằm sau hai công tắc của bảng chỉnh thông số, mặc định tắt:
 
 - Lực xòe: lực của mỗi vòi đi dọc tia của hình nón cụt thay vì thẳng lên, nên có thành phần ngang đẩy vòng ra xa trục vòi. Trên trục vòi lực vẫn thẳng lên; ở rìa vùng lực, lực nghiêng đúng bằng nửa góc mở.
-- Vòi giữa: một vòi thứ ba nằm giữa hai cọc. Nó chỉ phun khi hai nút bơm được bấm cùng lúc, tức cách nhau không quá 0,15 giây. Bấm một nút thì không phun, kể cả khi ngón tay kia còn đè trên nút còn lại. Độ mạnh của nó so với hai vòi bên là một thông số. Trình đọc màn hình bấm từng nút một nên chưa phun được vòi giữa; việc này phải xử lý nếu vòi giữa được giữ lại.
+- Vòi giữa: một vòi thứ ba nằm giữa hai cọc. Nó chỉ phun khi hai nút bơm được bấm cùng lúc, tức cách nhau không quá 0,15 giây. Bấm một nút thì không phun, kể cả khi ngón tay kia còn đè trên nút còn lại. Độ mạnh của nó so với hai vòi bên là một thông số.
 
 Kết quả đo trong mô phỏng, trên đáy dốc 10° với ma sát đáy 0 và nghiêng máy tắt:
 

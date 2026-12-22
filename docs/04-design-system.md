@@ -137,7 +137,7 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 
 - Cỡ chữ nhỏ nhất là 12.
 - Đồng hồ dùng chữ số có bề rộng bằng nhau, để con số không nhảy ngang khi đang chạy. Nunito không có tính năng chữ số cùng bề rộng (`tnum`), nhưng mười chữ số mặc định của tệp đã rộng bằng nhau: 600 đơn vị ở độ đậm 800, đo bằng fontTools. Vì vậy không cần ô có bề rộng cố định; một test nạp tệp font thật và kiểm điều này, để bắt lỗi nếu font bị thay.
-- Màn hình chính, cài đặt và hộp thoại theo cỡ chữ của hệ thống, tối đa 1,3 lần. HUD trong ván giữ cỡ cố định.
+- Mọi màn hình dùng cỡ chữ cố định, không theo cỡ chữ của hệ thống.
 
 ## Khoảng cách, bo góc, đổ bóng
 
@@ -165,7 +165,7 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | `motion.pop` | 400 ms, giảm tốc có nảy | Huy hiệu kỷ lục mới, bộ đếm khi có vòng mới được tính |
 | `motion.fade` | 600 ms, tuyến tính | Vòng mờ đi ở Thư giãn; hiện lại cũng mất chừng đó |
 
-Khi hệ thống bật giảm chuyển động: bỏ `motion.pop` và hiệu ứng mừng (đợt bọt nước khi đủ vòng ở Thư giãn), hộp thoại hiện ngay không trượt, trang mới hiện ngay không mờ dần. Chuyển động vật lý của vòng và bọt nước giữ nguyên, vì đó là nội dung của game.
+Game không đọc cài đặt giảm chuyển động của hệ thống: mọi hiệu ứng luôn chạy.
 
 ## Cách vẽ từng chất liệu
 
@@ -219,7 +219,7 @@ Hình tròn, đường kính `touch.pump`. Mặt nút màu `color.pump.base` the
 | Đang bấm | Mặt nút lún xuống còn `depth.pumpPressed`, màu chuyển sang `color.pump.shade`, trong `motion.press` |
 | Tạm dừng | Độ đục `opacity.pumpPaused`, không nhận chạm |
 
-Nút bơm không có chữ. Nhãn cho trình đọc màn hình là “Bơm trái” và “Bơm phải”. Một lần chạm của trình đọc màn hình là một nhịp bơm.
+Nút bơm không có chữ.
 
 ### Nút chính và nút phụ
 
@@ -239,7 +239,7 @@ Mỗi màn hình có nhiều nhất một nút chính.
 
 ### Nút biểu tượng
 
-Vùng chạm `touch.min`, biểu tượng 24, màu `color.text.primary`. Dùng bộ biểu tượng Material kiểu bo tròn có sẵn trong Flutter. Mỗi nút có nhãn cho trình đọc màn hình. Khi bấm, nền là hình tròn `color.action.tint`; khi vô hiệu, độ đục 40%.
+Vùng chạm `touch.min`, biểu tượng 24, màu `color.text.primary`. Dùng bộ biểu tượng Material kiểu bo tròn có sẵn trong Flutter. Khi bấm, nền là hình tròn `color.action.tint`; khi vô hiệu, độ đục 40%.
 
 ### Bộ đếm và đồng hồ
 
@@ -261,7 +261,7 @@ Một ảnh làm bằng Asset House, như nhìn vào trong bể: nước xanh nh
 
 ### Thẻ chế độ
 
-Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa của chế độ (ảnh làm bằng Asset House) trong ô vuông `size.modePicture`, bo góc `radius.md`, cách phần chữ `space.4`. Bên phải là tên (`text.heading`) và một dòng phụ (`text.caption` màu `color.text.secondary`, ví dụ kỷ lục). Khi bấm, nền phủ thêm `color.action.tint`. Trình đọc màn hình đọc cả thẻ thành một nút. Thẻ bị khóa có biểu tượng ổ khóa ở góc và hình minh họa có độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ. Nền thẻ và chữ không mờ đi: ở độ đục 70%, dòng phụ chỉ còn đạt 3,2 lần.
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa của chế độ (ảnh làm bằng Asset House) trong ô vuông `size.modePicture`, bo góc `radius.md`, cách phần chữ `space.4`. Bên phải là tên (`text.heading`) và một dòng phụ (`text.caption` màu `color.text.secondary`, ví dụ kỷ lục). Khi bấm, nền phủ thêm `color.action.tint`. Thẻ bị khóa có biểu tượng ổ khóa ở góc và hình minh họa có độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ. Nền thẻ và chữ không mờ đi: ở độ đục 70%, dòng phụ chỉ còn đạt 3,2 lần.
 
 Mỗi hình là một ảnh vuông kín, như một cửa sổ nhỏ nhìn vào bể, và chỉ có một ý để vẫn rõ ở cỡ 56:
 
@@ -271,23 +271,23 @@ Mỗi hình là một ảnh vuông kín, như một cửa sổ nhỏ nhìn vào 
 | Thư giãn | `mode_relax.webp` | Một vòng vàng trôi giữa bọt nước. Không dùng vòng coral, để không lẫn với biểu tượng app |
 | Xếp màu | `mode_color.webp` | Hai cọc cùng màu với vòng của nó, như trong game: cọc trái và bốn vòng màu coral, cọc phải và bốn vòng màu vàng |
 
-Mỗi tệp cỡ 224 × 224, đủ cho màn hình bốn điểm ảnh một điểm logic. Trình đọc màn hình bỏ qua hình. Vòng vàng trong hình Xếp màu không có ba khía như trong game: ở cỡ này khía chỉ là nhiễu, và tên chế độ nằm ngay bên cạnh.
+Mỗi tệp cỡ 224 × 224, đủ cho màn hình bốn điểm ảnh một điểm logic. Vòng vàng trong hình Xếp màu không có ba khía như trong game: ở cỡ này khía chỉ là nhiễu, và tên chế độ nằm ngay bên cạnh.
 
 ### Công tắc
 
-Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đục 30%. Núm trắng có bóng `shadow.sm`, chuyển trong `motion.fast`. Công tắc nằm ở cuối một dòng cài đặt, cách nhãn ít nhất `space.4`. Nhãn dùng `text.body`; ghi chú, nếu có, nằm dưới nhãn và dùng `text.caption` màu `color.text.secondary`. Cả dòng là vùng chạm, cao ít nhất `touch.min`, đệm dọc `space.2`, và được đọc thành một công tắc. Khi bấm bất kỳ đâu trên dòng, một vòng tròn `color.action.tint` đường kính 40 hiện quanh núm; khi vô hiệu, cả dòng có độ đục 40%.
+Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đục 30%. Núm trắng có bóng `shadow.sm`, chuyển trong `motion.fast`. Công tắc nằm ở cuối một dòng cài đặt, cách nhãn ít nhất `space.4`. Nhãn dùng `text.body`; ghi chú, nếu có, nằm dưới nhãn và dùng `text.caption` màu `color.text.secondary`. Cả dòng là vùng chạm, cao ít nhất `touch.min`, đệm dọc `space.2`. Khi bấm bất kỳ đâu trên dòng, một vòng tròn `color.action.tint` đường kính 40 hiện quanh núm; khi vô hiệu, cả dòng có độ đục 40%.
 
 ### Dòng chọn
 
-Dòng để mở hoặc chọn một thứ, như “Ngôn ngữ” ở cài đặt và từng lựa chọn trong hộp thoại của nó. Nhãn `text.body` bên trái, phần cuối dòng bên phải, cách nhau ít nhất `space.4`; cao ít nhất `touch.min`, đệm dọc `space.2`. Ở cài đặt, phần cuối là giá trị đang dùng, chữ `text.body` màu `color.text.secondary`. Trong danh sách chọn, dòng đang chọn có biểu tượng dấu ✓ bo tròn cỡ `size.icon` màu `color.action`, và trình đọc màn hình đọc là đang được chọn. Khi bấm, nền phủ `color.action.tint`, bo góc `radius.md`.
+Dòng để mở hoặc chọn một thứ, như “Ngôn ngữ” ở cài đặt và từng lựa chọn trong hộp thoại của nó. Nhãn `text.body` bên trái, phần cuối dòng bên phải, cách nhau ít nhất `space.4`; cao ít nhất `touch.min`, đệm dọc `space.2`. Ở cài đặt, phần cuối là giá trị đang dùng, chữ `text.body` màu `color.text.secondary`. Trong danh sách chọn, dòng đang chọn có biểu tượng dấu ✓ bo tròn cỡ `size.icon` màu `color.action`. Khi bấm, nền phủ `color.action.tint`, bo góc `radius.md`.
 
 ### Hộp thoại
 
-Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360. Phía sau là `color.scrim`. Hiện ra trong `motion.base`: mờ dần và trồi lên 5% chiều cao của hộp thoại; khi bật giảm chuyển động thì hiện ngay. Mỗi nút trong hộp thoại rộng bằng hộp thoại, cách nhau `space.3`. Hộp thoại không có tiêu đề, như Kết quả, có nhãn riêng cho trình đọc màn hình.
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360. Phía sau là `color.scrim`. Hiện ra trong `motion.base`: mờ dần và trồi lên 5% chiều cao của hộp thoại. Mỗi nút trong hộp thoại rộng bằng hộp thoại, cách nhau `space.3`.
 
 ### Huy hiệu kỷ lục mới
 
-Dòng “Kỷ lục mới!” kiểu `text.heading`, giữa hai biểu tượng ngôi sao bo tròn cỡ `size.icon` màu `color.action`, cách chữ `space.2`. Nunito không có ký tự ★ nên ngôi sao là biểu tượng. Huy hiệu nằm trên thời gian vừa đạt ở Kết quả, cách `space.3`, và phóng to từ 0 theo `motion.pop`; khi bật giảm chuyển động thì hiện ngay ở cỡ đầy đủ.
+Dòng “Kỷ lục mới!” kiểu `text.heading`, giữa hai biểu tượng ngôi sao bo tròn cỡ `size.icon` màu `color.action`, cách chữ `space.2`. Nunito không có ký tự ★ nên ngôi sao là biểu tượng. Huy hiệu nằm trên thời gian vừa đạt ở Kết quả, cách `space.3`, và phóng to từ 0 theo `motion.pop`.
 
 ### Ô quảng cáo
 

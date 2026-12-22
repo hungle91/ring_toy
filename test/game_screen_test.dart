@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
@@ -54,6 +53,15 @@ final _clockTexts = find.textContaining(RegExp(r'^\d+:\d\d,\d$'));
 /// The time on the HUD clock.
 String clock(WidgetTester tester) => tester.widget<Text>(_clockTexts).data!;
 
+double hintOpacity(WidgetTester tester, String hint) => tester
+    .widget<FadeTransition>(
+      find
+          .ancestor(of: find.text(hint), matching: find.byType(FadeTransition))
+          .first,
+    )
+    .opacity
+    .value;
+
 Future<void> playFor(WidgetTester tester, int frames) async {
   for (var i = 0; i < frames; i++) {
     await tester.pump(frame);
@@ -61,7 +69,7 @@ Future<void> playFor(WidgetTester tester, int frames) async {
 }
 
 Future<void> openPause(WidgetTester tester) async {
-  await tester.tap(find.bySemanticsLabel('Tạm dừng'));
+  await tester.tap(find.byIcon(Icons.pause_rounded));
   await tester.pump();
   await tester.pump(AppMotion.base);
 }
@@ -90,42 +98,37 @@ void main() {
     await pumpScreen(tester, GameScreen(params: PhysicsParams()));
 
     expect(find.text('Chỉnh'), findsNothing);
-    expect(find.bySemanticsLabel('Bơm trái'), findsOneWidget);
-    expect(find.bySemanticsLabel('Bơm phải'), findsOneWidget);
+    expect(find.byKey(const Key('pumpLeft')), findsOneWidget);
+    expect(find.byKey(const Key('pumpRight')), findsOneWidget);
   });
 
-  testWidgets('the HUD shows the counted rings, read out as a sentence', (
-    tester,
-  ) async {
+  testWidgets('the HUD shows the counted rings', (tester) async {
     final game = await pumpScreen(tester, GameScreen(params: PhysicsParams()));
 
     expect(find.text('0/10'), findsOneWidget);
-    expect(find.bySemanticsLabel('0 trên 10 vòng'), findsOneWidget);
 
     game.countedRings.value = 7;
     await tester.pump();
 
     expect(find.text('7/10'), findsOneWidget);
-    expect(find.bySemanticsLabel('7 trên 10 vòng'), findsOneWidget);
   });
 
-  testWidgets('the HUD clock stays at 0:00,0 until the first pump, then runs, '
-      'read out in whole seconds', (tester) async {
+  testWidgets('the HUD clock stays at 0:00,0 until the first pump, then runs', (
+    tester,
+  ) async {
     await pumpScreen(tester, GameScreen(params: PhysicsParams()));
     for (var i = 0; i < 60; i++) {
       await tester.pump(frame);
     }
     expect(find.text('0:00,0'), findsOneWidget);
-    expect(find.bySemanticsLabel('0 phút 0 giây'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    await tester.tap(find.byKey(const Key('pumpLeft')));
     // 1.28 s.
     for (var i = 0; i < 80; i++) {
       await tester.pump(frame);
     }
 
     expect(find.text('0:01,2'), findsOneWidget);
-    expect(find.bySemanticsLabel('0 phút 1 giây'), findsOneWidget);
   });
 
   testWidgets('the hint shows while the round is ready, fades at the first '
@@ -137,18 +140,18 @@ void main() {
       tester,
       GameScreen(params: PhysicsParams(), accelerometer: accelerometer.stream),
     );
-    expect(find.semantics.byLabel(hint), findsOneWidget);
+    expect(hintOpacity(tester, hint), greaterThan(0));
 
-    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    await tester.tap(find.byKey(const Key('pumpLeft')));
     await tester.pump(frame);
     // Still fading.
-    expect(find.semantics.byLabel(hint), findsOneWidget);
+    expect(hintOpacity(tester, hint), greaterThan(0));
     await tester.pump(AppMotion.base);
-    expect(find.semantics.byLabel(hint), findsNothing);
+    expect(hintOpacity(tester, hint), 0);
 
     await openPause(tester);
     await choose(tester, 'Chơi lại');
-    expect(find.semantics.byLabel(hint), findsOneWidget);
+    expect(hintOpacity(tester, hint), greaterThan(0));
   });
 
   testWidgets('the hint only says Bấm để bơm while the tilt is off', (
@@ -159,7 +162,7 @@ void main() {
     addTearDown(accelerometer.close);
 
     await pumpScreen(tester, GameScreen(params: PhysicsParams()));
-    expect(find.semantics.byLabel(hint), findsOneWidget);
+    expect(hintOpacity(tester, hint), greaterThan(0));
 
     await pumpScreen(
       tester,
@@ -169,7 +172,7 @@ void main() {
         accelerometer: accelerometer.stream,
       ),
     );
-    expect(find.semantics.byLabel(hint), findsOneWidget);
+    expect(hintOpacity(tester, hint), greaterThan(0));
 
     await pumpScreen(
       tester,
@@ -181,7 +184,7 @@ void main() {
     );
     accelerometer.addError(Exception('NO_SENSOR'));
     await tester.pump();
-    expect(find.semantics.byLabel(hint), findsOneWidget);
+    expect(hintOpacity(tester, hint), greaterThan(0));
   });
 
   testWidgets('the open tuning panel leaves the pump and pause buttons in '
@@ -200,9 +203,9 @@ void main() {
     await tester.pump();
 
     expect(find.byType(Slider), findsWidgets);
-    expect(find.bySemanticsLabel('Bơm trái').hitTestable(), findsOneWidget);
-    expect(find.bySemanticsLabel('Bơm phải').hitTestable(), findsOneWidget);
-    expect(find.bySemanticsLabel('Tạm dừng').hitTestable(), findsOneWidget);
+    expect(find.byKey(const Key('pumpLeft')).hitTestable(), findsOneWidget);
+    expect(find.byKey(const Key('pumpRight')).hitTestable(), findsOneWidget);
+    expect(find.byIcon(Icons.pause_rounded).hitTestable(), findsOneWidget);
   });
 
   testWidgets('the position sliders of the tuning panel move a jet and a peg '
@@ -236,7 +239,7 @@ void main() {
 
     await slideToTheMiddle('jetXs[0]');
     final gesture = await tester.startGesture(
-      tester.getCenter(find.bySemanticsLabel('Bơm trái')),
+      tester.getCenter(find.byKey(const Key('pumpLeft'))),
     );
     for (var i = 0; i < 30; i++) {
       await tester.pump(frame);
@@ -261,7 +264,7 @@ void main() {
     final restingY = ring.body.position.y;
 
     final gesture = await tester.startGesture(
-      tester.getCenter(find.bySemanticsLabel('Bơm trái')),
+      tester.getCenter(find.byKey(const Key('pumpLeft'))),
     );
     for (var i = 0; i < 60; i++) {
       await tester.pump(frame);
@@ -280,7 +283,7 @@ void main() {
       'clock back to zero until the next first pump', (tester) async {
     final game = await pumpScreen(tester, GameScreen(params: PhysicsParams()));
     List<double> xs() => [for (final ring in game.rings) ring.body.position.x];
-    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    await tester.tap(find.byKey(const Key('pumpLeft')));
     for (var i = 0; i < 30; i++) {
       await tester.pump(frame);
     }
@@ -304,11 +307,11 @@ void main() {
     }
 
     final left = await tester.startGesture(
-      tester.getCenter(find.bySemanticsLabel('Bơm trái')),
+      tester.getCenter(find.byKey(const Key('pumpLeft'))),
       pointer: 1,
     );
     final right = await tester.startGesture(
-      tester.getCenter(find.bySemanticsLabel('Bơm phải')),
+      tester.getCenter(find.byKey(const Key('pumpRight'))),
       pointer: 2,
     );
     for (var i = 0; i < 30; i++) {
@@ -322,44 +325,16 @@ void main() {
     }
   });
 
-  testWidgets('each pump button is a button at least as big as the pump '
-      'touch target, named for the screen reader', (tester) async {
+  testWidgets('each pump button is at least as big as the pump '
+      'touch target', (tester) async {
     await pumpScreen(tester, GameScreen(params: PhysicsParams()));
 
-    for (final label in ['Bơm trái', 'Bơm phải']) {
-      final button = find.bySemanticsLabel(label);
+    for (final key in ['pumpLeft', 'pumpRight']) {
+      final button = find.byKey(Key(key));
       final size = tester.getSize(button);
       expect(size.width, greaterThanOrEqualTo(AppTouch.pump));
       expect(size.height, greaterThanOrEqualTo(AppTouch.pump));
-      expect(
-        tester.getSemantics(button),
-        isSemantics(label: label, isButton: true, hasTapAction: true),
-      );
-      expect(find.text(label), findsNothing);
     }
-  });
-
-  testWidgets('a tap from the screen reader on Bơm trái gives one pulse, even '
-      'in hold-to-spray mode', (tester) async {
-    final params = PhysicsParams()
-      ..floorSlopeDegrees = 0
-      ..floorFriction = 0.3
-      ..holdToSpray = true
-      ..ringCount = 1;
-    final game = await pumpScreen(tester, GameScreen(params: params));
-    final ring = game.rings.single;
-    ring.moveTo(Vector2(params.jetXs[0], params.lyingRingY));
-    final restingY = ring.body.position.y;
-
-    tester.semantics.tap(find.semantics.byLabel('Bơm trái'));
-    var highestY = restingY;
-    for (var i = 0; i < 60; i++) {
-      await tester.pump(frame);
-      highestY = min(highestY, ring.body.position.y);
-    }
-
-    // One pulse lifts the ring 5 to 6 units; spraying on lifts it further.
-    expect(restingY - highestY, inInclusiveRange(1, 8));
   });
 
   testWidgets('Bơm trái stays down in hold-to-spray mode until the last of '
@@ -373,7 +348,7 @@ void main() {
     final ring = game.rings.single;
     ring.moveTo(Vector2(params.jetXs[0], params.lyingRingY));
     final restingY = ring.body.position.y;
-    final button = tester.getCenter(find.bySemanticsLabel('Bơm trái'));
+    final button = tester.getCenter(find.byKey(const Key('pumpLeft')));
 
     final first = await tester.startGesture(button, pointer: 1);
     final second = await tester.startGesture(button, pointer: 2);
@@ -396,7 +371,7 @@ void main() {
       tester,
     ) async {
       await pumpScreen(tester, GameScreen(params: PhysicsParams()));
-      await tester.tap(find.bySemanticsLabel('Bơm trái'));
+      await tester.tap(find.byKey(const Key('pumpLeft')));
       await playFor(tester, 60);
 
       await openPause(tester);
@@ -420,12 +395,7 @@ void main() {
       tester,
     ) async {
       await pumpScreen(tester, GameScreen(params: PhysicsParams()));
-      // The modal barrier hides the page from the semantics tree, so the
-      // buttons are found by their widget.
-      final leftPump = find.byWidgetPredicate(
-        (widget) =>
-            widget is Semantics && widget.properties.label == 'Bơm trái',
-      );
+      final leftPump = find.byKey(const Key('pumpLeft'));
       double opacity() => tester
           .widget<Opacity>(
             find.ancestor(of: leftPump, matching: find.byType(Opacity)).first,
@@ -462,7 +432,7 @@ void main() {
     testWidgets('opens from the back button of Android, which then resumes '
         'the round', (tester) async {
       await pumpScreen(tester, GameScreen(params: PhysicsParams()));
-      await tester.tap(find.bySemanticsLabel('Bơm trái'));
+      await tester.tap(find.byKey(const Key('pumpLeft')));
       await playFor(tester, 60);
 
       await pressBack(tester);
@@ -511,7 +481,7 @@ void main() {
         Vector2(params.pegXs[0], params.tankHeight - params.rimRadius - 1),
       );
       // The right jet does not reach the ring.
-      await tester.tap(find.bySemanticsLabel('Bơm phải'));
+      await tester.tap(find.byKey(const Key('pumpRight')));
       for (var i = 0; i < 60 && game.countedRings.value == 0; i++) {
         await tester.pump(frame);
       }
@@ -648,8 +618,7 @@ void main() {
       expect(find.byWidget(_pageBelow), findsOneWidget);
     });
 
-    testWidgets('pops the badge up, but shows it at full size at once when '
-        'motion is reduced', (tester) async {
+    testWidgets('pops the badge up', (tester) async {
       final storage = await Storage.load();
       double badgeWidth() => tester.getRect(find.text('Kỷ lục mới!')).width;
 
@@ -658,16 +627,6 @@ void main() {
       await tester.pump(AppMotion.pop);
       final full = badgeWidth();
       expect(starting, lessThan(full));
-
-      await tester.pumpWidget(const SizedBox());
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-      );
-      useStored();
-      await win(tester, storage: await Storage.load());
-      expect(badgeWidth(), full);
     });
 
     testWidgets('lets the screen turn off until the next round', (
@@ -682,14 +641,11 @@ void main() {
       expect(screenAwake.kept, isTrue);
     });
 
-    testWidgets('leaves room for a banner on a small phone with the largest '
-        'text', (tester) async {
+    testWidgets('leaves room for a banner on a small phone', (tester) async {
       tester.view
         ..physicalSize = const Size(360, 640)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
       await win(tester, storage: await Storage.load());
       await tester.pump(AppMotion.pop);
@@ -706,11 +662,6 @@ void main() {
       expect(
         card.height + AppSpace.s6 + 50,
         lessThanOrEqualTo(640 - 2 * AppSpace.s6),
-      );
-      // One line at 1.3 times the size of the token.
-      expect(
-        tester.getSize(find.text('Kỷ lục mới!')).height,
-        closeTo(26 * 1.3, 1),
       );
     });
   });
@@ -750,7 +701,7 @@ void main() {
         Vector2(params.pegXs[0], params.tankHeight - params.rimRadius - 1),
       );
       // The right jet does not reach the ring.
-      await tester.tap(find.bySemanticsLabel('Bơm phải'));
+      await tester.tap(find.byKey(const Key('pumpRight')));
       for (var i = 0; i < 60 && game.countedRings.value == 0; i++) {
         await tester.pump(frame);
       }
@@ -767,11 +718,7 @@ void main() {
       );
 
       expect(_clockTexts, findsNothing);
-      final shuffle = find.bySemanticsLabel('Xáo lại');
-      expect(
-        tester.getSemantics(shuffle),
-        isSemantics(label: 'Xáo lại', isButton: true, hasTapAction: true),
-      );
+      expect(find.text('Xáo lại'), findsOneWidget);
       final size = tester.getSize(find.byType(Pressable).last);
       expect(size.width, greaterThanOrEqualTo(AppTouch.min));
       expect(size.height, greaterThanOrEqualTo(AppTouch.min));
@@ -796,20 +743,6 @@ void main() {
       expect(find.byType(AppDialog), findsNothing);
       expect(game.countedRings.value, 0);
       expect(mode.state.value, RoundState.playing);
-    });
-
-    testWidgets('leaves out the bubbles of the celebration with reduced '
-        'motion, but not the chime', (tester) async {
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-      );
-      final audio = FakeAudio();
-      final game = await countAll(tester, RelaxMode(), audio: audio);
-
-      expect(audio.played, contains('chime'));
-      expect(game.bubbles.positions.length, lessThanOrEqualTo(8));
     });
 
     testWidgets('scatters the rings at once with Xáo lại, even during the '
@@ -906,7 +839,7 @@ void main() {
     final ring = game.rings.single;
     ring.moveTo(Vector2(params.jetXs[0], params.lyingRingY));
     final gesture = await tester.startGesture(
-      tester.getCenter(find.bySemanticsLabel('Bơm trái')),
+      tester.getCenter(find.byKey(const Key('pumpLeft'))),
     );
     for (var i = 0; i < 10; i++) {
       await tester.pump(frame);
@@ -933,7 +866,7 @@ void main() {
     );
     await pass(tester, [AppLifecycleState.resumed]);
     await pumpScreen(tester, GameScreen(params: PhysicsParams()));
-    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    await tester.tap(find.byKey(const Key('pumpLeft')));
     await playFor(tester, 60);
     final before = clock(tester);
 
@@ -956,7 +889,7 @@ void main() {
     );
     await pass(tester, [AppLifecycleState.resumed]);
     await pumpScreen(tester, GameScreen(params: PhysicsParams()));
-    await tester.tap(find.bySemanticsLabel('Bơm trái'));
+    await tester.tap(find.byKey(const Key('pumpLeft')));
     await playFor(tester, 10);
 
     await pass(tester, [AppLifecycleState.inactive]);
@@ -982,7 +915,7 @@ void main() {
     await pass(tester, [AppLifecycleState.resumed]);
 
     expect(find.text('Tiếp tục'), findsNothing);
-    expect(find.semantics.byLabel('Bấm để bơm'), findsOneWidget);
+    expect(hintOpacity(tester, 'Bấm để bơm'), greaterThan(0));
   });
 
   group('the accelerometer', () {
@@ -992,7 +925,7 @@ void main() {
 
     // The tilt sets the gravity only once the round is played.
     Future<void> startRound(WidgetTester tester) =>
-        tester.tap(find.bySemanticsLabel('Bơm trái'));
+        tester.tap(find.byKey(const Key('pumpLeft')));
 
     testWidgets('tilts the gravity in the tank once the round is played', (
       tester,

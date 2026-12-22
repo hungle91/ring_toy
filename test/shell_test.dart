@@ -89,8 +89,8 @@ void main() {
       expect(tester.takeException(), isNull);
       final pause = tester.getRect(find.byIcon(Icons.pause_rounded));
       final pumps = [
-        for (final label in ['Bơm trái', 'Bơm phải'])
-          tester.getRect(find.bySemanticsLabel(label)),
+        for (final key in ['pumpLeft', 'pumpRight'])
+          tester.getRect(find.byKey(Key(key))),
       ];
 
       final shell = await _drawShell(tester, size);

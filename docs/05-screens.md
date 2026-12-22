@@ -214,13 +214,7 @@ MVP không có bố cục riêng cho tablet. Bể giữ bề rộng tối đa 48
 
 ## Trợ năng
 
-- Mọi nút có nhãn cho trình đọc màn hình. Bộ đếm và đồng hồ được đọc thành câu, ví dụ “7 trên 10 vòng” và “0 phút 42 giây”. Đồng hồ chỉ được đọc tới từng giây, bỏ phần mười, để câu đọc không đổi mỗi khung hình, và trình đọc màn hình không tự đọc lên khi đồng hồ chạy.
-- Mọi vùng chạm lớn ít nhất 48 × 48.
-- Không thông tin nào chỉ được truyền bằng màu; xem mục “Không dựa vào màu” trong design system.
-- Menu và hộp thoại theo cỡ chữ của hệ thống, tối đa 1,3 lần, và không bị cắt chữ ở mức đó.
-- Rung và âm thanh tắt được riêng từng cái.
-
-Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuyển động, nên người dùng trình đọc màn hình không chơi được. Chỉ menu và cài đặt dùng được bằng trình đọc màn hình.
+Đây là game nên không hỗ trợ trợ năng: không có nhãn cho trình đọc màn hình, không theo cỡ chữ của hệ thống, không đọc cài đặt giảm chuyển động.
 
 ## Chuỗi văn bản
 
@@ -240,14 +234,12 @@ Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuy
 | `hintColor` | Vòng vào cọc cùng màu | Match each ring to its peg color |
 | `shuffle` | Xáo lại | Shuffle |
 | `paused` | Tạm dừng | Paused |
-| `pause` | Tạm dừng | Pause |
 | `resume` | Tiếp tục | Resume |
 | `restart` | Chơi lại | Play again |
 | `quit` | Thoát | Quit |
 | `home` | Màn hình chính | Home |
 | `newBest` | Kỷ lục mới! | New best! |
 | `settings` | Cài đặt | Settings |
-| `back` | Quay lại | Back |
 | `sound` | Âm thanh | Sound |
 | `haptics` | Rung | Vibration |
 | `tilt` | Nghiêng máy | Tilt control |
@@ -266,10 +258,6 @@ Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuy
 | `storeUnavailable` | Không kết nối được cửa hàng. Thử lại sau. | Can't reach the store. Try again later. |
 | `purchaseFailed` | Giao dịch chưa thành công. Thử lại sau. | The purchase didn't go through. Try again later. |
 | `restoreNone` | Không tìm thấy giao dịch nào. | No purchase found. |
-| `pumpLeft` | Bơm trái | Left pump |
-| `pumpRight` | Bơm phải | Right pump |
-| `ringsCount` | {count} trên {total} vòng | {count} of {total} rings |
-| `clockLabel` | {minutes} phút {seconds} giây | {minutes} min {seconds} s |
 | `languageVi` | Tiếng Việt | Tiếng Việt |
 | `languageEn` | English | English |
 | `decimalSeparator` | , | . |

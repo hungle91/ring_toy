@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ring_toy/ui/components/app_icon_button.dart';
 import 'package:ring_toy/app.dart';
 import 'package:ring_toy/l10n/app_localizations.dart';
 import 'package:ring_toy/game/modes/classic_mode.dart';
@@ -117,51 +118,16 @@ void main() {
     expect(calls, contains('SystemNavigator.pop'));
   });
 
-  testWidgets('a card is read out as one button, with its best time as a '
-      'sentence', (tester) async {
-    useStored({'best_time_classic_ms': 83456});
-    await pumpHome(tester, storage: await Storage.load());
-
-    expect(
-      tester.getSemantics(card('Cổ điển')),
-      isSemantics(
-        label: 'Cổ điển\nKỷ lục 1 phút 23 giây',
-        isButton: true,
-        hasTapAction: true,
-      ),
-    );
-  });
-
   testWidgets('the settings button opens the settings screen', (tester) async {
     await pumpHome(tester);
 
-    await tester.tap(find.bySemanticsLabel('Cài đặt'));
+    await tester.tap(find.byIcon(Icons.settings_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('settings screen'), findsOneWidget);
   });
 
-  testWidgets('a screen reader is told that the play screen is a new page', (
-    tester,
-  ) async {
-    await pumpHome(tester);
-    await tester.tap(find.text('Cổ điển'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.ancestor(
-        of: find.text('play screen'),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is Semantics && widget.properties.scopesRoute == true,
-        ),
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('fades to the play screen, or shows it at once when motion is '
-      'reduced', (tester) async {
+  testWidgets('fades to the play screen', (tester) async {
     double opacity() => tester
         .widget<FadeTransition>(
           find
@@ -173,23 +139,12 @@ void main() {
         )
         .opacity
         .value;
-    Future<void> open() async {
-      await pumpHome(tester);
-      await tester.tap(find.text('Cổ điển'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 1));
-    }
-
-    await open();
+    await pumpHome(tester);
+    await tester.tap(find.text('Cổ điển'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
     expect(opacity(), lessThan(1));
     await tester.pump(AppMotion.base);
-    expect(opacity(), 1);
-
-    await tester.pumpWidget(const SizedBox());
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await open();
     expect(opacity(), 1);
   });
 
@@ -206,7 +161,7 @@ void main() {
       await pumpHome(tester);
 
       expect(
-        tester.getTopLeft(find.bySemanticsLabel('Cài đặt')).dy,
+        tester.getTopLeft(find.byType(AppIconButton)).dy,
         greaterThanOrEqualTo(40),
       );
       await tester.scrollUntilVisible(find.text('Xếp màu'), 50);
@@ -227,21 +182,16 @@ void main() {
       final rect = tester.getRect(card('Cổ điển'));
       expect(rect.width, 480 - 2 * AppSpace.s4);
       expect(rect.center.dx, 400);
-      expect(
-        tester.getTopRight(find.bySemanticsLabel('Cài đặt')).dx,
-        rect.right,
-      );
+      expect(tester.getTopRight(find.byType(AppIconButton)).dx, rect.right);
     });
 
     testWidgets('leaves room for the button of the full version and a banner '
-        'on a small phone with the largest text', (tester) async {
+        'on a small phone', (tester) async {
       useScreen(
         tester,
         const Size(360, 640),
         padding: const FakeViewPadding(top: 24, bottom: 48),
       );
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpHome(tester);
 
       final content = tester.getSize(find.byType(SingleChildScrollView));
@@ -249,11 +199,6 @@ void main() {
       expect(
         AppTouch.min + content.height + buttonAndBanner,
         lessThanOrEqualTo(640 - 24 - 48),
-      );
-      // One line at 1.3 times the size of the token.
-      expect(
-        tester.getSize(find.text('Ring Toy')).height,
-        closeTo(34 * 1.3, 1),
       );
     });
   });

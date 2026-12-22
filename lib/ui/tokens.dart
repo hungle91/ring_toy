@@ -80,7 +80,6 @@ abstract final class AppText {
   static const family = 'Nunito';
 
   /// The most that the text size of the system enlarges the menus and dialogs.
-  static const maxScale = 1.3;
 
   static final display = _nunito(40, 44, FontWeight.w800);
   static final title = _nunito(28, 34, FontWeight.w800);

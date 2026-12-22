@@ -71,16 +71,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 AppIconButton(
                   icon: Icons.arrow_back_rounded,
-                  label: l10n.back,
                   onPressed: () => Navigator.pop(context),
                 ),
                 const SizedBox(width: AppSpace.s2),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(l10n.settings, style: AppText.title),
-                  ),
-                ),
+                Expanded(child: Text(l10n.settings, style: AppText.title)),
               ],
             ),
           ),

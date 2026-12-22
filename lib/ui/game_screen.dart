@@ -149,7 +149,6 @@ class _GameScreenState extends State<GameScreen> {
     if (_mode case RelaxMode(:final celebrating) when celebrating.value) {
       widget.audio?.chime();
       widget.haptics?.light();
-      if (MediaQuery.disableAnimationsOf(context)) return;
       final params = widget.params;
       [...params.jetXs, ...params.pegXs].forEach(_game.bubbles.burst);
     }
@@ -246,7 +245,6 @@ class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) {
     final params = widget.params;
     final tankOverlayBuilder = widget.tankOverlayBuilder;
-    final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -271,7 +269,6 @@ class _GameScreenState extends State<GameScreen> {
                           alignment: Alignment.centerLeft,
                           child: AppIconButton(
                             icon: Icons.pause_rounded,
-                            label: l10n.pause,
                             onPressed: _pause,
                           ),
                         ),
@@ -336,14 +333,14 @@ class _GameScreenState extends State<GameScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           _PumpButton(
+                            key: const Key('pumpLeft'),
                             game: _game,
                             jetIndex: 0,
-                            label: l10n.pumpLeft,
                           ),
                           _PumpButton(
+                            key: const Key('pumpRight'),
                             game: _game,
                             jetIndex: 1,
-                            label: l10n.pumpRight,
                           ),
                         ],
                       ),
@@ -369,10 +366,7 @@ class _RingCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: counted,
-    builder: (context, count, _) => _HudPill(
-      text: '$count/$total',
-      label: AppLocalizations.of(context).ringsCount(count, total),
-    ),
+    builder: (context, count, _) => _HudPill(text: '$count/$total'),
   );
 }
 
@@ -385,10 +379,8 @@ class _Clock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: time,
-    builder: (context, now, _) {
-      final l10n = AppLocalizations.of(context);
-      return _HudPill(text: clockText(now, l10n), label: clockLabel(now, l10n));
-    },
+    builder: (context, now, _) =>
+        _HudPill(text: clockText(now, AppLocalizations.of(context))),
   );
 }
 
@@ -407,42 +399,33 @@ class _ShuffleButton extends StatelessWidget {
         height: AppTouch.min,
         child: Center(
           widthFactor: 1,
-          child: _HudPill(text: shuffle, label: shuffle, pressed: pressed),
+          child: _HudPill(text: shuffle, pressed: pressed),
         ),
       ),
     );
   }
 }
 
-/// [text] on a pill of the HUD, read out as [label].
+/// [text] on a pill of the HUD.
 class _HudPill extends StatelessWidget {
-  const _HudPill({
-    required this.text,
-    required this.label,
-    this.pressed = false,
-  });
+  const _HudPill({required this.text, this.pressed = false});
 
   final String text;
-  final String label;
 
   /// Whether a finger is down on a pill that is a button.
   final bool pressed;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    excludeSemantics: true,
-    child: Container(
-      height: AppLayout.hudPillHeight,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s3),
-      decoration: BoxDecoration(
-        color: pressed
-            ? Color.alphaBlend(AppColors.actionTint, AppColors.surface)
-            : AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
-      child: Center(widthFactor: 1, child: Text(text, style: AppText.hud)),
+  Widget build(BuildContext context) => Container(
+    height: AppLayout.hudPillHeight,
+    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s3),
+    decoration: BoxDecoration(
+      color: pressed
+          ? Color.alphaBlend(AppColors.actionTint, AppColors.surface)
+          : AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.pill),
     ),
+    child: Center(widthFactor: 1, child: Text(text, style: AppText.hud)),
   );
 }
 
@@ -585,15 +568,10 @@ class _InnerShadow extends CustomPainter {
 }
 
 class _PumpButton extends StatefulWidget {
-  const _PumpButton({
-    required this.game,
-    required this.jetIndex,
-    required this.label,
-  });
+  const _PumpButton({super.key, required this.game, required this.jetIndex});
 
   final RingToyGame game;
   final int jetIndex;
-  final String label;
 
   @override
   State<_PumpButton> createState() => _PumpButtonState();
@@ -615,29 +593,18 @@ class _PumpButtonState extends State<_PumpButton> {
     if (_fingers == 0) widget.game.releasePump(widget.jetIndex);
   }
 
-  // A screen reader taps without holding: one pulse.
-  void _tap() => widget.game
-    ..pump(widget.jetIndex)
-    ..releasePump(widget.jetIndex);
-
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    button: true,
-    label: widget.label,
-    onTap: _tap,
-    child: Listener(
-      onPointerDown: (_) => _press(),
-      onPointerUp: (_) => _lift(),
-      onPointerCancel: (_) => _lift(),
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: _fingers > 0 ? 1 : 0),
-        duration: AppMotion.press,
-        curve: AppMotion.pressCurve,
-        builder: (context, pressed, _) => CustomPaint(
-          size: const Size(AppTouch.pump, AppTouch.pump + AppDepth.pump),
-          painter: _PumpPainter(pressed),
-        ),
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _press(),
+    onPointerUp: (_) => _lift(),
+    onPointerCancel: (_) => _lift(),
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: _fingers > 0 ? 1 : 0),
+      duration: AppMotion.press,
+      curve: AppMotion.pressCurve,
+      builder: (context, pressed, _) => CustomPaint(
+        size: const Size(AppTouch.pump, AppTouch.pump + AppDepth.pump),
+        painter: _PumpPainter(pressed),
       ),
     ),
   );

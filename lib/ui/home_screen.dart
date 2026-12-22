@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _play(GameMode mode) async {
     await Navigator.push(
       context,
-      appPageRoute(context, (_) => widget.gameBuilder(mode)),
+      appPageRoute((_) => widget.gameBuilder(mode)),
     );
     // The round may have set a new best time.
     if (mounted) setState(() {});
@@ -67,7 +67,6 @@ class _HomeScreenState extends State<HomeScreen> {
       detail: best == null
           ? l10n.noBestTime
           : l10n.bestTime(clockText(best, l10n)),
-      detailLabel: best == null ? null : l10n.bestTime(clockLabel(best, l10n)),
       onPressed: () => _play(newMode()),
     );
   }
@@ -85,10 +84,9 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
               child: AppIconButton(
                 icon: Icons.settings_rounded,
-                label: l10n.settings,
                 onPressed: () => Navigator.push(
                   context,
-                  appPageRoute(context, widget.settingsBuilder),
+                  appPageRoute(widget.settingsBuilder),
                 ),
               ),
             ),
@@ -145,69 +143,64 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// The card of a mode, read out as one button.
+/// The card of a mode.
 class ModeCard extends StatelessWidget {
   const ModeCard({
     super.key,
     required this.picture,
     required this.name,
     required this.detail,
-    this.detailLabel,
     required this.onPressed,
   });
 
   final ImageProvider picture;
   final String name;
 
-  /// The line under the name, read out as [detailLabel] if given.
+  /// The line under the name.
   final String detail;
-  final String? detailLabel;
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Pressable(
-      onPressed: onPressed,
-      builder: (context, pressed) => Container(
-        padding: const EdgeInsets.all(AppSpace.s4),
-        decoration: BoxDecoration(
-          color: pressed
-              ? Color.alphaBlend(AppColors.actionTint, AppColors.surface)
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          boxShadow: [AppShadow.sm],
-        ),
-        child: Row(
-          children: [
-            SizedBox.square(
-              dimension: AppSize.modePicture,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  // Seen only until the picture is decoded.
-                  color: AppColors.waterTop,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  image: DecorationImage(image: picture, fit: BoxFit.cover),
-                ),
+  Widget build(BuildContext context) => Pressable(
+    onPressed: onPressed,
+    builder: (context, pressed) => Container(
+      padding: const EdgeInsets.all(AppSpace.s4),
+      decoration: BoxDecoration(
+        color: pressed
+            ? Color.alphaBlend(AppColors.actionTint, AppColors.surface)
+            : AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: [AppShadow.sm],
+      ),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: AppSize.modePicture,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                // Seen only until the picture is decoded.
+                color: AppColors.waterTop,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                image: DecorationImage(image: picture, fit: BoxFit.cover),
               ),
             ),
-            const SizedBox(width: AppSpace.s4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name, style: AppText.heading),
-                  Text(
-                    detail,
-                    semanticsLabel: detailLabel,
-                    style: AppText.caption.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+          ),
+          const SizedBox(width: AppSpace.s4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: AppText.heading),
+                Text(
+                  detail,
+                  style: AppText.caption.copyWith(
+                    color: AppColors.textSecondary,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );

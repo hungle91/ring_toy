@@ -21,14 +21,12 @@
   "hintColor": "Match each ring to its peg color",
   "shuffle": "Shuffle",
   "paused": "Paused",
-  "pause": "Pause",
   "resume": "Resume",
   "restart": "Play again",
   "quit": "Quit",
   "home": "Home",
   "newBest": "New best!",
   "settings": "Settings",
-  "back": "Back",
   "sound": "Sound",
   "haptics": "Vibration",
   "tilt": "Tilt control",
@@ -61,30 +59,6 @@
   "storeUnavailable": "Can't reach the store. Try again later.",
   "purchaseFailed": "The purchase didn't go through. Try again later.",
   "restoreNone": "No purchase found.",
-  "pumpLeft": "Left pump",
-  "pumpRight": "Right pump",
-  "ringsCount": "{count} of {total} rings",
-  "@ringsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "clockLabel": "{minutes} min {seconds} s",
-  "@clockLabel": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      },
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "languageVi": "Tiếng Việt",
   "languageEn": "English",
   "decimalSeparator": "."

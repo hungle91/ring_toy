@@ -11,7 +11,6 @@ void main() {
 
   test('the clock writes the tenths as the language does', () {
     expect(clockText(ms(42399), en), '0:42.3');
-    expect(clockLabel(ms(83400), en), '1 min 23 s');
   });
 
   test(
@@ -25,11 +24,4 @@ void main() {
       expect(clockText(ms(3903250), vi), '65:03,2');
     },
   );
-
-  test('the clock is read out in whole minutes and seconds', () {
-    expect(clockLabel(Duration.zero, vi), '0 phút 0 giây');
-    expect(clockLabel(ms(42999), vi), '0 phút 42 giây');
-    expect(clockLabel(ms(83400), vi), '1 phút 23 giây');
-    expect(clockLabel(ms(3903250), vi), '65 phút 3 giây');
-  });
 }
