@@ -28,7 +28,13 @@ Các bước xử lý:
 2. Dựng lại ở cỡ 1152 × 2048 theo chín mảnh: góc 314 × 314 thu về 144 × 144, để bán kính góc bo là 40 điểm logic và viền nhựa dày khoảng 11; các cạnh và mảnh giữa giãn theo.
 3. Làm mịn phần thân bên trong viền bằng Gaussian blur, sigma 48, chỉ lấy điểm ảnh của phần thân để màu viền không loang vào.
 4. Pha 10% màu `color.shell.highlight` vào phần thân, để đạt mức tương phản của [04-design-system.md](04-design-system.md).
-5. Lưu WebP, chất lượng 95.
+5. Vẽ đè viền rõ hơn, vì trên điện thoại thật viền gốc quá nhạt. Số đo là khoảng cách tới mép ảnh, tính bằng điểm ảnh (3 điểm ảnh là một điểm logic):
+   - 0 đến 6: nét ngoài `color.shell.edge`, đậm 55%. Đậm hơn thì nét lẫn vào nền phía sau, trông như vỏ hở mép.
+   - 10 đến 21: gờ sáng `#E9FFFB`, mạnh ở phía trên bên trái, yếu ở phía dưới bên phải.
+   - 22 đến 32: rãnh `color.shell.edge`, nhạt đi 80% ở hai góc dưới để giữ tương phản quanh nút bơm.
+   - 32 đến 36: mép sáng `#E9FFFB`.
+   - Từ 36 trở vào: bóng đổ mềm rộng khoảng 10 lên thân vỏ, nhạt dần rồi hết trước vùng nút bơm. Thân vỏ sáng thêm về góc trên bên trái và đậm thêm về góc dưới bên phải.
+6. Lưu WebP, chất lượng 95.
 
 ## Âm thanh (`assets/audio/`)
 
