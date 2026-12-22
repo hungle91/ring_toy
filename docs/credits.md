@@ -1,6 +1,6 @@
 # Ghi nguồn
 
-## Ảnh (`assets/images/`)
+## Ảnh (`assets/images/`, biểu tượng app)
 
 Mọi ảnh làm bằng Asset House với model Nano Banana 3 (`gemini-nano-banana-3`, Google AI Studio API), do Claude Code điều khiển qua dòng lệnh. Prompt viết riêng cho Ring Toy. Không dùng tác phẩm của bên thứ ba, ảnh hay prompt của Tile Toy làm đầu vào.
 
@@ -71,6 +71,22 @@ Hình Xếp màu đó có cọc màu kem, trong khi ở chế độ này game v�
 > Edit the image. Change only the color of the two pegs. The left peg, its round ball and its stem, becomes glossy coral red plastic (#FF5A5F), the same material as the rings on it. The right peg, its round ball and its stem, becomes glossy sunny yellow plastic (#FFC83D), the same material as the rings on it. Each peg keeps its shape, its soft highlight at the top left and a darker shade on its right side, and stays clearly apart from the ring around it. Keep everything else of the image exactly the same: the rings, their number and places, the water, the shadow, the light and the framing. No text, no logo, no brand.
 
 Các bước xử lý của ba hình: cắt một ô vuông 860 × 860 quanh vật thể, từ điểm (81, 129) ở Cổ điển và Xếp màu, từ điểm (82, 88) ở Thư giãn; thu về 224 × 224; lưu WebP, chất lượng 95.
+
+### Biểu tượng app (22/12/2026)
+
+Project `ring_toy`, canvas `app_icon` của Asset House. Tổng cộng 4 ảnh, 1:1, 2K (2048 × 2048), nền trong suốt, chỉ khác nhau ở câu tả tư thế của vòng. Ảnh tham chiếu là ảnh concept cuối cùng của vỏ máy. Ảnh đầu tiên (`b3e78b93cfa95ab9a82b5095bbcc96be`) được chọn. Prompt:
+
+> The app icon object of a mobile game, cut out on a fully transparent background. Exactly two objects and nothing else: one short cream plastic peg (#FFF8EC) and one coral red plastic ring (#FF5A5F), made of the same glossy candy plastic as the pegs and rings of the toy in the reference image; use the reference only for the material, the colors and the light. The peg is short and sturdy, thicker than in the reference: a smooth round ball on top, a straight thick stem, and a low round foot. The ring hangs around the upper half of the stem, tilted about 15 degrees so that its right side is higher, caught in the moment it drops onto the peg, seen from slightly above so that its round hole shows as an open ellipse. The peg clearly passes through the hole of the ring: the ball and the upper stem stand out above the ring, the front of the ring covers the stem, and the lower stem and the foot are visible below it. The ring is very chunky, like a fat donut, a little less than three times as wide as the ball of the peg. Together the two objects are compact, about as wide as they are tall, so that they fill a circle. Bold simple silhouette that is still clear at the size of a thumbnail. Soft light from the top left with one bright soft highlight on each object, and a clearly darker coral shade (#B3262D) along the lower right side of the ring. Whole object visible and centered, with an even empty margin around it, nothing cut off. No water, no bubbles, no tank, no device, no floor, no shadow on the ground, no glow, no outline stroke, no background shape. No text, no letters, no numbers, no logo, no brand, no characters, not a copy of any existing product. Polished clean 3D toy render, bright and cheerful.
+
+Các bước xử lý, ở cỡ 1536 × 1536 cho lớp 108 dp:
+
+1. Bỏ các điểm ảnh lẻ ngoài vật thể. Thu vật thể cho vòng tròn nhỏ nhất bao quanh nó có bán kính 31 dp, đặt vào giữa lớp trước.
+2. Thêm bóng `teal.900`, đậm 95%, lệch 0,5 dp sang phải và 0,8 dp xuống dưới, Gaussian blur 1,1 dp, tắt hẳn ở bán kính 33 dp.
+3. Dựng lớp nền không dùng ảnh: `teal.500`, phủ trắng từ 35% ở góc trên bên trái về 0% ở quá nửa đường chéo, và pha tới 45% `teal.700` về góc dưới bên phải.
+4. Thu hai lớp về 108, 162, 216, 324 và 432 điểm ảnh, rồi xóa phần bóng lem ra ngoài bán kính 33 dp do thu nhỏ.
+5. `docs/store/icon_1024.png` là hai lớp ghép lại, cắt lấy 72 dp ở giữa. `ic_launcher.png` là ảnh đó trong ô vuông 44 dp bo góc, trên khung 48 dp trong suốt.
+
+Lớp đơn sắc `ic_launcher_monochrome.xml` vẽ tay bằng vector theo hình đó.
 
 ## Âm thanh (`assets/audio/`)
 

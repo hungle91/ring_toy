@@ -113,6 +113,7 @@ test/
   shell_test.dart            Vẽ ảnh vỏ máy thật ở năm cỡ màn hình             (mốc 2)
   home_pictures_test.dart    Vẽ ảnh nền màn hình chính thật ở năm cỡ đó       (mốc 2)
   drawn.dart                 Năm cỡ màn hình và cách đo điểm ảnh, dùng chung  (mốc 2)
+  app_icon_test.dart         Vùng an toàn và cỡ của các tệp biểu tượng app    (mốc 2)
 ```
 
 App mở `home_screen.dart`. Bấm một thẻ thì `HomeScreen` tạo chế độ, gọi `gameBuilder` để dựng màn hình chơi và đẩy trang đó lên; `app.dart` truyền `gameBuilder` vào, nên `HomeScreen` không biết các dịch vụ của màn hình chơi. Nút bánh răng mở màn hình cài đặt theo cùng cách, qua `settingsBuilder`. Nút Thoát của Tạm dừng, nút Màn hình chính và nút quay lại ở Kết quả đều đóng trang chơi. Khi trang chơi đóng, `HomeScreen` đọc lại kỷ lục từ `storage.dart`. Nút quay lại ở màn hình chính thoát app.
@@ -270,7 +271,7 @@ $ah = "$env:LOCALAPPDATA\Programs\Asset House\resources\asset-house.cmd"
 - `targets` còn liệt kê các phiên cũ ở trạng thái `unresolved`, nên `--target desktop` báo lỗi. Lấy `id` của phiên có trạng thái `active`.
 - `capabilities` in mọi lệnh cùng tham số của nó. `batch.json` có dạng `{"id": "<32 ký tự hex>", "items": [{"model": "gemini-nano-banana-3", "prompt": "…", "refs": ["<id ảnh>"], "ratio": "9:16", "quality": "2K"}]}`; `asset.json` có dạng `{"id": "<id ảnh>"}`.
 - `refs` chỉ nhận ảnh nằm cùng canvas; ảnh ở canvas khác làm đợt tạo ảnh báo lỗi “Reference image not found.” và không tạo ảnh nào. Muốn dùng ảnh concept ở canvas mới thì lưu nó ra tệp bằng `assets.render`, rồi nhập vào bằng `run --canvas <số> --in concept.png assets.import`.
-- Ảnh của Ring Toy nằm trong project `ring_toy`, mỗi nhóm ảnh một canvas. Ảnh gốc ở lại Asset House; chỉ ảnh đã xử lý mới vào `assets/images/`.
+- Ảnh của Ring Toy nằm trong project `ring_toy`, mỗi nhóm ảnh một canvas. Ảnh gốc ở lại Asset House; chỉ ảnh đã xử lý mới vào `assets/images/`. Biểu tượng app không nằm ở đó: các cỡ cho Android ở thư mục `res` của Android, còn ảnh cho trang store ở `docs/store/`, để không bị đóng vào app.
 - Mỗi lần tạo ảnh có thể tốn tiền trên khóa của tác giả.
 
 ## Thứ tự dựng mốc 1
