@@ -35,6 +35,7 @@ void main() {
             if (!opened.contains(mode)) opened.add(mode);
             return const Text('play screen');
           },
+          settingsBuilder: (_) => const Text('settings screen'),
         ),
       ),
     );
@@ -126,14 +127,13 @@ void main() {
     );
   });
 
-  testWidgets('the settings button waits, disabled, for the settings '
-      'screen', (tester) async {
+  testWidgets('the settings button opens the settings screen', (tester) async {
     await pumpHome(tester);
 
-    expect(
-      tester.getSemantics(find.bySemanticsLabel('Cài đặt')),
-      isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
-    );
+    await tester.tap(find.bySemanticsLabel('Cài đặt'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('settings screen'), findsOneWidget);
   });
 
   testWidgets('a screen reader is told that the play screen is a new page', (

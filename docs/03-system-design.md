@@ -19,6 +19,7 @@ Phiên bản dưới đây là bản mới nhất trên pub.dev vào ngày 20/12
 | Gia tốc kế | `sensors_plus` | 7.1.1 | Mốc 1 |
 | Âm thanh | `flutter_soloud`, không kèm codec Xiph (`no_xiph_libs`) vì mọi tệp là WAV | 5.6.1 | Mốc 1 |
 | Rung | Kênh Kotlin trong `MainActivity`, gọi hiệu ứng dựng sẵn của `VibrationEffect` | không cần gói | Mốc 1 |
+| Số phiên bản | `package_info_plus` | 10.2.2 | Mốc 2 |
 | Giữ màn hình sáng | `wakelock_plus`, bọc trong `services/screen_awake.dart` | 1.8.2 | Mốc 1 |
 | Lưu trữ | `shared_preferences` | 2.5.6 | Mốc 2 |
 | Mua trong app | `in_app_purchase` | 3.3.2 | Mốc 3 |
@@ -82,7 +83,8 @@ lib/
     tokens.dart              Mọi token màu, chữ, khoảng cách, chuyển động     (mốc 1)
     theme.dart               ThemeData dựng từ token                          (mốc 2)
     components/              Nút chính và nút phụ, nút biểu tượng, công tắc,  (mốc 2)
-                             hộp thoại (AppDialog, showAppDialog), Pressable
+                             hộp thoại (AppDialog, showAppDialog), Pressable,
+                             khung chung của các trang (AppPage)
     plastic.dart             Cách vẽ nhựa trong cho vòng, cọc, nút bơm        (mốc 1)
     game_screen.dart         GameWidget, hai nút bơm, HUD                     (mốc 1)
     clock_text.dart          Chữ và câu đọc của đồng hồ, hàm thuần            (mốc 2)
@@ -105,10 +107,10 @@ test/
   ring_toy_game_test.dart    Mô phỏng vật lý thật, không cần màn hình         (mốc 1)
   physics_params_test.dart, tuning_panel_test.dart, game_screen_test.dart    (mốc 1)
   classic_mode_test.dart, clock_text_test.dart, storage_test.dart            (mốc 2)
-  relax_mode_test.dart, home_screen_test.dart                                (mốc 2)
+  relax_mode_test.dart, home_screen_test.dart, settings_screen_test.dart      (mốc 2)
 ```
 
-App mở `home_screen.dart`. Bấm một thẻ thì `HomeScreen` tạo chế độ, gọi `gameBuilder` để dựng màn hình chơi và đẩy trang đó lên; `app.dart` truyền `gameBuilder` vào, nên `HomeScreen` không biết các dịch vụ của màn hình chơi. Nút Thoát của Tạm dừng, nút Màn hình chính và nút quay lại ở Kết quả đều đóng trang chơi. Khi trang chơi đóng, `HomeScreen` đọc lại kỷ lục từ `storage.dart`. Nút quay lại ở màn hình chính thoát app.
+App mở `home_screen.dart`. Bấm một thẻ thì `HomeScreen` tạo chế độ, gọi `gameBuilder` để dựng màn hình chơi và đẩy trang đó lên; `app.dart` truyền `gameBuilder` vào, nên `HomeScreen` không biết các dịch vụ của màn hình chơi. Nút bánh răng mở màn hình cài đặt theo cùng cách, qua `settingsBuilder`. Nút Thoát của Tạm dừng, nút Màn hình chính và nút quay lại ở Kết quả đều đóng trang chơi. Khi trang chơi đóng, `HomeScreen` đọc lại kỷ lục từ `storage.dart`. Nút quay lại ở màn hình chính thoát app.
 
 ## Các phần và trách nhiệm
 
@@ -170,7 +172,7 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 
 - Trạng thái của ván (vị trí vòng, đồng hồ, số vòng được tính) nằm trong lớp game và chế độ chơi, không lưu xuống máy. Thoát giữa ván là mất ván.
 - Phần HUD của Flutter đọc trạng thái qua `ValueNotifier`. HUD không ghi ngược vào game, trừ bốn lệnh: bấm và nhả nút bơm, tạm dừng, chơi lại, xáo lại.
-- Cài đặt là một `ChangeNotifier` đọc và ghi qua `storage.dart`.
+- Cài đặt là một `ChangeNotifier` đọc và ghi qua `storage.dart`. Mỗi lần mở ván, `app.dart` đọc cài đặt và không truyền cho `GameScreen` thứ đang tắt: âm thanh, rung hoặc gia tốc kế. Trong ván không có lối vào cài đặt, nên cài đặt không đổi giữa ván.
 
 ## Dữ liệu lưu trên máy (mốc 2 và mốc 3)
 
@@ -201,8 +203,8 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 - App vào nền: hủy đăng ký gia tốc kế, dừng âm thanh.
 - App quay lại: ván giữ trạng thái Tạm dừng cho đến khi người chơi bấm Tiếp tục; gia tốc kế được đăng ký lại khi ván rời Tạm dừng.
 - Màn hình chơi giữ màn hình sáng suốt lúc mở, trừ khi ván đang Tạm dừng hoặc đã Hoàn thành, và không phụ thuộc cài đặt nghiêng máy, vì gia tốc kế không tính là thao tác chạm. Khi app vào nền, vật lý tự dừng nhờ `FlameGame.pauseWhenBackgrounded`.
-- Gia tốc kế chỉ được đăng ký khi màn hình chơi đang mở, cài đặt nghiêng máy đang bật và ván không ở Tạm dừng.
-- Máy không có gia tốc kế: cài đặt nghiêng máy tự tắt, trọng lực cố định hướng xuống đáy bể.
+- Gia tốc kế chỉ được đăng ký khi màn hình chơi đang mở, cài đặt nghiêng máy đang bật và ván không ở Tạm dừng. Ngoài ra màn hình cài đặt nghe nó tới số đọc hoặc lỗi đầu tiên, để biết máy có cảm biến không.
+- Máy không có gia tốc kế: dòng “Nghiêng máy” trong cài đặt hiện tắt và bị vô hiệu, giá trị đã lưu giữ nguyên, trọng lực cố định hướng xuống đáy bể.
 
 ## Hiệu năng
 

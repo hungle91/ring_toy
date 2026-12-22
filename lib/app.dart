@@ -10,6 +10,7 @@ import 'services/settings.dart';
 import 'services/storage.dart';
 import 'ui/game_screen.dart';
 import 'ui/home_screen.dart';
+import 'ui/settings_screen.dart';
 import 'ui/theme.dart';
 import 'ui/tuning_panel.dart';
 
@@ -30,15 +31,22 @@ class RingToyApp extends StatelessWidget {
   const RingToyApp({
     super.key,
     required this.params,
+    required this.settings,
+    required this.version,
     this.accelerometer,
     this.audio,
     this.haptics,
     this.screenAwake,
     this.storage,
-    this.settings,
   });
 
   final PhysicsParams params;
+
+  /// Read each time a round opens: what is switched off is not given to it.
+  final Settings settings;
+
+  /// See [SettingsScreen.version].
+  final String version;
 
   /// See [GameScreen.accelerometer].
   final Stream<Xy>? accelerometer;
@@ -50,10 +58,8 @@ class RingToyApp extends StatelessWidget {
   /// See [GameScreen.screenAwake].
   final ScreenAwake? screenAwake;
 
-  /// The records and the settings kept on the phone. Absent in tests that need
-  /// neither.
+  /// Holds the best times. Absent in tests that need none.
   final Storage? storage;
-  final Settings? settings;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -68,9 +74,9 @@ class RingToyApp extends StatelessWidget {
       gameBuilder: (mode) => GameScreen(
         params: params,
         mode: mode,
-        accelerometer: accelerometer,
-        audio: audio,
-        haptics: haptics,
+        accelerometer: settings.tilt ? accelerometer : null,
+        audio: settings.sound ? audio : null,
+        haptics: settings.haptics ? haptics : null,
         screenAwake: screenAwake,
         storage: storage,
         tankOverlayBuilder: _tuning
@@ -78,6 +84,11 @@ class RingToyApp extends StatelessWidget {
                   TuningPanel(params: params, onChanged: onParamsChanged)
             : null,
         showForceZones: _tuning,
+      ),
+      settingsBuilder: (_) => SettingsScreen(
+        settings: settings,
+        accelerometer: accelerometer,
+        version: version,
       ),
     ),
   );

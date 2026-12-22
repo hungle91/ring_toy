@@ -7,16 +7,23 @@ import '../game/modes/relax_mode.dart';
 import '../services/storage.dart';
 import 'clock_text.dart';
 import 'components/app_icon_button.dart';
+import 'components/app_page.dart';
 import 'components/pressable.dart';
 import 'page_route.dart';
 import 'tokens.dart';
 
 /// The first page: the name of the game and a card for each mode.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.gameBuilder, this.storage});
+  const HomeScreen({
+    super.key,
+    required this.gameBuilder,
+    required this.settingsBuilder,
+    this.storage,
+  });
 
   /// Builds the play screen of the mode whose card is tapped.
   final Widget Function(GameMode mode) gameBuilder;
+  final WidgetBuilder settingsBuilder;
 
   /// Holds the best times. Without it the cards show none.
   final Storage? storage;
@@ -50,75 +57,61 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: AppText.maxScale,
-    child: Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Column(
-              children: [
-                const Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpace.s4),
-                    // Disabled until there is a settings screen (#31).
-                    child: AppIconButton(
-                      icon: Icons.settings_rounded,
-                      label: 'Cài đặt',
-                      onPressed: null,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      // Room for the shadows, which the scroll view clips.
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpace.s4,
-                        0,
-                        AppSpace.s4,
-                        AppSpace.s2,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'Ring Toy',
-                            style: AppText.title,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: AppSpace.s6),
-                          _recordedCard(
-                            'Cổ điển',
-                            RecordedMode.classic,
-                            ClassicMode.new,
-                          ),
-                          const SizedBox(height: AppSpace.s3),
-                          ModeCard(
-                            name: 'Thư giãn',
-                            detail: 'Chơi không giờ',
-                            onPressed: () => _play(RelaxMode()),
-                          ),
-                          const SizedBox(height: AppSpace.s3),
-                          _recordedCard(
-                            'Xếp màu',
-                            RecordedMode.color,
-                            ColorMode.new,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+  Widget build(BuildContext context) => AppPage(
+    child: Column(
+      children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
+            child: AppIconButton(
+              icon: Icons.settings_rounded,
+              label: 'Cài đặt',
+              onPressed: () => Navigator.push(
+                context,
+                appPageRoute(context, widget.settingsBuilder),
+              ),
             ),
           ),
         ),
-      ),
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              // Room for the shadows, which the scroll view clips.
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.s4,
+                0,
+                AppSpace.s4,
+                AppSpace.s2,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Ring Toy',
+                    style: AppText.title,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpace.s6),
+                  _recordedCard(
+                    'Cổ điển',
+                    RecordedMode.classic,
+                    ClassicMode.new,
+                  ),
+                  const SizedBox(height: AppSpace.s3),
+                  ModeCard(
+                    name: 'Thư giãn',
+                    detail: 'Chơi không giờ',
+                    onPressed: () => _play(RelaxMode()),
+                  ),
+                  const SizedBox(height: AppSpace.s3),
+                  _recordedCard('Xếp màu', RecordedMode.color, ColorMode.new),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

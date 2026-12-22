@@ -161,6 +161,7 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 └──────────────────────────────┘
 ```
 
+- Nút quay lại và tiêu đề (`text.title`) cố định ở trên; phần bên dưới cuộn được.
 - Ba công tắc có hiệu lực ngay, không cần nút lưu.
 - Dưới dòng “Nghiêng máy” có một dòng ghi chú: “Tắt nếu bạn chơi khi nằm hoặc dùng tablet.”
 - “Ngôn ngữ” mở danh sách chọn: Theo máy, Tiếng Việt, English.
@@ -203,7 +204,7 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 | --- | --- |
 | Không có mạng | Cả ba chế độ chơi bình thường. Ô quảng cáo biến mất. Hộp thoại bản đầy đủ báo không kết nối được cửa hàng. |
 | Quảng cáo không tải được | Ô quảng cáo biến mất, bố cục không nhảy. Quảng cáo toàn màn hình bị bỏ qua, người chơi đi tiếp ngay. |
-| Máy không có gia tốc kế | Cài đặt nghiêng máy tự tắt và dòng “Nghiêng máy” bị vô hiệu. |
+| Máy không có gia tốc kế | Dòng “Nghiêng máy” hiện tắt và bị vô hiệu; giá trị đã lưu giữ nguyên. |
 | Lần mở đầu tiên | Biểu mẫu đồng ý quảng cáo hiện trước màn hình chính, nếu vùng của người chơi yêu cầu. |
 | App mất focus giữa ván (vào nền, kéo thanh thông báo xuống) | Ván chuyển sang Tạm dừng. Khi quay lại, hộp thoại Tạm dừng đang mở. |
 
@@ -245,6 +246,7 @@ Giới hạn đã biết: phần chơi chính dựa vào việc nhìn vòng chuy
 | `home` | Màn hình chính | Home |
 | `newBest` | Kỷ lục mới! | New best! |
 | `settings` | Cài đặt | Settings |
+| `back` | Quay lại | Back |
 | `sound` | Âm thanh | Sound |
 | `haptics` | Rung | Vibration |
 | `tilt` | Nghiêng máy | Tilt control |

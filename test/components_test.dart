@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/ui/components/app_button.dart';
 import 'package:ring_toy/ui/components/app_dialog.dart';
 import 'package:ring_toy/ui/components/app_icon_button.dart';
-import 'package:ring_toy/ui/components/app_switch.dart';
+import 'package:ring_toy/ui/components/app_switch_row.dart';
 import 'package:ring_toy/ui/theme.dart';
 import 'package:ring_toy/ui/tokens.dart';
 
@@ -209,22 +209,41 @@ void main() {
     });
   });
 
-  group('AppSwitch', () {
-    testWidgets('asks for the opposite value when tapped', (tester) async {
+  group('AppSwitchRow', () {
+    testWidgets('asks for the opposite value when tapped anywhere on the row', (
+      tester,
+    ) async {
       final asked = <bool>[];
-      await _pump(tester, AppSwitch(value: false, onChanged: asked.add));
+      await _pump(
+        tester,
+        AppSwitchRow(label: 'Rung', value: false, onChanged: asked.add),
+      );
 
-      await tester.tap(find.byType(AppSwitch));
+      await tester.tap(find.text('Rung'));
+      await tester.tap(find.byType(AnimatedContainer));
+      await tester.tapAt(tester.getCenter(find.byType(AppSwitchRow)));
 
-      expect(asked, [true]);
+      expect(asked, [true, true, true]);
     });
 
     testWidgets(
-      'is 56 by 32 on a 48 point touch area, and is read as on or off',
+      'has a 56 by 32 switch on a row at least 48 high, and is read as one '
+      'switch that is on or off, with its note',
       (tester) async {
-        await _pump(tester, AppSwitch(value: true, onChanged: (_) {}));
+        await _pump(
+          tester,
+          AppSwitchRow(
+            label: 'Rung',
+            note: 'Ghi chú',
+            value: true,
+            onChanged: (_) {},
+          ),
+        );
 
-        expect(tester.getSize(find.byType(AppSwitch)), const Size(56, 48));
+        expect(
+          tester.getSize(find.byType(AppSwitchRow)).height,
+          greaterThanOrEqualTo(48),
+        );
         final track = tester.widget<AnimatedContainer>(
           find.byType(AnimatedContainer),
         );
@@ -237,8 +256,9 @@ void main() {
         );
         expect((track.decoration! as BoxDecoration).color, AppColors.action);
         expect(
-          tester.getSemantics(find.byType(AppSwitch)),
+          tester.getSemantics(find.byType(AppSwitchRow)),
           isSemantics(
+            label: 'Rung\nGhi chú',
             isToggled: true,
             hasToggledState: true,
             hasEnabledState: true,
@@ -252,22 +272,45 @@ void main() {
     testWidgets('an off switch has the off color and the thumb on the left', (
       tester,
     ) async {
-      await _pump(tester, AppSwitch(value: false, onChanged: (_) {}));
+      await _pump(
+        tester,
+        AppSwitchRow(label: 'Rung', value: false, onChanged: (_) {}),
+      );
       final track = tester.widget<AnimatedContainer>(
         find.byType(AnimatedContainer),
       );
 
       expect((track.decoration! as BoxDecoration).color, AppColors.switchOff);
-      expect(track.alignment, Alignment.centerLeft);
+      final thumb = find.byWidgetPredicate(
+        (widget) =>
+            widget is DecoratedBox &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration as BoxDecoration).color == AppColors.switchThumb,
+      );
+      expect(tester.getSize(thumb), const Size(24, 24));
+      expect(
+        tester.getTopLeft(thumb),
+        tester.getTopLeft(find.byType(AnimatedContainer)) + const Offset(4, 4),
+      );
     });
 
     testWidgets('a disabled switch is dimmed and ignores taps', (tester) async {
-      await _pump(tester, const AppSwitch(value: true, onChanged: null));
+      await _pump(
+        tester,
+        const AppSwitchRow(label: 'Rung', value: true, onChanged: null),
+      );
 
-      expect(_opacity(tester, AppSwitch), AppOpacity.disabled);
-      await tester.tap(find.byType(AppSwitch));
+      final dimmed = find.descendant(
+        of: find.byType(AppSwitchRow),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Opacity && widget.opacity == AppOpacity.disabled,
+        ),
+      );
+      expect(dimmed, findsOneWidget);
+      await tester.tap(find.byType(AppSwitchRow));
       expect(
-        tester.getSemantics(find.byType(AppSwitch)),
+        tester.getSemantics(find.byType(AppSwitchRow)),
         isSemantics(
           isToggled: true,
           hasToggledState: true,

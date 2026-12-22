@@ -243,7 +243,7 @@ Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`.
 
 ### Công tắc
 
-Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đục 30%. Núm trắng có bóng `shadow.sm`, chuyển trong `motion.fast`. Cả dòng cài đặt là vùng chạm, không riêng công tắc. Bản thân công tắc cao 48 để đủ vùng chạm. Khi bấm, một vòng tròn `color.action.tint` đường kính 40 hiện quanh núm; khi vô hiệu, độ đục 40%.
+Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đục 30%. Núm trắng có bóng `shadow.sm`, chuyển trong `motion.fast`. Công tắc nằm ở cuối một dòng cài đặt, cách nhãn ít nhất `space.4`. Nhãn dùng `text.body`; ghi chú, nếu có, nằm dưới nhãn và dùng `text.caption` màu `color.text.secondary`. Cả dòng là vùng chạm, cao ít nhất `touch.min`, đệm dọc `space.2`, và được đọc thành một công tắc. Khi bấm bất kỳ đâu trên dòng, một vòng tròn `color.action.tint` đường kính 40 hiện quanh núm; khi vô hiệu, cả dòng có độ đục 40%.
 
 ### Hộp thoại
 

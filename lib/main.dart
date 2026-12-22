@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import 'app.dart';
@@ -16,6 +17,7 @@ Future<void> main() async {
   // The shell is drawn under the status and navigation bars.
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final storage = await Storage.load();
+  final info = await PackageInfo.fromPlatform();
   runApp(
     RingToyApp(
       params: PhysicsParams(),
@@ -27,6 +29,7 @@ Future<void> main() async {
       screenAwake: ScreenAwake(),
       storage: storage,
       settings: Settings(storage),
+      version: info.version,
     ),
   );
 }
