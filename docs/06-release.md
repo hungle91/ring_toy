@@ -107,7 +107,7 @@ Quy tắc viết:
 - Không dùng ảnh chụp đồ chơi thật.
 - Không nêu tên game đối thủ.
 
-Tài nguyên cần chuẩn bị, làm bằng Asset House theo [04-design-system.md](04-design-system.md): biểu tượng app, ảnh nổi bật 1024 × 500 cho Google Play, ít nhất 4 ảnh chụp màn hình điện thoại cho mỗi store (màn hình chơi, vòng vào cọc, màn hình chính, Xếp màu), mô tả đầy đủ bằng hai ngôn ngữ. Kích thước ảnh chụp màn hình mà App Store yêu cầu cần xem lại lúc nộp.
+Tài nguyên cần chuẩn bị, làm bằng Asset House theo [04-design-system.md](04-design-system.md): biểu tượng app (đã có ảnh gốc `docs/store/icon_1024.png`; Google Play nhận cỡ 512 × 512), ảnh nổi bật 1024 × 500 cho Google Play, ít nhất 4 ảnh chụp màn hình điện thoại cho mỗi store (màn hình chơi, vòng vào cọc, màn hình chính, Xếp màu), mô tả đầy đủ bằng hai ngôn ngữ. Kích thước ảnh chụp màn hình mà App Store yêu cầu cần xem lại lúc nộp.
 
 ## Việc làm được ngay
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The ring, open where it passes behind the peg. -->
+    <path
+        android:pathData="M62.0,42.4 A19.5,9.5 -18 1,1 46.0,46.3"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="8"/>
+    <!-- The peg above the front of the ring, then the peg below it. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48.5,40.2 A9.5,9.5 0 1,1 59.5,40.2 L59.5,54.6 L48.5,58.2 Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48.5,71 L59.5,67.4 L59.5,74 L62,74 A5,5 0 0,1 67,79 L67,81 A4,4 0 0,1 63,85 L45,85 A4,4 0 0,1 41,81 L41,79 A5,5 0 0,1 46,74 L48.5,74 Z"/>
+</vector>

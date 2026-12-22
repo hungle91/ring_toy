@@ -330,9 +330,16 @@ Năm tệp âm thanh lấy từ nguồn miễn phí, do tác giả chọn. Ngu�
 
 ## Biểu tượng app
 
-Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên nền `teal.500` có vệt sáng theo cách vẽ nhựa trong. Không có chữ. Không vẽ lại hình dáng của món đồ chơi thật nào. Biểu tượng làm bằng Asset House.
+Một chiếc vòng màu `coral.500` đang lồng vào cọc màu `cream`, trên nền `teal.500` có vệt sáng theo cách vẽ nhựa trong. Không có chữ. Không vẽ lại hình dáng của món đồ chơi thật nào. Vòng và cọc làm bằng Asset House; nền dựng từ token.
+
+- **Bố cục:** một cọc thấp có đầu tròn và chân, một vòng nghiêng khoảng 18 độ, bên phải cao hơn, lồng quanh thân cọc.
+- **Biểu tượng thích ứng của Android:** mỗi lớp 108 dp. Lớp trước có vòng và cọc, nằm trọn trong vòng tròn đường kính 66 dp mà không mặt nạ nào cắt tới; lớp nền phủ kín. `test/app_icon_test.dart` kiểm hai điều này ở mọi cỡ.
+- **Không có viền đậm**, khác với vòng trong bể. Coral và `teal.500` gần cùng độ sáng (1,2 lần), nên quanh vòng và cọc có một bóng `teal.900` để hình không chìm khi mất màu.
+- **Lớp đơn sắc:** một hình vector vẽ lại vòng và cọc, cho biểu tượng theo chủ đề của Android 13 trở lên. Vòng hở ở chỗ đi sau cọc và cọc hở ở chỗ đi sau vòng, vì hình chỉ có một màu.
+- **Android 7:** tệp `ic_launcher.png` là chính hình đó trong ô vuông bo góc.
+- **Ảnh cho trang store:** `docs/store/icon_1024.png`, ô vuông kín, không trong suốt, không bo góc, vì store tự bo góc.
 
 ## Những gì chưa có
 
 - Màu chưa được nhìn thử trên màn hình điện thoại ngoài trời.
-- Biểu tượng app và ảnh cho trang store chưa được tạo.
+- Ảnh nổi bật và ảnh chụp màn hình cho trang store chưa được tạo.
