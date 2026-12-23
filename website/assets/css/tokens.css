@@ -1,0 +1,133 @@
+/* The only file with raw values. Source: docs/04-design-system.md.
+   Components (styles.css) use semantic tokens only. */
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Primitive tokens: never used by a component. */
+  --teal-200: #9fe3da;
+  --teal-500: #19b5a5;
+  --teal-700: #0e7f75;
+  --teal-900: #0a4f4a;
+  --water-200: #bfefff;
+  --water-500: #4fb8e8;
+  --water-700: #2e8fc2;
+  --ink-900: #10253a;
+  --ink-700: #24405a;
+  --ink-600: #4a6076;
+  --coral-500: #ff5a5f;
+  --coral-700: #d93a40;
+  --sun-400: #ffc83d;
+  --sun-600: #b77a00;
+  --orange-500: #ff8a3d;
+  --orange-700: #d9621a;
+  --cream: #fff8ec;
+  --white: #ffffff;
+
+  /* Semantic colours */
+  --color-shell-base: var(--teal-500);
+  --color-shell-highlight: var(--teal-200);
+  --color-shell-shade: var(--teal-700);
+  --color-shell-edge: var(--teal-900);
+  --color-water-top: var(--water-200);
+  --color-water-bottom: var(--water-500);
+  --color-water-band: rgb(255 255 255 / 10%);
+  --color-tank-floor: var(--water-700);
+  --color-bubble: rgb(255 255 255 / 60%);
+  --color-bubble-edge: var(--white);
+  --color-outline: var(--ink-700);
+  --color-plastic-sheen: rgb(255 255 255 / 35%);
+  --color-plastic-highlight: rgb(255 255 255 / 50%);
+  --color-ring-a: var(--coral-500);
+  --color-ring-a-shade: var(--coral-700);
+  --color-ring-b: var(--sun-400);
+  --color-ring-b-shade: var(--sun-600);
+  --color-peg-neutral: var(--cream);
+  --color-pump-base: var(--orange-500);
+  --color-pump-shade: var(--orange-700);
+  --color-surface: var(--cream);
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-600);
+  --color-text-on-action: var(--white);
+  --color-action: var(--teal-700);
+  --color-action-pressed: var(--teal-900);
+  --color-action-tint: rgb(14 127 117 / 10%);
+
+  /* Type: size/line-height, weight */
+  --font: "Nunito", system-ui, sans-serif;
+  --text-display: 800 2.5rem/1.1 var(--font);
+  --text-title: 800 1.75rem/1.215 var(--font);
+  --text-heading: 700 1.25rem/1.3 var(--font);
+  --text-body: 600 1rem/1.375 var(--font);
+  --text-label: 700 0.875rem/1.286 var(--font);
+  --text-caption: 600 0.75rem/1.334 var(--font);
+
+  /* Spacing, radius, stroke, shadow, depth, sizes */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-shell: 40px;
+  --radius-pill: 999px;
+  --stroke-outline: 2px;
+  --stroke-edge: 3px;
+  --stroke-bubble: 1px;
+  --stroke-drawing: 4;
+  --shadow-sm: 0 2px 4px rgb(16 37 58 / 20%);
+  --shadow-md: 0 4px 12px rgb(16 37 58 / 25%);
+  --shadow-inset: inset 0 2px 4px rgb(16 37 58 / 20%);
+  --depth-button: 4px;
+  --depth-pump: 6px;
+  --depth-pump-pressed: 1px;
+  --size-button: 3.25rem;
+  --size-icon: 1.5rem;
+  --size-mode-picture: 3.5rem;
+  --touch-min: 3rem;
+  --touch-pump: 5.5rem;
+  --opacity-disabled: 0.4;
+
+  /* Motion */
+  --motion-press: 80ms ease-out;
+  --motion-fast: 150ms ease-out;
+  --motion-base: 250ms ease-out;
+
+  /* ---- Web only ----
+     The design system stops at phone sizes. These tokens have no counterpart in
+     the app. No new colour or font. Breakpoints cannot be variables, so
+     styles.css repeats them: 640px (two columns), 960px (desktop). */
+  --web-text-hero: 800 clamp(2.5rem, 1.6rem + 4vw, 4.25rem)/1.05 var(--font);
+  --web-text-section: 800 clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem)/1.15 var(--font);
+  --web-text-lead: 600 clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem)/1.5 var(--font);
+  --web-text-prose: 600 1rem/1.65 var(--font);
+  --web-space-section: clamp(4rem, 3rem + 5vw, 7rem);
+  --web-page-width: 70rem;
+  --web-prose-width: 44rem;
+  --web-gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --web-header-height: 4rem;
+  --web-phone-width: clamp(13.5rem, 62vw, 18rem);
+  --web-shot-width: 13.2rem;
+  --web-ring-width: 7rem;
+  --web-ring-width-wide: 8.5rem;
+  --web-ring-width-small: 4rem;
+  --web-pegs-width: 26rem;
+  --web-bubble: 12px;
+  --web-drift: 12px;
+  --web-rise: 34rem;
+  --web-motion-drift: 9s ease-in-out infinite alternate;
+  --web-motion-rise: 11s linear infinite;
+  --web-motion-pump: 2.4s ease-out infinite;
+  --web-motion-tilt: 4s ease-in-out infinite alternate;
+}

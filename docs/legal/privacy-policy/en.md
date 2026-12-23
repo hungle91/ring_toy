@@ -79,7 +79,7 @@ If you email us, we receive your email address and what you write. We use it onl
 
 ### 3.4 Opening this policy and the Terms of Use
 
-When you open this policy or the Terms of Use in Settings, the app opens the page on our website, ringtoy.xocami.com, in your browser. Like any visit to a website, the visit gives the website your IP address and basic information about your browser. The app adds no ID or game data to it. Cloudflare hosts the website and handles the visit as our service provider. We do not use these visits to identify you.
+When you open this policy or the Terms of Use in Settings, the app opens the page on our website, ringtoy.xocami.com, in your browser. Like any visit to a website, the visit gives the website your IP address and basic information about your browser. The app adds the language it is set to, such as "en", to the page address so that the page opens in that language. It adds no ID or game data. Cloudflare hosts the website and handles the visit as our service provider. We do not use these visits to identify you.
 
 ## 4. Legal bases (European Economic Area, United Kingdom and Switzerland)
 
