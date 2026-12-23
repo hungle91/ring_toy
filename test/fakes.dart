@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:ring_toy/services/ads.dart';
 import 'package:ring_toy/services/audio.dart';
 import 'package:ring_toy/services/haptics.dart';
 import 'package:ring_toy/services/purchases.dart';
@@ -75,6 +76,61 @@ List<String> recordPlatformCalls(WidgetTester tester) {
     () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
   );
   return calls;
+}
+
+/// An ads SDK that the test drives. It keeps what it is asked, in order.
+class FakeAdsSdk implements AdsSdk {
+  final calls = <String>[];
+
+  /// Whether ads may be requested, as the consent of this opening of the app
+  /// or of an earlier one says.
+  var allowed = true;
+
+  /// Whether the player lives where the privacy options have to be offered.
+  var privacyOptions = false;
+
+  /// When set, the consent update is answered only after it.
+  Future<void>? updateDelay;
+
+  /// Out of reach, as without a network: the consent update fails.
+  var down = false;
+
+  /// The forms fail to load.
+  var failForm = false;
+
+  @override
+  Future<void> requestConsentInfoUpdate() async {
+    calls.add('requestConsentInfoUpdate');
+    await updateDelay;
+    if (down) throw StateError('down');
+  }
+
+  @override
+  Future<void> showConsentFormIfRequired() async {
+    calls.add('showConsentFormIfRequired');
+    if (failForm) throw StateError('form');
+  }
+
+  @override
+  Future<bool> canRequestAds() async {
+    calls.add('canRequestAds');
+    return allowed;
+  }
+
+  @override
+  Future<bool> privacyOptionsRequired() async {
+    calls.add('privacyOptionsRequired');
+    return privacyOptions;
+  }
+
+  @override
+  Future<void> showPrivacyOptionsForm() async {
+    calls.add('showPrivacyOptionsForm');
+    if (failForm) throw StateError('form');
+  }
+
+  @override
+  Future<void> initialize() async => calls.add('initialize');
 }
 
 /// A store that the test drives. It answers a restore at once, as Google Play

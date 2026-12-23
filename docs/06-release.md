@@ -70,6 +70,14 @@ Thứ tự bắt buộc mỗi lần mở app:
 2. Hiện biểu mẫu đồng ý nếu SDK báo là cần.
 3. Chỉ khởi tạo và tải quảng cáo sau khi SDK báo là được phép yêu cầu quảng cáo.
 
+App chờ bước 1 nhiều nhất 2 giây, để mạng chậm không giữ người chơi ở màn hình khởi động. Hết 2 giây hoặc bước 1 lỗi thì lần mở đó không hiện biểu mẫu và không thử lại; câu trả lời tới muộn không mở biểu mẫu, để biểu mẫu không bật lên giữa ván, và chỉ được dùng để biết cài đặt có cần dòng “Tùy chọn quyền riêng tư” hay không. Bước 3 vẫn chạy: SDK trả lời theo đồng ý đã lưu từ lần mở trước, nên người đã trả lời biểu mẫu vẫn có quảng cáo, còn người chưa trả lời thì lần mở đó không có quảng cáo. Bước 2 không có thời hạn.
+
+Người đã có bản đầy đủ lúc mở app không đi qua bước nào trong ba bước trên.
+
+Trên Android, manifest đặt `com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT` để SDK quảng cáo không đo lường gì trước bước 3.
+
+Thử biểu mẫu trên máy thật: build với `--dart-define=UMP_TEST_DEVICE=<mã băm của máy>` để UMP SDK coi máy là ở châu Âu, và xóa dữ liệu app để quay lại lần mở đầu tiên.
+
 Ngoài biểu mẫu cho châu Âu, AdMob cần thêm biểu mẫu cho các bang Hoa Kỳ có luật quyền riêng tư, để người chơi ở đó từ chối việc bán hoặc chia sẻ dữ liệu. Chính sách riêng tư dựa vào biểu mẫu này.
 
 Nếu SDK báo là cần lối vào tùy chọn quyền riêng tư, dòng “Tùy chọn quyền riêng tư” hiện trong cài đặt và mở lại biểu mẫu.

@@ -167,8 +167,8 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 - Dưới dòng “Nghiêng máy” có một dòng ghi chú: “Tắt nếu bạn chơi khi nằm hoặc dùng tablet.”
 - “Ngôn ngữ” mở hộp thoại có danh sách chọn: Theo máy, Tiếng Việt, English. Dòng đang chọn có dấu ✓; chạm một dòng là đổi ngay và đóng hộp thoại.
 - “Mở bản đầy đủ” mở hộp thoại bản đầy đủ và biến mất sau khi mua. “Khôi phục giao dịch” luôn hiện; nó mở hộp thoại bản đầy đủ và chạy khôi phục ngay, kể cả khi người chơi đã có bản đầy đủ.
-- “Tùy chọn quyền riêng tư” chỉ hiện khi dịch vụ quảng cáo báo là người chơi ở vùng cần có lối vào này. Nó mở lại biểu mẫu đồng ý.
-- “Chính sách riêng tư” và “Điều khoản sử dụng” mở trang tương ứng trên `ringtoy.xocami.com` trong trình duyệt.
+- “Tùy chọn quyền riêng tư” chỉ hiện khi dịch vụ quảng cáo báo là người chơi ở vùng cần có lối vào này. Nó mở lại biểu mẫu đồng ý. Người đã có bản đầy đủ không thấy dòng này, vì dịch vụ quảng cáo không được gọi.
+- “Chính sách riêng tư” và “Điều khoản sử dụng” mở trang tương ứng trên `ringtoy.xocami.com` trong trình duyệt, theo ngôn ngữ của app. Trang không mở được, hoặc biểu mẫu không tải được, thì không có gì xảy ra.
 
 ## 6. Bản đầy đủ
 

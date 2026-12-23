@@ -9,6 +9,7 @@ import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/game/tilt.dart';
 import 'package:ring_toy/main.dart';
+import 'package:ring_toy/services/ads.dart';
 import 'package:ring_toy/services/audio.dart';
 import 'package:ring_toy/services/haptics.dart';
 import 'package:ring_toy/services/purchases.dart';
@@ -17,6 +18,7 @@ import 'package:ring_toy/services/settings.dart';
 import 'package:ring_toy/services/storage.dart';
 import 'package:ring_toy/ui/components/app_dialog.dart';
 import 'package:ring_toy/ui/game_screen.dart';
+import 'package:ring_toy/ui/settings_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
 
 import 'fakes.dart';
@@ -29,10 +31,14 @@ Future<RingToyApp> app({
   Haptics? haptics,
   ScreenAwake? screenAwake,
   Purchases? purchases,
+  Ads? ads,
+  OpenUrl? openUrl,
 }) async => RingToyApp(
   params: PhysicsParams(),
   settings: Settings(await Storage.load()),
   purchases: purchases,
+  ads: ads,
+  openUrl: openUrl,
   version: '1.2.3',
   accelerometer: accelerometer,
   audio: audio,
@@ -186,6 +192,26 @@ void main() {
       await pumpUntilLoaded(tester, game);
       return game;
     }
+
+    testWidgets('offers the privacy options of the ads and the legal texts', (
+      tester,
+    ) async {
+      final sdk = FakeAdsSdk()..privacyOptions = true;
+      final ads = Ads(sdk, fullVersion: false);
+      await ads.start();
+      final opened = <Uri>[];
+      await tester.pumpWidget(
+        await app(ads: ads, openUrl: (url) async => opened.add(url)),
+      );
+      await tester.tap(find.byIcon(Icons.settings_rounded));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Tùy chọn quyền riêng tư'));
+      await tester.tap(find.text('Điều khoản sử dụng'));
+
+      expect(sdk.calls.last, 'showPrivacyOptionsForm');
+      expect(opened, hasLength(1));
+    });
 
     testWidgets('silences the round with Âm thanh, but keeps it vibrating', (
       tester,
