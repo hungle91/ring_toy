@@ -626,6 +626,55 @@ void main() {
       expect(find.byWidget(_pageBelow), findsOneWidget);
     });
 
+    group('with a full-screen ad due', () {
+      late FakeAdsSdk sdk;
+      late Completer<void> closed;
+
+      Future<Ads> adsDue() async {
+        useStored({'rounds_completed': 2});
+        closed = Completer<void>();
+        sdk = FakeAdsSdk()..interstitialClosed = closed.future;
+        final ads = Ads(sdk, fullVersion: false, storage: await Storage.load());
+        await ads.start();
+        return ads;
+      }
+
+      testWidgets('Chơi lại readies the new round only once the ad is '
+          'closed', (tester) async {
+        final game = await win(tester, ads: await adsDue());
+        await tester.pump(AppMotion.pop);
+        expect(sdk.calls, isNot(contains('showInterstitial')));
+
+        await choose(tester, 'Chơi lại');
+        expect(sdk.calls, contains('showInterstitial'));
+        expect(game.countedRings.value, 1);
+
+        await pressBack(tester);
+        expect(find.byType(AppDialog), findsNothing);
+
+        closed.complete();
+        await tester.pump();
+        expect(game.countedRings.value, 0);
+        expect(clock(tester), '0:00,0');
+      });
+
+      testWidgets('Màn hình chính leaves only once the ad is closed', (
+        tester,
+      ) async {
+        await win(tester, ads: await adsDue());
+        await tester.pump(AppMotion.pop);
+
+        await choose(tester, 'Màn hình chính');
+        await tester.pump(AppMotion.base);
+        expect(sdk.calls, contains('showInterstitial'));
+        expect(find.byType(GameScreen), findsOneWidget);
+
+        closed.complete();
+        await tester.pumpAndSettle();
+        expect(find.byType(GameScreen), findsNothing);
+      });
+    });
+
     testWidgets('pops the badge up', (tester) async {
       final storage = await Storage.load();
       double badgeWidth() => tester.getRect(find.text('Kỷ lục mới!')).width;
@@ -765,19 +814,6 @@ void main() {
         await tester.pump();
 
         expect(tester.getSize(find.byType(AdSlot)).height, 0);
-      });
-
-      testWidgets('in Classic only', (tester) async {
-        final (sdk, ads) = await startAds();
-        await win(tester, mode: ColorMode(), ads: ads);
-        expect(find.byType(AppDialog), findsOneWidget);
-        expect(find.byType(AdSlot), findsNothing);
-
-        await pumpScreen(
-          tester,
-          GameScreen(params: PhysicsParams(), mode: RelaxMode(), ads: ads),
-        );
-        expect(sdk.banners, isEmpty);
       });
 
       testWidgets('that is given back when the player quits the round', (

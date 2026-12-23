@@ -24,7 +24,11 @@ Future<void> main() async {
   final info = await PackageInfo.fromPlatform();
   // Here, so that the store is asked while the consent is.
   final purchases = Purchases(InAppPurchase.instance, storage);
-  final ads = Ads(const GoogleAdsSdk(), fullVersion: storage.fullVersion);
+  final ads = Ads(
+    GoogleAdsSdk(),
+    fullVersion: storage.fullVersion,
+    storage: storage,
+  );
   // Before the first frame, so that the consent form comes before the home
   // screen.
   await ads.start();

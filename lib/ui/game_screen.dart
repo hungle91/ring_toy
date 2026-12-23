@@ -68,7 +68,9 @@ class GameScreen extends StatefulWidget {
   /// Tells whether the player owns the full version, which has no ads.
   final Purchases? purchases;
 
-  /// Gives the banner of Kết quả in Classic. Without it there is none.
+  /// Gives the banner of Kết quả, is told of each round won, and may show a
+  /// full-screen ad once the player leaves Kết quả. To be given only where
+  /// such ads are allowed.
   final Ads? ads;
 
   /// The readings that tilt the gravity in the tank; see
@@ -153,9 +155,9 @@ class _GameScreenState extends State<GameScreen> {
   bool get _fullVersion => widget.purchases?.fullVersion ?? false;
 
   // Before the round, so that Kết quả opens with the ad, or without its place
-  // when there is none. Color belongs to the full version, which has no ads.
+  // when there is none.
   void _loadBanner() {
-    if (_mode is! ClassicMode || _mode is ColorMode || _fullVersion) return;
+    if (_fullVersion) return;
     _banner ??= widget.ads?.newBanner();
     _banner?.load();
   }
@@ -211,6 +213,7 @@ class _GameScreenState extends State<GameScreen> {
     final mode = _mode is ColorMode ? RecordedMode.color : RecordedMode.classic;
     final storage = widget.storage;
     final isNewBest = storage?.submitTime(mode, time) ?? false;
+    widget.ads?.roundCompleted();
     final choice = await showResultDialog(
       context,
       time: time,
@@ -218,6 +221,7 @@ class _GameScreenState extends State<GameScreen> {
       isNewBest: isNewBest,
       banner: _takeBanner(),
     );
+    await widget.ads?.showAfterRound();
     if (!mounted) return;
     switch (choice) {
       case ResultChoice.restart:
@@ -242,7 +246,7 @@ class _GameScreenState extends State<GameScreen> {
   /// Stands the round still under Tạm dừng, and does what the player chose
   /// there.
   Future<void> _pause() async {
-    if (_mode.isPaused) return;
+    if (_mode.isPaused || _mode.state.value == RoundState.finished) return;
     _mode.pause();
     final choice = await showPauseDialog(context);
     if (!mounted) return;

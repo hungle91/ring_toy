@@ -194,7 +194,8 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 | `settings_tilt` | bool | Nghiêng máy bật hay tắt, mặc định bật |
 | `settings_locale` | string | `vi`, `en`, hoặc trống để theo máy |
 | `entitlement_full` | bool | Đã mua bản đầy đủ |
-| `rounds_completed` | int | Số ván Cổ điển đã hoàn thành, dùng cho quy tắc tần suất quảng cáo |
+| `rounds_completed` | int | Số ván Cổ điển đã hoàn thành ở bản miễn phí, dùng cho quy tắc tần suất quảng cáo |
+| `rounds_at_last_ad` | int | Giá trị của `rounds_completed` lúc quảng cáo toàn màn hình gần nhất hiện |
 
 ## Mua trong app và quảng cáo (mốc 3)
 
@@ -207,8 +208,11 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 - `ads.dart` không bao giờ được gọi khi `entitlement_full` là true.
 - Màn hình chơi không chứa quảng cáo khi ván đang ở trạng thái Đang chơi.
 - `ads.dart` chỉ khởi tạo và tải quảng cáo sau khi luồng đồng ý báo là được phép.
-- Các hàm của `google_mobile_ads` là hàm static nên không thay được trong test. `ads.dart` vì thế có `AdsSdk`, một interface nhỏ gồm bảy việc app cần ở SDK, và `GoogleAdsSdk` là bản thật. Lớp `Ads` giữ thứ tự của luồng đồng ý. Test dùng `FakeAdsSdk` trong `test/fakes.dart` và chạy lớp `Ads` thật.
+- Các hàm của `google_mobile_ads` là hàm static nên không thay được trong test. `ads.dart` vì thế có `AdsSdk`, một interface nhỏ gồm chín việc app cần ở SDK, và `GoogleAdsSdk` là bản thật. Lớp `Ads` giữ thứ tự của luồng đồng ý. Test dùng `FakeAdsSdk` trong `test/fakes.dart` và chạy lớp `Ads` thật.
 - `main()` chờ `Ads.start()` xong rồi mới `runApp`, nên biểu mẫu đồng ý hiện trên màn hình khởi động, trước màn hình chính. `start()` không bao giờ ném lỗi. `Ads` là lớp thường, không phải `ChangeNotifier`: `canRequestAds` đã cố định khi giao diện được dựng. `privacyOptionsRequired` chỉ đổi thêm một lần, khi câu trả lời của bước cập nhật tới sau thời hạn; màn hình cài đặt đọc nó mỗi lần mở.
+- Quảng cáo toàn màn hình: quy tắc tần suất là hàm thuần `shouldShowInterstitial` trong `ads.dart`. `Ads` nhận `Storage` để đếm ván và một đồng hồ để test điều khiển thời gian. `GameScreen` gọi `Ads.roundCompleted()` khi ván thắng, và chờ `Ads.showAfterRound()` sau khi người chơi rời hộp thoại kết quả, rồi mới chơi lại hoặc về màn hình chính. `Ads` chỉ tải quảng cáo khi ván hoàn thành kế tiếp có thể hiện nó: lúc một ván kết thúc và lúc mở app. Tải lỗi thì ván kết thúc sau đó thử lại. `Ads` không theo dõi hạn một giờ của quảng cáo đã tải; quảng cáo quá hạn không hiện được thì người chơi đi tiếp.
+- `app.dart` chỉ đưa `Ads` cho ván Cổ điển của người chưa có bản đầy đủ, đọc `Purchases` mỗi lần mở ván. Thư giãn, Xếp màu và người mua giữa phiên vì thế không bao giờ tới quảng cáo toàn màn hình.
+- Mã đơn vị quảng cáo toàn màn hình lấy từ `--dart-define=INTERSTITIAL_AD_UNIT`; không truyền thì là mã mẫu của Google cho Android. #44 truyền mã thật cho bản release.
 - `Ads` nhận quyền bản đầy đủ theo giá trị đã lưu lúc mở app và không chờ store. Người đã có quyền thì `Ads` không gọi SDK lần nào. Mua giữa phiên thì SDK đã khởi tạo vẫn còn tới khi app đóng; các ô quảng cáo và dòng “Tùy chọn quyền riêng tư” tự ẩn theo `Purchases`.
 - `Ads.newBanner()` trả về một `AdBanner`, hoặc `null` khi chưa được phép tải quảng cáo. `AdBanner` là một `ChangeNotifier` giữ một banner từ lúc yêu cầu tới lúc hiện; `load()` chỉ gửi yêu cầu khi chưa có quảng cáo và không có yêu cầu nào đang chờ, nên gọi lại sau khi lỗi là thử lại. SDK khởi tạo xong mới có yêu cầu đầu tiên. Không có bộ hẹn giờ thử lại.
 - `HomeScreen` tải banner của nó khi mở app, và thử lại mỗi lần người chơi quay về nếu lần trước lỗi. `GameScreen` tải banner của hộp thoại kết quả khi mở ván Cổ điển và sau mỗi lần “Chơi lại”, để lúc ván xong đã biết có quảng cáo hay không. `AdSlot` hủy banner của nó khi rời màn hình.

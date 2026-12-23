@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'game/modes/classic_mode.dart';
+import 'game/modes/color_mode.dart';
 import 'game/physics_params.dart';
 import 'game/tilt.dart';
 import 'l10n/app_localizations.dart';
@@ -77,7 +79,8 @@ class RingToyApp extends StatelessWidget {
   /// See [HomeScreen.purchases].
   final Purchases? purchases;
 
-  /// See [HomeScreen.ads], [GameScreen.ads] and [SettingsScreen.ads].
+  /// See [HomeScreen.ads] and [SettingsScreen.ads]. Given to a round only in
+  /// Classic and without the full version: see [GameScreen.ads].
   final Ads? ads;
 
   /// See [SettingsScreen.openUrl].
@@ -109,7 +112,12 @@ class RingToyApp extends StatelessWidget {
           screenAwake: screenAwake,
           storage: storage,
           purchases: purchases,
-          ads: ads,
+          ads:
+              mode is ClassicMode &&
+                  mode is! ColorMode &&
+                  !(purchases?.fullVersion ?? false)
+              ? ads
+              : null,
           tankOverlayBuilder: _tuning
               ? (onParamsChanged) =>
                     TuningPanel(params: params, onChanged: onParamsChanged)
