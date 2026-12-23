@@ -70,6 +70,8 @@ Thứ tự bắt buộc mỗi lần mở app:
 2. Hiện biểu mẫu đồng ý nếu SDK báo là cần.
 3. Chỉ khởi tạo và tải quảng cáo sau khi SDK báo là được phép yêu cầu quảng cáo.
 
+Ngoài biểu mẫu cho châu Âu, AdMob cần thêm biểu mẫu cho các bang Hoa Kỳ có luật quyền riêng tư, để người chơi ở đó từ chối việc bán hoặc chia sẻ dữ liệu. Chính sách riêng tư dựa vào biểu mẫu này.
+
 Nếu SDK báo là cần lối vào tùy chọn quyền riêng tư, dòng “Tùy chọn quyền riêng tư” hiện trong cài đặt và mở lại biểu mẫu.
 
 **Hộp thoại theo dõi của iOS.** Thông báo App Tracking Transparency được cấu hình chung với biểu mẫu đồng ý trong mục Privacy & messaging của AdMob, để UMP SDK hiện biểu mẫu đồng ý trước và hộp thoại của iOS sau. Dự án iOS cần khai báo lý do xin quyền theo dõi trong `Info.plist`.
@@ -78,13 +80,36 @@ Nếu SDK báo là cần lối vào tùy chọn quyền riêng tư, dòng “Tù
 
 | Dữ liệu | Ai thu thập | Mục đích |
 | --- | --- | --- |
-| Mã định danh quảng cáo, thông tin thiết bị, vị trí gần đúng theo IP | SDK quảng cáo của Google | Hiển thị và đo lường quảng cáo |
+| Địa chỉ IP và vị trí gần đúng suy ra từ đó; mã định danh quảng cáo, thiết bị và tài khoản; tương tác với app và quảng cáo; dữ liệu chẩn đoán và nhật ký lỗi | SDK quảng cáo của Google | Hiển thị và đo lường quảng cáo, chống gian lận |
 | Thông tin giao dịch | Google Play và App Store | Xử lý việc mua bản đầy đủ |
 | Kỷ lục và cài đặt | Chỉ lưu trên máy | Không rời khỏi máy |
 
 Ring Toy không có tài khoản, không thu thập tên hay email, không có máy chủ riêng, và không gắn công cụ phân tích nào.
 
-**Chính sách riêng tư.** Cần một trang công khai trên website của Xocami, có bản tiếng Việt và tiếng Anh, nêu đúng ba dòng trong bảng trên. Cả hai store và AdMob đều yêu cầu đường dẫn tới trang này. Trang chưa được tạo.
+**Chính sách riêng tư và điều khoản sử dụng.** Bản gốc nằm trong [legal/](legal/), mỗi văn bản có tiếng Anh và tiếng Việt; bản tiếng Anh có giá trị pháp lý:
+
+- Chính sách riêng tư: [en.md](legal/privacy-policy/en.md), [vi.md](legal/privacy-policy/vi.md).
+- Điều khoản sử dụng: [en.md](legal/terms-of-use/en.md), [vi.md](legal/terms-of-use/vi.md).
+
+Hai văn bản được công khai tại `ringtoy.xocami.com`. Cả hai store và AdMob đều yêu cầu đường dẫn tới chính sách riêng tư. Trang chưa được tạo. Hai văn bản mô tả bản 1.0 theo thiết kế, gồm cả quảng cáo, mua trong app và iOS, nên chỉ công khai sau khi đã đối chiếu với code của mốc 3.
+
+**Khi nào phải sửa hai văn bản này.** Một thay đổi làm hai văn bản không còn đúng thì phải sửa chúng trong cùng PR với thay đổi đó. Các thay đổi thuộc diện này:
+
+- Thêm, bỏ hoặc nâng cấp một SDK hay dịch vụ có gửi dữ liệu ra khỏi máy: quảng cáo, phân tích, báo lỗi, thông báo, máy chủ.
+- App xin thêm quyền, đọc thêm cảm biến, hoặc lưu thêm loại dữ liệu trên máy.
+- Đổi vị trí, loại hay mức nội dung của quảng cáo, hoặc đổi luồng đồng ý.
+- Đổi nội dung của bản đầy đủ, kiểu bán (ví dụ thành gói thuê bao), cách khôi phục hay cách hoàn tiền.
+- Đổi độ tuổi, bên phát hành, email liên hệ, tên miền, nơi lưu trữ website, hoặc bật công cụ thống kê trên website.
+- Đổi tên một mục cài đặt được nhắc tới trong văn bản: “Nghiêng máy”, “Tùy chọn quyền riêng tư”, “Khôi phục giao dịch”.
+- Thêm tài khoản, bảng xếp hạng, chia sẻ, hoặc nội dung do người chơi tạo.
+
+Khi sửa:
+
+1. Sửa cả bản tiếng Anh và bản tiếng Việt, và đổi ngày “Cập nhật lần cuối” ở cả hai.
+2. Sửa bảng “Dữ liệu app thu thập” ở trên cho khớp.
+3. Đăng bản mới lên `ringtoy.xocami.com`, ở cùng địa chỉ.
+4. Sửa biểu mẫu an toàn dữ liệu trên Play Console và nhãn quyền riêng tư trên App Store Connect, nếu dữ liệu thu thập thay đổi.
+5. Nếu app bắt đầu thu thập một loại dữ liệu mới, hỏi người chơi trước khi thu thập, như chính sách đã hứa.
 
 ## Xếp hạng tuổi
 
@@ -115,7 +140,7 @@ Bốn việc dưới đây không phụ thuộc code và có thời gian chờ, 
 
 - Tra nhãn hiệu “Ring Toy” trên cơ sở dữ liệu của USPTO, WIPO và Cục Sở hữu trí tuệ Việt Nam. Nếu tên bị vướng thì đổi tên trước khi làm biểu tượng và trang store.
 - Kiểm tra tài khoản Google Play của Xocami có thuộc diện phải thử nghiệm kín 12 người trong 14 ngày hay không.
-- Tạo trang chính sách riêng tư và đặt file `app-ads.txt` trên website của Xocami.
+- Tạo trang chính sách riêng tư và trang điều khoản sử dụng tại `ringtoy.xocami.com`, và đặt file `app-ads.txt` trên website của Xocami.
 - Hoàn tất thỏa thuận Paid Apps, thông tin thuế và ngân hàng trên App Store Connect.
 
 ## Việc phải xong trước khi nộp
@@ -125,9 +150,10 @@ Bốn việc dưới đây không phụ thuộc code và có thời gian chờ, 
 - [ ] Mốc 1, mốc 2 và mốc 3 đã được ký duyệt; xem [01-product-brief.md](01-product-brief.md).
 - [ ] 15 tiêu chí nghiệm thu trong [02-game-spec.md](02-game-spec.md) đều đạt.
 - [ ] Tra nhãn hiệu “Ring Toy” trên cơ sở dữ liệu của USPTO, WIPO và Cục Sở hữu trí tuệ Việt Nam.
-- [ ] Trang chính sách riêng tư đã công khai.
+- [ ] Chính sách riêng tư và điều khoản sử dụng trong [legal/](legal/) đã đối chiếu với code của bản sắp nộp.
+- [ ] Trang chính sách riêng tư và trang điều khoản sử dụng đã công khai tại `ringtoy.xocami.com`.
 - [ ] File `app-ads.txt` đã đặt trên website.
-- [ ] Biểu mẫu đồng ý và thông báo theo dõi của iOS đã cấu hình trong AdMob.
+- [ ] Biểu mẫu đồng ý cho châu Âu, biểu mẫu cho các bang Hoa Kỳ và thông báo theo dõi của iOS đã cấu hình trong AdMob.
 - [ ] Bản release chỉ chứa mã quảng cáo thật; bản debug chỉ chứa mã thử nghiệm.
 - [ ] Mua, hủy mua và khôi phục giao dịch đã thử bằng tài khoản thử nghiệm trên store sắp nộp.
 - [ ] Người đã mua không thấy quảng cáo nào sau khi cài lại app và khôi phục giao dịch.

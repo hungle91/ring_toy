@@ -156,6 +156,7 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 │  ──────────────────────────  │
 │  Tùy chọn quyền riêng tư   › │
 │  Chính sách riêng tư       › │
+│  Điều khoản sử dụng        › │
 │                              │
 │  Phiên bản 1.0.0             │
 └──────────────────────────────┘
@@ -167,7 +168,7 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 - “Ngôn ngữ” mở hộp thoại có danh sách chọn: Theo máy, Tiếng Việt, English. Dòng đang chọn có dấu ✓; chạm một dòng là đổi ngay và đóng hộp thoại.
 - “Mở bản đầy đủ” biến mất sau khi mua. “Khôi phục giao dịch” luôn hiện.
 - “Tùy chọn quyền riêng tư” chỉ hiện khi dịch vụ quảng cáo báo là người chơi ở vùng cần có lối vào này. Nó mở lại biểu mẫu đồng ý.
-- “Chính sách riêng tư” mở trang web trong trình duyệt.
+- “Chính sách riêng tư” và “Điều khoản sử dụng” mở trang tương ứng trên `ringtoy.xocami.com` trong trình duyệt.
 
 ## 6. Bản đầy đủ
 
@@ -249,6 +250,7 @@ MVP không có bố cục riêng cho tablet. Bể giữ bề rộng tối đa 48
 | `restorePurchase` | Khôi phục giao dịch | Restore purchase |
 | `privacyOptions` | Tùy chọn quyền riêng tư | Privacy options |
 | `privacyPolicy` | Chính sách riêng tư | Privacy policy |
+| `termsOfUse` | Điều khoản sử dụng | Terms of use |
 | `version` | Phiên bản {version} | Version {version} |
 | `benefitNoAds` | Gỡ toàn bộ quảng cáo | Remove all ads |
 | `benefitColorMode` | Mở chế độ Xếp màu | Unlock Color Match |

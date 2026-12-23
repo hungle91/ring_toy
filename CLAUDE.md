@@ -6,6 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Communicate with the user in Vietnamese. Use another language only when the user requests it.
 - All generated documents should be saved in the `docs/` folder. If you need to save them elsewhere, ask the user before saving.
+- Keep the privacy policy and the terms of use in `docs/legal/` true. A change that affects them (a new SDK or permission, data stored or sent, ads, the consent flow, the full version, age, contact or website) updates both the `en.md` and `vi.md` files in the same PR. The list of triggers and the steps are in `docs/06-release.md`, under “Khi nào phải sửa hai văn bản này”.
 - Limit comments in the code. Only include comments when necessary to explain something the code does not make clear on its own.
 
 ## Project
@@ -18,6 +19,7 @@ The code is at the first milestone-1 slice: tank, three rings and the left pump 
 - `docs/02-game-spec.md`: rules, physics model, starting parameters, acceptance criteria (numbered; referenced by issues and tests).
 - `docs/03-system-design.md`: target folder layout, per-file responsibilities, data flow, storage keys, milestone 1 build order. Read before adding any file under `lib/`.
 - `docs/04-design-system.md`, `docs/05-screens.md`, `docs/06-release.md`: tokens/components, screens and strings, store/ads/consent rules.
+- `docs/legal/`: the privacy policy and the terms of use, in English (authoritative) and Vietnamese; `ringtoy.xocami.com` is where they get published.
 
 `GLOSSARY.md` gives each domain term in Vietnamese (docs, issues) with its English name (code): tank, ring, rim, peg, jet, force zone, etc. Use those English names in code.
 
