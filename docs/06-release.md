@@ -46,10 +46,12 @@ Chỉ áp dụng cho người chưa mua bản đầy đủ.
 **Quảng cáo toàn màn hình**
 
 - Chỉ hiện sau khi một ván Cổ điển kết thúc và người chơi đã bấm “Chơi lại” hoặc “Màn hình chính”.
-- Nhiều nhất một lần cho mỗi 3 ván hoàn thành, và hai lần hiện cách nhau ít nhất 3 phút.
+- Nhiều nhất một lần cho mỗi 3 ván hoàn thành: chỉ hiện khi đã có ít nhất 3 ván hoàn thành kể từ lần hiện trước. Một lần bị bỏ qua thì ván hoàn thành kế tiếp thử lại, không chờ thêm 3 ván.
+- Hai lần hiện cách nhau ít nhất 3 phút, tính từ lúc quảng cáo trước đóng. Mốc này chỉ giữ trong một lần mở app; số ván thì lưu trên máy.
 - Không hiện trong 2 ván hoàn thành đầu tiên sau khi cài app.
 - Không bao giờ hiện ở Thư giãn, khi đang giữa ván, khi mở app, hoặc khi thoát app.
-- Nếu quảng cáo chưa tải xong tại thời điểm cần hiện thì bỏ qua, không bắt người chơi chờ.
+- Nếu quảng cáo chưa tải xong hoặc không hiện được tại thời điểm cần hiện thì bỏ qua, không bắt người chơi chờ.
+- Người không cho phép yêu cầu quảng cáo vẫn được đếm số ván, nhưng không có quảng cáo nào được tải.
 
 Xếp màu là chế độ của bản đầy đủ nên không có quảng cáo.
 

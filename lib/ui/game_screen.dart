@@ -12,6 +12,7 @@ import '../game/physics_params.dart';
 import '../game/ring_toy_game.dart';
 import '../game/tilt.dart';
 import '../l10n/app_localizations.dart';
+import '../services/ads.dart';
 import '../services/audio.dart';
 import '../services/haptics.dart';
 import '../services/screen_awake.dart';
@@ -39,6 +40,7 @@ class GameScreen extends StatefulWidget {
     this.haptics,
     this.screenAwake,
     this.storage,
+    this.ads,
   });
 
   final PhysicsParams params;
@@ -58,6 +60,10 @@ class GameScreen extends StatefulWidget {
 
   /// Keeps the best time. Without it Kết quả shows only the time.
   final Storage? storage;
+
+  /// Told of each round won, and may show a full-screen ad once the player
+  /// leaves Kết quả. To be given only where such an ad is allowed.
+  final Ads? ads;
 
   /// The readings that tilt the gravity in the tank; see
   /// [RingToyGame.setAccelerometer]. Listened to only while the app is in the
@@ -167,12 +173,14 @@ class _GameScreenState extends State<GameScreen> {
     final mode = _mode is ColorMode ? RecordedMode.color : RecordedMode.classic;
     final storage = widget.storage;
     final isNewBest = storage?.submitTime(mode, time) ?? false;
+    widget.ads?.roundCompleted();
     final choice = await showResultDialog(
       context,
       time: time,
       best: storage?.bestTime(mode),
       isNewBest: isNewBest,
     );
+    await widget.ads?.showAfterRound();
     if (!mounted) return;
     switch (choice) {
       case ResultChoice.restart:
@@ -192,7 +200,7 @@ class _GameScreenState extends State<GameScreen> {
   /// Stands the round still under Tạm dừng, and does what the player chose
   /// there.
   Future<void> _pause() async {
-    if (_mode.isPaused) return;
+    if (_mode.isPaused || _mode.state.value == RoundState.finished) return;
     _mode.pause();
     final choice = await showPauseDialog(context);
     if (!mounted) return;
