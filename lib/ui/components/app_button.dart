@@ -15,27 +15,37 @@ class AppButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.busy = false,
   }) : _kind = _Kind.primary;
 
   const AppButton.secondary({
     super.key,
     required this.label,
     required this.onPressed,
+    this.busy = false,
   }) : _kind = _Kind.secondary;
 
   final String label;
   final VoidCallback? onPressed;
+
+  /// Shows a spinner in the place of [label], while what the button starts is
+  /// under way.
+  final bool busy;
   final _Kind _kind;
 
   @override
   Widget build(BuildContext context) {
     final primary = _kind == _Kind.primary;
-    final text = Text(
-      label,
-      style: AppText.label.copyWith(
-        color: primary ? AppColors.textOnAction : AppColors.action,
-      ),
-    );
+    final color = primary ? AppColors.textOnAction : AppColors.action;
+    final content = busy
+        ? SizedBox.square(
+            dimension: AppSize.icon,
+            child: CircularProgressIndicator(
+              color: color,
+              strokeWidth: AppStroke.outline,
+            ),
+          )
+        : Text(label, style: AppText.label.copyWith(color: color));
     final tinted = Color.alphaBlend(AppColors.actionTint, AppColors.surface);
     final shape = BorderRadius.circular(AppRadius.pill);
     return Pressable(
@@ -83,7 +93,7 @@ class AppButton extends StatelessWidget {
                             width: AppStroke.outline,
                           ),
                   ),
-                  child: Center(widthFactor: 1, child: text),
+                  child: Center(widthFactor: 1, child: content),
                 ),
               ),
             ],

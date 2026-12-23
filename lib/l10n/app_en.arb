@@ -55,6 +55,7 @@
     }
   },
   "oneTime": "One-time purchase. Yours forever.",
+  "noPrice": "—",
   "later": "Not now",
   "storeUnavailable": "Can't reach the store. Try again later.",
   "purchaseFailed": "The purchase didn't go through. Try again later.",

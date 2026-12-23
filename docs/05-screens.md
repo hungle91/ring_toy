@@ -35,7 +35,7 @@ Mở app ─► [xin đồng ý quảng cáo, nếu cần] ─► Màn hình ch�
 
 Tạm dừng và Kết quả là hai hộp thoại riêng, không mở lẫn nhau. Từ cả hai đều chơi lại hoặc về màn hình chính được.
 
-Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở Tạm dừng thì tiếp tục ván; ở Kết quả và ở Cài đặt thì về màn hình chính; ở hộp thoại bản đầy đủ thì đóng hộp thoại; ở màn hình chính thì thoát app.
+Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở Tạm dừng thì tiếp tục ván; ở Kết quả và ở Cài đặt thì về màn hình chính; ở hộp thoại bản đầy đủ thì đóng hộp thoại, kể cả khi đang xử lý giao dịch; ở màn hình chính thì thoát app.
 
 ## 1. Màn hình chính
 
@@ -70,7 +70,7 @@ Nút quay lại của Android: ở màn hình chơi thì mở Tạm dừng; ở 
 - Nút bánh răng ở góc trên bên phải của phần nội dung. Tên game và ba thẻ là một nhóm nằm giữa phần còn lại, cách nhau `space.6`; màn hình quá thấp thì nhóm này cuộn được.
 - Ba thẻ chế độ xếp dọc, cách nhau `space.3`.
 - Dòng phụ của Cổ điển và Xếp màu hiện kỷ lục. Chưa có kỷ lục thì hiện “Chưa có kỷ lục”.
-- Trước khi mua bản đầy đủ: thẻ Xếp màu có ổ khóa, nút “Mở bản đầy đủ” là nút phụ, có ô quảng cáo ở đáy.
+- Trước khi mua bản đầy đủ: thẻ Xếp màu có ổ khóa và dòng phụ là “Bản đầy đủ” thay cho kỷ lục; kỷ lục vẫn được giữ trong máy. Nút “Mở bản đầy đủ” là nút phụ, nằm trong nhóm cuộn, dưới ba thẻ và cách `space.6`. Có ô quảng cáo ở đáy.
 - Sau khi mua: ổ khóa, nút “Mở bản đầy đủ” và ô quảng cáo đều biến mất.
 
 ## 2. Màn hình chơi
@@ -165,7 +165,7 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 - Ba công tắc có hiệu lực ngay, không cần nút lưu.
 - Dưới dòng “Nghiêng máy” có một dòng ghi chú: “Tắt nếu bạn chơi khi nằm hoặc dùng tablet.”
 - “Ngôn ngữ” mở hộp thoại có danh sách chọn: Theo máy, Tiếng Việt, English. Dòng đang chọn có dấu ✓; chạm một dòng là đổi ngay và đóng hộp thoại.
-- “Mở bản đầy đủ” biến mất sau khi mua. “Khôi phục giao dịch” luôn hiện.
+- “Mở bản đầy đủ” mở hộp thoại bản đầy đủ và biến mất sau khi mua. “Khôi phục giao dịch” luôn hiện; nó mở hộp thoại bản đầy đủ và chạy khôi phục ngay, kể cả khi người chơi đã có bản đầy đủ.
 - “Tùy chọn quyền riêng tư” chỉ hiện khi dịch vụ quảng cáo báo là người chơi ở vùng cần có lối vào này. Nó mở lại biểu mẫu đồng ý.
 - “Chính sách riêng tư” mở trang web trong trình duyệt.
 
@@ -188,15 +188,20 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 
 - Giá lấy từ store theo tiền tệ của người chơi; con số trong hình chỉ là ví dụ.
 - Mua một lần, không phải gói thuê bao. Hộp thoại ghi rõ điều này bằng một dòng `text.caption`: “Mua một lần, dùng mãi.”
+- Giá được tải lại mỗi lần hộp thoại mở, để store không dùng được thì báo ngay. Dòng thông báo của lần mở trước không còn.
+- Nút quay lại của Android và bấm ra ngoài luôn đóng hộp thoại, kể cả khi đang xử lý giao dịch. Giao dịch vẫn chạy tiếp, và màn hình chính cập nhật khi nó xong.
 
 | Trạng thái | Hiển thị |
 | --- | --- |
-| Đang tải giá | Nút mua bị vô hiệu, hiện vòng xoay thay cho giá |
-| Store không dùng được | Dòng báo lỗi màu `color.danger`: “Không kết nối được cửa hàng. Thử lại sau.” Nút mua bị vô hiệu |
+| Đang tải giá | Nút mua bị vô hiệu, hiện vòng xoay thay cho nhãn |
+| Store không dùng được, hoặc store không có sản phẩm | Dòng báo lỗi màu `color.danger`: “Không kết nối được cửa hàng. Thử lại sau.” Nút mua bị vô hiệu và ghi “Mua · —” (`noPrice` ở chỗ của giá) |
 | Đang xử lý giao dịch | Cả ba nút bị vô hiệu, nút mua hiện vòng xoay |
 | Mua thành công | Hộp thoại đóng, màn hình chính cập nhật ngay |
-| Mua thất bại hoặc bị hủy | Hộp thoại giữ nguyên. Thất bại thì hiện dòng báo lỗi; hủy thì không báo gì |
+| Mua thất bại hoặc bị hủy | Hộp thoại giữ nguyên. Thất bại thì hiện dòng báo lỗi “Giao dịch chưa thành công. Thử lại sau.”; hủy thì không báo gì |
+| Giao dịch đang chờ thanh toán | Như khi hủy: hộp thoại giữ nguyên, không báo gì. Bản đầy đủ mở khi store báo đã thanh toán |
+| Khôi phục tìm thấy giao dịch | Hộp thoại đóng, không có dòng xác nhận |
 | Khôi phục không tìm thấy giao dịch | Dòng thông báo: “Không tìm thấy giao dịch nào.” |
+| Khôi phục khi store không dùng được | Dòng báo lỗi: “Không kết nối được cửa hàng. Thử lại sau.” |
 
 ## Trạng thái đặc biệt
 
@@ -254,6 +259,7 @@ MVP không có bố cục riêng cho tablet. Bể giữ bề rộng tối đa 48
 | `benefitColorMode` | Mở chế độ Xếp màu | Unlock Color Match |
 | `buy` | Mua · {price} | Buy · {price} |
 | `oneTime` | Mua một lần, dùng mãi. | One-time purchase. Yours forever. |
+| `noPrice` | — | — |
 | `later` | Để sau | Not now |
 | `storeUnavailable` | Không kết nối được cửa hàng. Thử lại sau. | Can't reach the store. Try again later. |
 | `purchaseFailed` | Giao dịch chưa thành công. Thử lại sau. | The purchase didn't go through. Try again later. |

@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/tilt.dart';
 import '../l10n/app_localizations.dart';
+import '../services/purchases.dart';
 import '../services/settings.dart';
 import 'components/app_icon_button.dart';
 import 'components/app_page.dart';
 import 'components/app_row.dart';
 import 'components/app_switch_row.dart';
 import 'language_dialog.dart';
+import 'paywall_dialog.dart';
 import 'tokens.dart';
 
 /// The switches and the language of the player, which take effect at once, and
@@ -20,9 +22,14 @@ class SettingsScreen extends StatefulWidget {
     required this.settings,
     required this.version,
     this.accelerometer,
+    this.purchases,
   });
 
   final Settings settings;
+
+  /// Sells and restores the full version. Without it the screen has no row
+  /// for either.
+  final Purchases? purchases;
 
   /// The version of the app, such as 1.0.0.
   final String version;
@@ -61,7 +68,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = widget.settings;
+    final purchases = widget.purchases;
     final l10n = AppLocalizations.of(context);
+    const chevron = Icon(
+      Icons.chevron_right_rounded,
+      size: AppSize.icon,
+      color: AppColors.textSecondary,
+    );
     return AppPage(
       child: Column(
         children: [
@@ -80,7 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           Expanded(
             child: ListenableBuilder(
-              listenable: settings,
+              listenable: Listenable.merge([settings, purchases]),
               builder: (context, _) => ListView(
                 padding: const EdgeInsets.all(AppSpace.s4),
                 children: [
@@ -112,6 +125,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     onPressed: () => showLanguageDialog(context, settings),
                   ),
+                  if (purchases != null) ...[
+                    const SizedBox(height: AppSpace.s6),
+                    if (!purchases.fullVersion)
+                      AppRow(
+                        label: l10n.unlockFull,
+                        trailing: chevron,
+                        onPressed: () =>
+                            showFullVersionDialog(context, purchases),
+                      ),
+                    AppRow(
+                      label: l10n.restorePurchase,
+                      trailing: chevron,
+                      onPressed: () => showFullVersionDialog(
+                        context,
+                        purchases,
+                        restore: true,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpace.s6),
                   Text(
                     l10n.version(widget.version),
