@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -12,15 +13,14 @@ const _consentTestDevice = String.fromEnvironment('UMP_TEST_DEVICE');
 // The most that the consent update holds the launch screen.
 const _consentTimeout = Duration(seconds: 2);
 
-// The test unit of Google for a banner of a fixed size: no build carries the
-// real one yet.
-const _bannerUnit = 'ca-app-pub-3940256099942544/6300978111';
-
-// The sample ad unit of Google for Android, unless the build names another.
-const _interstitialAdUnit = String.fromEnvironment(
-  'INTERSTITIAL_AD_UNIT',
-  defaultValue: 'ca-app-pub-3940256099942544/1033173712',
-);
+// The real ad units of docs/admob-ids.md are for release builds; debug and
+// profile builds use the test units of Google.
+const _bannerUnit = kReleaseMode
+    ? 'ca-app-pub-6788084596628041/7268181425'
+    : 'ca-app-pub-3940256099942544/6300978111';
+const _interstitialAdUnit = kReleaseMode
+    ? 'ca-app-pub-6788084596628041/3052595086'
+    : 'ca-app-pub-3940256099942544/1033173712';
 
 // The most that a full-screen ad may take to open.
 const _interstitialShowTimeout = Duration(seconds: 5);

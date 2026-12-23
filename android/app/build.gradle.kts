@@ -26,10 +26,14 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // The test app id of Google, which debug and profile builds keep.
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
     }
 
     buildTypes {
         release {
+            // The real app id of docs/admob-ids.md.
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-6788084596628041~6286272248"
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
