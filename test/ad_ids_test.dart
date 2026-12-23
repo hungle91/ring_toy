@@ -44,9 +44,11 @@ void main() {
     final files = [
       ...Directory('lib').listSync(recursive: true),
       ...Directory('android/app/src').listSync(recursive: true),
+      ...Directory('android/app').listSync(),
+      ...Directory('android').listSync(),
     ].whereType<File>().where((file) => !file.path.endsWith('.png'));
     final ids = [
-      for (final file in [...files, File('android/app/build.gradle.kts')])
+      for (final file in files)
         ...RegExp('$_xocami[~/]\\d+')
             .allMatches(String.fromCharCodes(file.readAsBytesSync()))
             .map((match) => match[0]),
