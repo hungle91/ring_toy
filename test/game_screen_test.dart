@@ -12,7 +12,11 @@ import 'package:ring_toy/game/modes/relax_mode.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/game/tilt.dart';
+import 'package:ring_toy/services/ads.dart';
+import 'package:ring_toy/services/purchases.dart';
 import 'package:ring_toy/services/storage.dart';
+import 'package:ring_toy/ui/components/ad_slot.dart';
+import 'package:ring_toy/ui/components/app_button.dart';
 import 'package:ring_toy/ui/components/app_dialog.dart';
 import 'package:ring_toy/ui/components/pressable.dart';
 import 'package:ring_toy/ui/game_screen.dart';
@@ -464,6 +468,8 @@ void main() {
       FakeAudio? audio,
       FakeHaptics? haptics,
       FakeScreenAwake? screenAwake,
+      Purchases? purchases,
+      Ads? ads,
     }) async {
       final params = PhysicsParams()..ringCount = 1;
       final game = await pumpScreen(
@@ -475,6 +481,8 @@ void main() {
           audio: audio,
           haptics: haptics,
           screenAwake: screenAwake,
+          purchases: purchases,
+          ads: ads,
         ),
       );
       game.rings.single.moveTo(
@@ -641,16 +649,22 @@ void main() {
       expect(screenAwake.kept, isTrue);
     });
 
-    testWidgets('leaves room for a banner on a small phone', (tester) async {
-      tester.view
-        ..physicalSize = const Size(360, 640)
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+    group('has a banner', () {
+      Future<(FakeAdsSdk, Ads)> startAds() async {
+        final sdk = FakeAdsSdk();
+        final ads = Ads(sdk, fullVersion: false);
+        await ads.start();
+        return (sdk, ads);
+      }
 
-      await win(tester, storage: await Storage.load());
-      await tester.pump(AppMotion.pop);
+      void useWidth(WidgetTester tester, double width) {
+        tester.view
+          ..physicalSize = Size(width, 640)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+      }
 
-      final card = tester.getSize(
+      Rect cardRect(WidgetTester tester) => tester.getRect(
         find
             .descendant(
               of: find.byType(AppDialog),
@@ -658,11 +672,126 @@ void main() {
             )
             .first,
       );
-      // The banner is 50 high, under a gap.
-      expect(
-        card.height + AppSpace.s6 + 50,
-        lessThanOrEqualTo(640 - 2 * AppSpace.s6),
-      );
+
+      Finder home() => find.widgetWithText(AppButton, 'Màn hình chính');
+
+      testWidgets('in the card, 24 under the last button, on a small phone', (
+        tester,
+      ) async {
+        useWidth(tester, 360);
+        final (sdk, ads) = await startAds();
+        await win(tester, storage: await Storage.load(), ads: ads);
+        await tester.pump(AppMotion.pop);
+        final before = tester.getRect(home());
+
+        sdk.banners.single.succeed();
+        await tester.pump();
+        await tester.pump();
+
+        final ad = tester.getRect(find.byWidget(sdk.banners.single.view));
+        final card = cardRect(tester);
+        expect(ad.size, const Size(320, 50));
+        expect(ad.top - tester.getRect(home()).bottom, 24);
+        expect(card.expandToInclude(ad), card);
+        expect(card.top, greaterThanOrEqualTo(16));
+        expect(card.bottom, lessThanOrEqualTo(640 - 16));
+        expect(tester.getRect(home()), before);
+      });
+
+      testWidgets('whose place stays when the ad fails under the open '
+          'dialog', (tester) async {
+        final (sdk, ads) = await startAds();
+        await win(tester, ads: ads);
+        await tester.pump(AppMotion.pop);
+        final before = tester.getRect(home());
+
+        sdk.banners.single.fail();
+        await tester.pump();
+        await tester.pump();
+
+        expect(tester.getRect(home()), before);
+      });
+
+      testWidgets('but no place for one that has failed already', (
+        tester,
+      ) async {
+        final (sdk, ads) = await startAds();
+        sdk.noAds = true;
+        await win(tester, ads: ads);
+
+        expect(sdk.banners, hasLength(1));
+        expect(find.byType(AppDialog), findsOneWidget);
+        expect(find.byType(AdSlot), findsNothing);
+      });
+
+      testWidgets('but not on a screen too narrow for it', (tester) async {
+        useWidth(tester, 351);
+        final (_, ads) = await startAds();
+        await win(tester, ads: ads);
+
+        expect(find.byType(AppDialog), findsOneWidget);
+        expect(find.byType(AdSlot), findsNothing);
+      });
+
+      testWidgets('that is new in each round, and not on the play screen '
+          'before the round is won', (tester) async {
+        final (sdk, ads) = await startAds();
+        await win(tester, ads: ads);
+        await tester.pump(AppMotion.pop);
+        sdk.banners.single.succeed();
+        await tester.pump();
+        await tester.pump();
+
+        await choose(tester, 'Chơi lại');
+
+        expect(find.byType(AdSlot), findsNothing);
+        expect(sdk.banners, hasLength(2));
+        expect(sdk.banners.first.disposed, isTrue);
+        expect(sdk.banners.last.disposed, isFalse);
+      });
+
+      testWidgets('but none for a player who comes to own the full version '
+          'during the round', (tester) async {
+        final store = FakeStore();
+        final purchases = Purchases(store, await Storage.load());
+        addTearDown(purchases.dispose);
+        final (_, ads) = await startAds();
+        await win(tester, purchases: purchases, ads: ads);
+        expect(tester.getSize(find.byType(AdSlot)).height, greaterThan(0));
+
+        store.owned = true;
+        await purchases.restore();
+        await tester.pump();
+        await tester.pump();
+
+        expect(tester.getSize(find.byType(AdSlot)).height, 0);
+      });
+
+      testWidgets('in Classic only', (tester) async {
+        final (sdk, ads) = await startAds();
+        await win(tester, mode: ColorMode(), ads: ads);
+        expect(find.byType(AppDialog), findsOneWidget);
+        expect(find.byType(AdSlot), findsNothing);
+
+        await pumpScreen(
+          tester,
+          GameScreen(params: PhysicsParams(), mode: RelaxMode(), ads: ads),
+        );
+        expect(sdk.banners, isEmpty);
+      });
+
+      testWidgets('that is given back when the player quits the round', (
+        tester,
+      ) async {
+        final (sdk, ads) = await startAds();
+        await pumpScreen(tester, GameScreen(params: PhysicsParams(), ads: ads));
+        sdk.banners.single.succeed();
+        await tester.pump();
+
+        await tester.pumpWidget(const SizedBox());
+
+        expect(sdk.banners.single.disposed, isTrue);
+      });
     });
   });
 

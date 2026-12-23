@@ -293,7 +293,7 @@ Dòng “Kỷ lục mới!” kiểu `text.heading`, giữa hai biểu tượng 
 
 ### Ô quảng cáo
 
-Một vùng có chiều cao cố định bằng chiều cao banner, nền `color.surface`. Vùng này được giữ chỗ ngay từ đầu, để bố cục không nhảy khi quảng cáo tải xong. Khi quảng cáo không tải được hoặc người chơi đã mua bản đầy đủ, vùng này biến mất. Ô quảng cáo cách mọi phần tử bấm được ít nhất `space.6`.
+Một vùng cố định 320 × 50, bằng cỡ banner, nền `color.surface`. Vùng này được giữ chỗ ngay từ đầu, để bố cục không nhảy khi quảng cáo tải xong. Khi quảng cáo không tải được, vùng này thành trong suốt nhưng vẫn giữ chỗ, để không nút nào dịch chỗ dưới ngón tay. Khi người chơi đã mua bản đầy đủ, cả vùng và khoảng cách của nó biến mất. Ô quảng cáo cách mọi phần tử bấm được ít nhất `space.6`.
 
 ## Ảnh làm bằng Asset House
 

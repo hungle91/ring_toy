@@ -12,11 +12,15 @@ import '../game/physics_params.dart';
 import '../game/ring_toy_game.dart';
 import '../game/tilt.dart';
 import '../l10n/app_localizations.dart';
+import '../services/ads.dart';
 import '../services/audio.dart';
 import '../services/haptics.dart';
+import '../services/purchases.dart';
 import '../services/screen_awake.dart';
 import '../services/storage.dart';
 import 'clock_text.dart';
+import 'components/ad_slot.dart';
+import 'components/app_dialog.dart';
 import 'components/app_icon_button.dart';
 import 'components/pressable.dart';
 import 'components/shell.dart';
@@ -39,6 +43,8 @@ class GameScreen extends StatefulWidget {
     this.haptics,
     this.screenAwake,
     this.storage,
+    this.purchases,
+    this.ads,
   });
 
   final PhysicsParams params;
@@ -58,6 +64,12 @@ class GameScreen extends StatefulWidget {
 
   /// Keeps the best time. Without it Kết quả shows only the time.
   final Storage? storage;
+
+  /// Tells whether the player owns the full version, which has no ads.
+  final Purchases? purchases;
+
+  /// Gives the banner of Kết quả in Classic. Without it there is none.
+  final Ads? ads;
 
   /// The readings that tilt the gravity in the tank; see
   /// [RingToyGame.setAccelerometer]. Listened to only while the app is in the
@@ -91,10 +103,13 @@ class _GameScreenState extends State<GameScreen> {
   // The stream gave an error, as it does on a phone without the sensor.
   var _noAccelerometer = false;
   StreamSubscription<Xy>? _accelerometer;
+  // The banner of the next Kết quả.
+  AdBanner? _banner;
 
   @override
   void initState() {
     super.initState();
+    _loadBanner();
     widget.screenAwake?.keep(true);
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
@@ -131,7 +146,36 @@ class _GameScreenState extends State<GameScreen> {
     }
     _lifecycle.dispose();
     _accelerometer?.cancel();
+    _banner?.dispose();
     super.dispose();
+  }
+
+  bool get _fullVersion => widget.purchases?.fullVersion ?? false;
+
+  // Before the round, so that Kết quả opens with the ad, or without its place
+  // when there is none. Color belongs to the full version, which has no ads.
+  void _loadBanner() {
+    if (_mode is! ClassicMode || _mode is ColorMode || _fullVersion) return;
+    _banner ??= widget.ads?.newBanner();
+    _banner?.load();
+  }
+
+  /// The banner for Kết quả, which then disposes of it.
+  Widget? _takeBanner() {
+    final banner = _banner;
+    if (banner == null ||
+        banner.failed ||
+        _fullVersion ||
+        MediaQuery.sizeOf(context).width <
+            AppDialog.screenWidthFor(AppSize.bannerWidth)) {
+      return null;
+    }
+    _banner = null;
+    return AdSlot(
+      banner: banner,
+      purchases: widget.purchases,
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
+    );
   }
 
   void _followRound() {
@@ -172,14 +216,20 @@ class _GameScreenState extends State<GameScreen> {
       time: time,
       best: storage?.bestTime(mode),
       isNewBest: isNewBest,
+      banner: _takeBanner(),
     );
     if (!mounted) return;
     switch (choice) {
       case ResultChoice.restart:
-        _game.restart();
+        _restart();
       case ResultChoice.home:
         _leave();
     }
+  }
+
+  void _restart() {
+    _game.restart();
+    _loadBanner();
   }
 
   // Lets the screen turn off now, not in dispose: by then, after the fade, the
@@ -200,7 +250,7 @@ class _GameScreenState extends State<GameScreen> {
       case PauseChoice.resume:
         _mode.resume();
       case PauseChoice.restart:
-        _game.restart();
+        _restart();
       case PauseChoice.quit:
         _leave();
     }

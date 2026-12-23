@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 // The hashed id that the consent SDK logs for a phone. A build with it treats
@@ -8,6 +9,10 @@ const _consentTestDevice = String.fromEnvironment('UMP_TEST_DEVICE');
 
 // The most that the consent update holds the launch screen.
 const _consentTimeout = Duration(seconds: 2);
+
+// The test unit of Google for a banner of a fixed size: no build carries the
+// real one yet.
+const _bannerUnit = 'ca-app-pub-3940256099942544/6300978111';
 
 /// What [Ads] needs from the ads SDK of Google and from its consent part.
 abstract interface class AdsSdk {
@@ -29,6 +34,15 @@ abstract interface class AdsSdk {
   Future<void> showPrivacyOptionsForm();
 
   Future<void> initialize();
+
+  /// Ends once the ad can be shown, and fails when there is none.
+  Future<SdkBanner> loadBanner();
+}
+
+/// A banner of 320 × 50 that is ready to show.
+abstract interface class SdkBanner {
+  Widget get view;
+  void dispose();
 }
 
 class GoogleAdsSdk implements AdsSdk {
@@ -69,11 +83,95 @@ class GoogleAdsSdk implements AdsSdk {
       ConsentForm.showPrivacyOptionsForm(_failOn);
 
   @override
-  Future<void> initialize() => MobileAds.instance.initialize();
+  Future<void> initialize() async {
+    // Before the start, so that it holds for every ad.
+    await MobileAds.instance.updateRequestConfiguration(
+      RequestConfiguration(maxAdContentRating: MaxAdContentRating.pg),
+    );
+    await MobileAds.instance.initialize();
+  }
+
+  @override
+  Future<SdkBanner> loadBanner() async {
+    final done = Completer<SdkBanner>();
+    // A unit that refreshes itself calls the listener again for each new ad,
+    // and keeps the last one when that fails.
+    await BannerAd(
+      size: AdSize.banner,
+      adUnitId: _bannerUnit,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          if (!done.isCompleted) done.complete(_GoogleBanner(ad as BannerAd));
+        },
+        onAdFailedToLoad: (ad, error) {
+          if (done.isCompleted) return;
+          ad.dispose();
+          done.completeError(error);
+        },
+      ),
+    ).load();
+    return done.future;
+  }
 
   // The SDK calls it inside its own call, whose future then fails.
   static void _failOn(FormError? error) {
     if (error != null) throw error;
+  }
+}
+
+class _GoogleBanner implements SdkBanner {
+  _GoogleBanner(this._ad);
+
+  final BannerAd _ad;
+
+  @override
+  late final Widget view = AdWidget(ad: _ad);
+
+  @override
+  void dispose() => _ad.dispose();
+}
+
+/// One place for a banner, from the request to the ad on screen.
+class AdBanner extends ChangeNotifier {
+  AdBanner._(this._request);
+
+  final Future<SdkBanner> Function() _request;
+
+  SdkBanner? _ad;
+  var _loading = false;
+  var _failed = false;
+  var _disposed = false;
+
+  /// The ad, once it is loaded.
+  Widget? get view => _ad?.view;
+
+  /// The last request brought no ad.
+  bool get failed => _failed;
+
+  /// Asks for an ad, unless there is one or it is already on its way. Never
+  /// fails.
+  Future<void> load() async {
+    if (_ad != null || _loading) return;
+    _loading = true;
+    _failed = false;
+    notifyListeners();
+    try {
+      final ad = await _request();
+      if (_disposed) return ad.dispose();
+      _ad = ad;
+    } on Object {
+      _failed = true;
+    }
+    _loading = false;
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _ad?.dispose();
+    super.dispose();
   }
 }
 
@@ -86,6 +184,7 @@ class Ads {
   final AdsSdk _sdk;
   final bool _fullVersion;
 
+  late final Future<void> _initialized;
   var _canRequestAds = false;
   var _privacyOptionsRequired = false;
 
@@ -112,7 +211,7 @@ class Ads {
     try {
       await _readPrivacyOptions();
       _canRequestAds = await _sdk.canRequestAds();
-      if (_canRequestAds) _sdk.initialize().ignore();
+      if (_canRequestAds) _initialized = _sdk.initialize()..ignore();
     } on Object {
       // No ads until the app opens again.
     }
@@ -120,6 +219,12 @@ class Ads {
 
   Future<void> _readPrivacyOptions() async =>
       _privacyOptionsRequired = await _sdk.privacyOptionsRequired();
+
+  /// A banner to [AdBanner.load] and to dispose of, or `null` while ads may
+  /// not be loaded.
+  AdBanner? newBanner() => _canRequestAds
+      ? AdBanner._(() => _initialized.then((_) => _sdk.loadBanner()))
+      : null;
 
   Future<void> showPrivacyOptions() async {
     if (_fullVersion) return;

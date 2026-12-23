@@ -9,8 +9,10 @@ import 'package:ring_toy/game/modes/classic_mode.dart';
 import 'package:ring_toy/game/modes/color_mode.dart';
 import 'package:ring_toy/game/modes/game_mode.dart';
 import 'package:ring_toy/game/modes/relax_mode.dart';
+import 'package:ring_toy/services/ads.dart';
 import 'package:ring_toy/services/purchases.dart';
 import 'package:ring_toy/services/storage.dart';
+import 'package:ring_toy/ui/components/ad_slot.dart';
 import 'package:ring_toy/ui/components/app_dialog.dart';
 import 'package:ring_toy/ui/home_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
@@ -32,6 +34,7 @@ void main() {
     WidgetTester tester, {
     Storage? storage,
     Purchases? purchases,
+    Ads? ads,
   }) async {
     final opened = <GameMode>[];
     await tester.pumpWidget(
@@ -42,6 +45,7 @@ void main() {
         home: HomeScreen(
           storage: storage,
           purchases: purchases,
+          ads: ads,
           gameBuilder: (mode) {
             if (!opened.contains(mode)) opened.add(mode);
             return const Text('play screen');
@@ -226,6 +230,111 @@ void main() {
     expect(opacity(), lessThan(1));
     await tester.pump(AppMotion.base);
     expect(opacity(), 1);
+  });
+
+  group('the banner', () {
+    Future<(FakeAdsSdk, Ads)> startAds() async {
+      final sdk = FakeAdsSdk();
+      final ads = Ads(sdk, fullVersion: false);
+      await ads.start();
+      return (sdk, ads);
+    }
+
+    testWidgets('keeps its place while it loads, once it is there and when '
+        'there is no ad', (tester) async {
+      useScreen(tester, const Size(360, 640));
+      final (sdk, ads) = await startAds();
+      await pumpHome(tester, ads: ads);
+      final slot = tester.getRect(find.byType(AdSlot));
+      final classic = tester.getRect(card('Cổ điển'));
+      expect(slot.bottom, 640);
+
+      sdk.banners.single.succeed();
+      await tester.pumpAndSettle();
+      final ad = tester.getRect(find.byWidget(sdk.banners.single.view));
+      expect(ad.size, const Size(320, 50));
+      expect(ad.bottom, 640);
+      expect(tester.getRect(card('Cổ điển')), classic);
+
+      final (offline, offlineAds) = await startAds();
+      await tester.pumpWidget(const SizedBox());
+      await pumpHome(tester, ads: offlineAds);
+      offline.banners.single.fail();
+      await tester.pumpAndSettle();
+      expect(tester.getRect(card('Cổ điển')), classic);
+      expect(
+        find.descendant(
+          of: find.byType(AdSlot),
+          matching: find.byType(ColoredBox),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('is at least 24 away from what can be tapped', (tester) async {
+      // Too low for the cards, so that they reach the banner.
+      useScreen(tester, const Size(360, 400));
+      final (sdk, ads) = await startAds();
+      await pumpHome(tester, ads: ads);
+      sdk.banners.single.succeed();
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(find.byWidget(sdk.banners.single.view)).top -
+            tester.getRect(find.byType(SingleChildScrollView)).bottom,
+        greaterThanOrEqualTo(24),
+      );
+    });
+
+    testWidgets('that failed is asked for again when the player comes back', (
+      tester,
+    ) async {
+      final (sdk, ads) = await startAds();
+      await pumpHome(tester, ads: ads);
+      sdk.banners.single.fail();
+      await tester.pumpAndSettle();
+      expect(sdk.banners, hasLength(1));
+
+      await tester.tap(find.text('Thư giãn'));
+      await tester.pumpAndSettle();
+      expect(sdk.banners, hasLength(1));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(sdk.banners, hasLength(2));
+
+      sdk.banners.last.fail();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(AppIconButton));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(sdk.banners, hasLength(3));
+    });
+
+    testWidgets('goes, with its place, as soon as the player owns the full '
+        'version', (tester) async {
+      final store = FakeStore();
+      final purchases = Purchases(store, await Storage.load());
+      addTearDown(purchases.dispose);
+      final (sdk, ads) = await startAds();
+      await pumpHome(tester, purchases: purchases, ads: ads);
+      sdk.banners.single.succeed();
+      await tester.pumpAndSettle();
+      expect(find.byWidget(sdk.banners.single.view), findsOneWidget);
+
+      store.owned = true;
+      await purchases.restore();
+      await tester.pumpAndSettle();
+
+      expect(find.byWidget(sdk.banners.single.view), findsNothing);
+      expect(tester.getSize(find.byType(AdSlot)).height, 0);
+
+      await tester.tap(find.text('Thư giãn'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(sdk.banners, hasLength(1));
+    });
   });
 
   group('the layout', () {

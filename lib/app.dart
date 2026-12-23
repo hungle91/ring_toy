@@ -77,7 +77,7 @@ class RingToyApp extends StatelessWidget {
   /// See [HomeScreen.purchases].
   final Purchases? purchases;
 
-  /// See [SettingsScreen.ads].
+  /// See [HomeScreen.ads], [GameScreen.ads] and [SettingsScreen.ads].
   final Ads? ads;
 
   /// See [SettingsScreen.openUrl].
@@ -99,6 +99,7 @@ class RingToyApp extends StatelessWidget {
       home: HomeScreen(
         storage: storage,
         purchases: purchases,
+        ads: ads,
         gameBuilder: (mode) => GameScreen(
           params: params,
           mode: mode,
@@ -107,6 +108,8 @@ class RingToyApp extends StatelessWidget {
           haptics: settings.haptics ? haptics : null,
           screenAwake: screenAwake,
           storage: storage,
+          purchases: purchases,
+          ads: ads,
           tankOverlayBuilder: _tuning
               ? (onParamsChanged) =>
                     TuningPanel(params: params, onChanged: onParamsChanged)
