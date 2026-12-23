@@ -131,6 +131,33 @@ class FakeAdsSdk implements AdsSdk {
 
   @override
   Future<void> initialize() async => calls.add('initialize');
+
+  /// No full-screen ad can be loaded.
+  var failInterstitialLoad = false;
+
+  /// The loaded full-screen ad cannot be shown.
+  var failInterstitialShow = false;
+
+  /// When set, the full-screen ad stays open until it.
+  Future<void>? interstitialClosed;
+
+  var _interstitialReady = false;
+
+  @override
+  Future<void> loadInterstitial() async {
+    calls.add('loadInterstitial');
+    if (failInterstitialLoad) throw StateError('no fill');
+    _interstitialReady = true;
+  }
+
+  @override
+  Future<void> showInterstitial() async {
+    calls.add('showInterstitial');
+    if (!_interstitialReady) throw StateError('not loaded');
+    _interstitialReady = false;
+    if (failInterstitialShow) throw StateError('show');
+    await interstitialClosed;
+  }
 }
 
 /// A store that the test drives. It answers a restore at once, as Google Play

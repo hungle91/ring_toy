@@ -18,6 +18,8 @@ class Storage {
 
   static const _localeKey = 'settings_locale';
   static const _fullVersionKey = 'entitlement_full';
+  static const _roundsCompletedKey = 'rounds_completed';
+  static const _roundsAtLastAdKey = 'rounds_at_last_ad';
 
   static String _bestTimeKey(RecordedMode mode) => 'best_time_${mode.name}_ms';
   static String _settingKey(Setting setting) => 'settings_${setting.name}';
@@ -30,6 +32,8 @@ class Storage {
           for (final setting in Setting.values) _settingKey(setting),
           _localeKey,
           _fullVersionKey,
+          _roundsCompletedKey,
+          _roundsAtLastAdKey,
         },
       ),
     ),
@@ -71,6 +75,23 @@ class Storage {
 
   Future<void> setFullVersion(bool owned) =>
       _write(_prefs.setBool(_fullVersionKey, owned));
+
+  /// The Classic rounds that the player has won without the full version.
+  int get roundsCompleted => _count(_roundsCompletedKey);
+
+  Future<void> setRoundsCompleted(int rounds) =>
+      _write(_prefs.setInt(_roundsCompletedKey, rounds));
+
+  /// What [roundsCompleted] was as the last full-screen ad was shown.
+  int get roundsAtLastAd => _count(_roundsAtLastAdKey);
+
+  Future<void> setRoundsAtLastAd(int rounds) =>
+      _write(_prefs.setInt(_roundsAtLastAdKey, rounds));
+
+  int _count(String key) {
+    final count = _read(() => _prefs.getInt(key)) ?? 0;
+    return count < 0 ? 0 : count;
+  }
 
   T? _read<T>(T? Function() read) {
     try {

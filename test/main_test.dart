@@ -156,6 +156,46 @@ void main() {
     expect(screenAwake.kept, isTrue);
   });
 
+  group('the full-screen ad', () {
+    /// What the round of the [card] is given to show ads with.
+    Future<Ads?> adsOf(
+      WidgetTester tester,
+      String card, {
+      bool fullVersion = false,
+    }) async {
+      useStored({'settings_locale': 'vi', 'entitlement_full': fullVersion});
+      final storage = await Storage.load();
+      await tester.pumpWidget(
+        await app(
+          ads: Ads(FakeAdsSdk(), fullVersion: false, storage: storage),
+          purchases: Purchases(FakeStore()..owned = fullVersion, storage),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(card));
+      await tester.pump();
+      await tester.pump(AppMotion.base);
+      return tester.widget<GameScreen>(find.byType(GameScreen)).ads;
+    }
+
+    testWidgets('may follow a Classic round of the free version', (
+      tester,
+    ) async {
+      expect(await adsOf(tester, 'Cổ điển'), isNotNull);
+    });
+
+    testWidgets('never follows a Relax round', (tester) async {
+      expect(await adsOf(tester, 'Thư giãn'), isNull);
+    });
+
+    for (final card in ['Cổ điển', 'Xếp màu']) {
+      testWidgets('never follows a $card round of the full version, even '
+          'one bought after the app opened', (tester) async {
+        expect(await adsOf(tester, card, fullVersion: true), isNull);
+      });
+    }
+  });
+
   group('the settings screen', () {
     late StreamController<Xy> accelerometer;
     setUp(() => accelerometer = StreamController.broadcast());

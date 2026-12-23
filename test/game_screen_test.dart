@@ -12,6 +12,7 @@ import 'package:ring_toy/game/modes/relax_mode.dart';
 import 'package:ring_toy/game/physics_params.dart';
 import 'package:ring_toy/game/ring_toy_game.dart';
 import 'package:ring_toy/game/tilt.dart';
+import 'package:ring_toy/services/ads.dart';
 import 'package:ring_toy/services/storage.dart';
 import 'package:ring_toy/ui/components/app_dialog.dart';
 import 'package:ring_toy/ui/components/pressable.dart';
@@ -464,6 +465,7 @@ void main() {
       FakeAudio? audio,
       FakeHaptics? haptics,
       FakeScreenAwake? screenAwake,
+      Ads? ads,
     }) async {
       final params = PhysicsParams()..ringCount = 1;
       final game = await pumpScreen(
@@ -475,6 +477,7 @@ void main() {
           audio: audio,
           haptics: haptics,
           screenAwake: screenAwake,
+          ads: ads,
         ),
       );
       game.rings.single.moveTo(
@@ -616,6 +619,52 @@ void main() {
 
       expect(find.byType(GameScreen), findsNothing);
       expect(find.byWidget(_pageBelow), findsOneWidget);
+    });
+
+    group('with a full-screen ad due', () {
+      late FakeAdsSdk sdk;
+      late Completer<void> closed;
+
+      Future<Ads> adsDue() async {
+        useStored({'rounds_completed': 2});
+        closed = Completer<void>();
+        sdk = FakeAdsSdk()..interstitialClosed = closed.future;
+        final ads = Ads(sdk, fullVersion: false, storage: await Storage.load());
+        await ads.start();
+        return ads;
+      }
+
+      testWidgets('Chơi lại readies the new round only once the ad is '
+          'closed', (tester) async {
+        final game = await win(tester, ads: await adsDue());
+        await tester.pump(AppMotion.pop);
+        expect(sdk.calls, isNot(contains('showInterstitial')));
+
+        await choose(tester, 'Chơi lại');
+        expect(sdk.calls, contains('showInterstitial'));
+        expect(game.countedRings.value, 1);
+
+        closed.complete();
+        await tester.pump();
+        expect(game.countedRings.value, 0);
+        expect(clock(tester), '0:00,0');
+      });
+
+      testWidgets('Màn hình chính leaves only once the ad is closed', (
+        tester,
+      ) async {
+        await win(tester, ads: await adsDue());
+        await tester.pump(AppMotion.pop);
+
+        await choose(tester, 'Màn hình chính');
+        await tester.pump(AppMotion.base);
+        expect(sdk.calls, contains('showInterstitial'));
+        expect(find.byType(GameScreen), findsOneWidget);
+
+        closed.complete();
+        await tester.pumpAndSettle();
+        expect(find.byType(GameScreen), findsNothing);
+      });
     });
 
     testWidgets('pops the badge up', (tester) async {
