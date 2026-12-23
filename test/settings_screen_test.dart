@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/app.dart';
 import 'package:ring_toy/l10n/app_localizations.dart';
 import 'package:ring_toy/game/tilt.dart';
+import 'package:ring_toy/services/purchases.dart';
 import 'package:ring_toy/services/settings.dart';
 import 'package:ring_toy/services/storage.dart';
+import 'package:ring_toy/ui/components/app_dialog.dart';
 import 'package:ring_toy/ui/components/app_switch_row.dart';
 import 'package:ring_toy/ui/settings_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
@@ -29,7 +31,10 @@ void main() {
   });
   tearDown(() => accelerometer.close());
 
-  Future<Settings> pumpSettings(WidgetTester tester) async {
+  Future<Settings> pumpSettings(
+    WidgetTester tester, {
+    Purchases? purchases,
+  }) async {
     final settings = Settings(await Storage.load());
     await tester.pumpWidget(
       MaterialApp(
@@ -38,6 +43,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: SettingsScreen(
           settings: settings,
+          purchases: purchases,
           accelerometer: accelerometer.stream,
           version: '1.2.3',
         ),
@@ -125,6 +131,53 @@ void main() {
     await tester.pumpWidget(const SizedBox());
 
     expect(accelerometer.hasListener, isFalse);
+  });
+
+  group('the full version', () {
+    Future<FakeStore> pumpWithStore(WidgetTester tester) async {
+      final store = FakeStore();
+      await pumpSettings(
+        tester,
+        purchases: Purchases(store, await Storage.load()),
+      );
+      await tester.pump();
+      return store;
+    }
+
+    testWidgets('Mở bản đầy đủ opens the full version dialog', (tester) async {
+      await pumpWithStore(tester);
+
+      await tester.tap(find.text('Mở bản đầy đủ'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mua · 69.000 ₫'), findsOneWidget);
+      expect(find.text('Không tìm thấy giao dịch nào.'), findsNothing);
+    });
+
+    testWidgets('Khôi phục giao dịch opens the dialog and restores at once', (
+      tester,
+    ) async {
+      await pumpWithStore(tester);
+
+      await tester.tap(find.text('Khôi phục giao dịch'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppDialog), findsOneWidget);
+      expect(find.text('Không tìm thấy giao dịch nào.'), findsOneWidget);
+    });
+
+    testWidgets('once the full version is restored, Mở bản đầy đủ goes and '
+        'Khôi phục giao dịch stays', (tester) async {
+      final store = await pumpWithStore(tester);
+      store.owned = true;
+
+      await tester.tap(find.text('Khôi phục giao dịch'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppDialog), findsNothing);
+      expect(find.text('Mở bản đầy đủ'), findsNothing);
+      expect(find.text('Khôi phục giao dịch'), findsOneWidget);
+    });
   });
 
   group('the layout', () {

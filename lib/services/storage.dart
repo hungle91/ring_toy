@@ -17,6 +17,7 @@ class Storage {
   static const languageCodes = {'vi', 'en'};
 
   static const _localeKey = 'settings_locale';
+  static const _fullVersionKey = 'entitlement_full';
 
   static String _bestTimeKey(RecordedMode mode) => 'best_time_${mode.name}_ms';
   static String _settingKey(Setting setting) => 'settings_${setting.name}';
@@ -28,6 +29,7 @@ class Storage {
           for (final mode in RecordedMode.values) _bestTimeKey(mode),
           for (final setting in Setting.values) _settingKey(setting),
           _localeKey,
+          _fullVersionKey,
         },
       ),
     ),
@@ -63,6 +65,12 @@ class Storage {
 
   Future<void> setLanguageCode(String? code) =>
       _write(_prefs.setString(_localeKey, code ?? ''));
+
+  /// Whether the full version is owned, as the store last said.
+  bool get fullVersion => _read(() => _prefs.getBool(_fullVersionKey)) ?? false;
+
+  Future<void> setFullVersion(bool owned) =>
+      _write(_prefs.setBool(_fullVersionKey, owned));
 
   T? _read<T>(T? Function() read) {
     try {

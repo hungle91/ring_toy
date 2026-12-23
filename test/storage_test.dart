@@ -57,6 +57,24 @@ void main() {
     });
   });
 
+  group('the full version', () {
+    setUp(useStored);
+
+    test('is not owned before it is bought', () async {
+      expect((await Storage.load()).fullVersion, isFalse);
+    });
+
+    test('is kept after the app is opened again, under the documented '
+        'key', () async {
+      await (await Storage.load()).setFullVersion(true);
+      expect((await Storage.load()).fullVersion, isTrue);
+      expect(
+        await SharedPreferencesAsync().getBool('entitlement_full'),
+        isTrue,
+      );
+    });
+  });
+
   group('corrupt or missing data', () {
     test('reads as the defaults', () async {
       useStored({

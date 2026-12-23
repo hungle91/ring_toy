@@ -11,9 +11,11 @@ import 'package:ring_toy/game/tilt.dart';
 import 'package:ring_toy/main.dart';
 import 'package:ring_toy/services/audio.dart';
 import 'package:ring_toy/services/haptics.dart';
+import 'package:ring_toy/services/purchases.dart';
 import 'package:ring_toy/services/screen_awake.dart';
 import 'package:ring_toy/services/settings.dart';
 import 'package:ring_toy/services/storage.dart';
+import 'package:ring_toy/ui/components/app_dialog.dart';
 import 'package:ring_toy/ui/game_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
 
@@ -26,9 +28,11 @@ Future<RingToyApp> app({
   Audio? audio,
   Haptics? haptics,
   ScreenAwake? screenAwake,
+  Purchases? purchases,
 }) async => RingToyApp(
   params: PhysicsParams(),
   settings: Settings(await Storage.load()),
+  purchases: purchases,
   version: '1.2.3',
   accelerometer: accelerometer,
   audio: audio,
@@ -101,6 +105,24 @@ void main() {
 
     expect(find.byType(GameScreen), findsNothing);
     expect(find.text('Thư giãn'), findsOneWidget);
+  });
+
+  testWidgets('the app sells the full version on the home screen and in the '
+      'settings', (tester) async {
+    final purchases = Purchases(FakeStore(), await Storage.load());
+    await tester.pumpWidget(await app(purchases: purchases));
+    await tester.pump();
+
+    await tester.tap(find.text('Xếp màu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GameScreen), findsNothing);
+    expect(find.byType(AppDialog), findsOneWidget);
+
+    await tester.tap(find.text('Để sau'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Khôi phục giao dịch'), findsOneWidget);
   });
 
   testWidgets('a round opened while the last one still fades out keeps the '

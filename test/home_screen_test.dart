@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/ui/components/app_icon_button.dart';
 import 'package:ring_toy/app.dart';
@@ -8,7 +9,9 @@ import 'package:ring_toy/game/modes/classic_mode.dart';
 import 'package:ring_toy/game/modes/color_mode.dart';
 import 'package:ring_toy/game/modes/game_mode.dart';
 import 'package:ring_toy/game/modes/relax_mode.dart';
+import 'package:ring_toy/services/purchases.dart';
 import 'package:ring_toy/services/storage.dart';
+import 'package:ring_toy/ui/components/app_dialog.dart';
 import 'package:ring_toy/ui/home_screen.dart';
 import 'package:ring_toy/ui/tokens.dart';
 
@@ -28,6 +31,7 @@ void main() {
   Future<List<GameMode>> pumpHome(
     WidgetTester tester, {
     Storage? storage,
+    Purchases? purchases,
   }) async {
     final opened = <GameMode>[];
     await tester.pumpWidget(
@@ -37,6 +41,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: HomeScreen(
           storage: storage,
+          purchases: purchases,
           gameBuilder: (mode) {
             if (!opened.contains(mode)) opened.add(mode);
             return const Text('play screen');
@@ -107,6 +112,81 @@ void main() {
 
     expect(find.text('Kỷ lục 0:42,0'), findsOneWidget);
     expect(find.text('Chưa có kỷ lục'), findsOneWidget);
+  });
+
+  group('the full version', () {
+    Future<FakeStore> pumpLocked(WidgetTester tester) async {
+      useStored({'best_time_color_ms': 42000});
+      final store = FakeStore();
+      final storage = await Storage.load();
+      await pumpHome(
+        tester,
+        storage: storage,
+        purchases: Purchases(store, storage),
+      );
+      await tester.pump();
+      return store;
+    }
+
+    // The first Opacity of a card is that of its Pressable.
+    double pictureOpacity(WidgetTester tester, String mode) => tester
+        .widget<Opacity>(
+          find.descendant(of: card(mode), matching: find.byType(Opacity)).last,
+        )
+        .opacity;
+
+    testWidgets('locks the Color card until it is bought', (tester) async {
+      await pumpLocked(tester);
+
+      expect(
+        find.descendant(
+          of: card('Xếp màu'),
+          matching: find.byIcon(Icons.lock_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card('Xếp màu'), matching: find.text('Bản đầy đủ')),
+        findsOneWidget,
+      );
+      expect(pictureOpacity(tester, 'Xếp màu'), AppOpacity.lockedPicture);
+      expect(pictureOpacity(tester, 'Cổ điển'), 1);
+      expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
+
+      await tester.tap(find.text('Xếp màu'));
+      await tester.pumpAndSettle();
+      expect(find.text('play screen'), findsNothing);
+      expect(find.byType(AppDialog), findsOneWidget);
+    });
+
+    testWidgets('Mở bản đầy đủ opens the full version dialog', (tester) async {
+      await pumpLocked(tester);
+
+      await tester.tap(find.text('Mở bản đầy đủ'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mua · 69.000 ₫'), findsOneWidget);
+    });
+
+    testWidgets('once bought, the lock and Mở bản đầy đủ go at once and the '
+        'Color card opens its mode', (tester) async {
+      final store = await pumpLocked(tester);
+      await tester.tap(find.text('Mở bản đầy đủ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mua · 69.000 ₫'));
+      await tester.pump();
+
+      store.send(PurchaseStatus.purchased);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppDialog), findsNothing);
+      expect(find.byIcon(Icons.lock_rounded), findsNothing);
+      expect(find.text('Mở bản đầy đủ'), findsNothing);
+      expect(find.text('Kỷ lục 0:42,0'), findsOneWidget);
+      await tester.tap(find.text('Xếp màu'));
+      await tester.pumpAndSettle();
+      expect(find.text('play screen'), findsOneWidget);
+    });
   });
 
   testWidgets('the back button of Android leaves the app', (tester) async {

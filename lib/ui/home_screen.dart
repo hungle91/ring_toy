@@ -5,13 +5,16 @@ import '../game/modes/color_mode.dart';
 import '../game/modes/game_mode.dart';
 import '../game/modes/relax_mode.dart';
 import '../l10n/app_localizations.dart';
+import '../services/purchases.dart';
 import '../services/storage.dart';
 import 'clock_text.dart';
+import 'components/app_button.dart';
 import 'components/app_icon_button.dart';
 import 'components/app_page.dart';
 import 'components/pressable.dart';
 import 'components/shell.dart';
 import 'page_route.dart';
+import 'paywall_dialog.dart';
 import 'tokens.dart';
 
 /// The first page: the name of the game and a card for each mode.
@@ -21,6 +24,7 @@ class HomeScreen extends StatefulWidget {
     required this.gameBuilder,
     required this.settingsBuilder,
     this.storage,
+    this.purchases,
   });
 
   /// Builds the play screen of the mode whose card is tapped.
@@ -29,6 +33,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Holds the best times. Without it the cards show none.
   final Storage? storage;
+
+  /// Sells the full version, which unlocks the Color card. Without it no card
+  /// is locked and nothing is for sale.
+  final Purchases? purchases;
 
   static const background = AssetImage('assets/images/home_background.webp');
 
@@ -57,23 +65,35 @@ class _HomeScreenState extends State<HomeScreen> {
     String picture,
     String name,
     RecordedMode recorded,
-    GameMode Function() newMode,
-  ) {
+    GameMode Function() newMode, {
+    bool locked = false,
+  }) {
     final l10n = AppLocalizations.of(context);
     final best = widget.storage?.bestTime(recorded);
     return ModeCard(
       picture: AssetImage(picture),
       name: name,
-      detail: best == null
+      detail: locked
+          ? l10n.fullVersion
+          : best == null
           ? l10n.noBestTime
           : l10n.bestTime(clockText(best, l10n)),
-      onPressed: () => _play(newMode()),
+      locked: locked,
+      onPressed: locked ? _openFullVersion : () => _play(newMode()),
     );
   }
 
+  void _openFullVersion() => showFullVersionDialog(context, widget.purchases!);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([widget.purchases]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final locked = widget.purchases?.fullVersion == false;
     return AppPage(
       background: HomeScreen.background,
       child: Column(
@@ -131,7 +151,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       l10n.modeColor,
                       RecordedMode.color,
                       ColorMode.new,
+                      locked: locked,
                     ),
+                    if (locked) ...[
+                      const SizedBox(height: AppSpace.s6),
+                      Center(
+                        child: AppButton.secondary(
+                          label: l10n.unlockFull,
+                          onPressed: _openFullVersion,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -151,6 +181,7 @@ class ModeCard extends StatelessWidget {
     required this.name,
     required this.detail,
     required this.onPressed,
+    this.locked = false,
   });
 
   final ImageProvider picture;
@@ -159,6 +190,10 @@ class ModeCard extends StatelessWidget {
   /// The line under the name.
   final String detail;
   final VoidCallback onPressed;
+
+  /// Shows a lock in the corner and fades the picture; the text stays as it
+  /// is, to keep its contrast.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) => Pressable(
@@ -172,36 +207,53 @@ class ModeCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
         boxShadow: [AppShadow.sm],
       ),
-      child: Row(
+      child: Stack(
         children: [
-          SizedBox.square(
-            dimension: AppSize.modePicture,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                // Seen only until the picture is decoded.
-                color: AppColors.waterTop,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                image: DecorationImage(image: picture, fit: BoxFit.cover),
+          _content(),
+          if (locked)
+            const Positioned(
+              top: 0,
+              right: 0,
+              child: Icon(
+                Icons.lock_rounded,
+                size: AppSize.icon,
+                color: AppColors.textSecondary,
               ),
             ),
-          ),
-          const SizedBox(width: AppSpace.s4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: AppText.heading),
-                Text(
-                  detail,
-                  style: AppText.caption.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     ),
+  );
+
+  Widget _content() => Row(
+    children: [
+      Opacity(
+        opacity: locked ? AppOpacity.lockedPicture : 1,
+        child: SizedBox.square(
+          dimension: AppSize.modePicture,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              // Seen only until the picture is decoded.
+              color: AppColors.waterTop,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              image: DecorationImage(image: picture, fit: BoxFit.cover),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: AppSpace.s4),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(name, style: AppText.heading),
+            Text(
+              detail,
+              style: AppText.caption.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    ],
   );
 }

@@ -149,7 +149,7 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | Đổ bóng | `shadow.sm`: lệch xuống 2, nhòe 4, `ink.900` 20% · `shadow.md`: lệch xuống 4, nhòe 12, `ink.900` 25% |
 | Độ dày nút | `depth.pump` = 6, `depth.pumpPressed` = 1, `depth.button` = 4 |
 | Kích thước component | `size.button` = 52, `size.icon` = 24, `size.switchWidth` = 56, `size.switchHeight` = 32, `size.dialogMaxWidth` = 360, `size.modePicture` = 56 |
-| Độ đục | `opacity.disabled` = 0,4, `opacity.pumpPaused` = 0,5 |
+| Độ đục | `opacity.disabled` = 0,4, `opacity.pumpPaused` = 0,5, `opacity.lockedPicture` = 0,7 |
 | Vùng chạm | `touch.min` = 48, `touch.pump` = 88 |
 | Bố cục màn hình | `layout.hudHeight` = 56, `layout.pumpZoneHeight` = 136, `layout.tankMaxWidth` = 480, `layout.contentMaxWidth` = 480, theo [05-screens.md](05-screens.md) |
 
@@ -237,6 +237,8 @@ Chiều cao 52 là chiều cao mặt nút. Nút chính có thêm thành màu `co
 
 Mỗi màn hình có nhiều nhất một nút chính.
 
+Khi việc mà nút bắt đầu còn đang chạy, như tải giá hay xử lý giao dịch, nút hiện một vòng xoay cỡ `size.icon`, nét `stroke.outline`, cùng màu với nhãn và thay cho nhãn.
+
 ### Nút biểu tượng
 
 Vùng chạm `touch.min`, biểu tượng 24, màu `color.text.primary`. Dùng bộ biểu tượng Material kiểu bo tròn có sẵn trong Flutter. Khi bấm, nền là hình tròn `color.action.tint`; khi vô hiệu, độ đục 40%.
@@ -261,7 +263,7 @@ Một ảnh làm bằng Asset House, như nhìn vào trong bể: nước xanh nh
 
 ### Thẻ chế độ
 
-Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa của chế độ (ảnh làm bằng Asset House) trong ô vuông `size.modePicture`, bo góc `radius.md`, cách phần chữ `space.4`. Bên phải là tên (`text.heading`) và một dòng phụ (`text.caption` màu `color.text.secondary`, ví dụ kỷ lục). Khi bấm, nền phủ thêm `color.action.tint`. Thẻ bị khóa có biểu tượng ổ khóa ở góc và hình minh họa có độ đục 70%; bấm vào sẽ mở hộp thoại bản đầy đủ. Nền thẻ và chữ không mờ đi: ở độ đục 70%, dòng phụ chỉ còn đạt 3,2 lần.
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.sm`, đệm `space.4`. Bên trái là hình minh họa của chế độ (ảnh làm bằng Asset House) trong ô vuông `size.modePicture`, bo góc `radius.md`, cách phần chữ `space.4`. Bên phải là tên (`text.heading`) và một dòng phụ (`text.caption` màu `color.text.secondary`, ví dụ kỷ lục). Khi bấm, nền phủ thêm `color.action.tint`. Thẻ bị khóa có biểu tượng ổ khóa bo tròn cỡ `size.icon` màu `color.text.secondary` ở góc trên bên phải, và hình minh họa có độ đục `opacity.lockedPicture`; bấm vào sẽ mở hộp thoại bản đầy đủ. Nền thẻ và chữ không mờ đi: ở độ đục 70%, dòng phụ chỉ còn đạt 3,2 lần.
 
 Mỗi hình là một ảnh vuông kín, như một cửa sổ nhỏ nhìn vào bể, và chỉ có một ý để vẫn rõ ở cỡ 56:
 
@@ -279,7 +281,7 @@ Cao 32, rộng 56. Bật: nền `color.action`. Tắt: nền `ink.600` độ đ�
 
 ### Dòng chọn
 
-Dòng để mở hoặc chọn một thứ, như “Ngôn ngữ” ở cài đặt và từng lựa chọn trong hộp thoại của nó. Nhãn `text.body` bên trái, phần cuối dòng bên phải, cách nhau ít nhất `space.4`; cao ít nhất `touch.min`, đệm dọc `space.2`. Ở cài đặt, phần cuối là giá trị đang dùng, chữ `text.body` màu `color.text.secondary`. Trong danh sách chọn, dòng đang chọn có biểu tượng dấu ✓ bo tròn cỡ `size.icon` màu `color.action`. Khi bấm, nền phủ `color.action.tint`, bo góc `radius.md`.
+Dòng để mở hoặc chọn một thứ, như “Ngôn ngữ” ở cài đặt và từng lựa chọn trong hộp thoại của nó. Nhãn `text.body` bên trái, phần cuối dòng bên phải, cách nhau ít nhất `space.4`; cao ít nhất `touch.min`, đệm dọc `space.2`. Ở cài đặt, phần cuối là giá trị đang dùng, chữ `text.body` màu `color.text.secondary`; dòng không có giá trị, như “Khôi phục giao dịch”, có biểu tượng mũi tên phải bo tròn cỡ `size.icon` màu `color.text.secondary`. Trong danh sách chọn, dòng đang chọn có biểu tượng dấu ✓ bo tròn cỡ `size.icon` màu `color.action`. Khi bấm, nền phủ `color.action.tint`, bo góc `radius.md`.
 
 ### Hộp thoại
 

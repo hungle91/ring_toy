@@ -198,6 +198,9 @@ Gia tốc kế ► tilt.dart ► Lớp game ──► trọng lực của thế 
 
 - Có đúng một sản phẩm không tiêu hao, mã `ringtoy_full_unlock`.
 - Quyền bản đầy đủ được lưu ở `entitlement_full` và được đối chiếu lại với store mỗi lần mở app. Có nút khôi phục giao dịch trong cài đặt.
+- Đối chiếu chỉ chạy lúc khởi động và không chặn khởi động: app mở với giá trị đã lưu, rồi hỏi store. Store trả lời và có sản phẩm thì quyền là true; store trả lời và không có sản phẩm, như sau khi hoàn tiền, thì quyền là false; store không trả lời được thì giữ giá trị đã lưu. Quyền mất giữa một ván Xếp màu thì ván chạy tiếp, và thẻ bị khóa khi về màn hình chính.
+- `purchases.dart` là một `ChangeNotifier` như cài đặt: nó giữ quyền, giá, việc đang xử lý và dòng thông báo của hộp thoại, nên hộp thoại không giữ trạng thái nào của giao dịch. Nó dùng phần chung của `in_app_purchase`, trừ một chỗ: Google Play liệt kê cả giao dịch chưa thanh toán khi khôi phục, nên nó đọc trạng thái thanh toán của Android để không mở bản đầy đủ cho giao dịch ấy. Mọi giao dịch đã thanh toán đều được xác nhận với store (`completePurchase`).
+- Test dùng `FakeStore` trong `test/fakes.dart` thay cho store, và chạy lớp `Purchases` thật.
 - Không có máy chủ xác thực hóa đơn. Giới hạn đã biết: máy đã root có thể giả quyền này. Với giá 2,99 USD và không có nội dung trực tuyến, rủi ro này được chấp nhận.
 - `ads.dart` không bao giờ được gọi khi `entitlement_full` là true.
 - Màn hình chơi không chứa quảng cáo khi ván đang ở trạng thái Đang chơi.

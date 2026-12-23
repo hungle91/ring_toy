@@ -6,6 +6,7 @@ import 'game/tilt.dart';
 import 'l10n/app_localizations.dart';
 import 'services/audio.dart';
 import 'services/haptics.dart';
+import 'services/purchases.dart';
 import 'services/screen_awake.dart';
 import 'services/settings.dart';
 import 'services/storage.dart';
@@ -46,6 +47,7 @@ class RingToyApp extends StatelessWidget {
     this.haptics,
     this.screenAwake,
     this.storage,
+    this.purchases,
   });
 
   final PhysicsParams params;
@@ -69,6 +71,9 @@ class RingToyApp extends StatelessWidget {
   /// Holds the best times. Absent in tests that need none.
   final Storage? storage;
 
+  /// See [HomeScreen.purchases].
+  final Purchases? purchases;
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: settings,
@@ -84,6 +89,7 @@ class RingToyApp extends StatelessWidget {
       ),
       home: HomeScreen(
         storage: storage,
+        purchases: purchases,
         gameBuilder: (mode) => GameScreen(
           params: params,
           mode: mode,
@@ -100,6 +106,7 @@ class RingToyApp extends StatelessWidget {
         ),
         settingsBuilder: (_) => SettingsScreen(
           settings: settings,
+          purchases: purchases,
           accelerometer: accelerometer,
           version: version,
         ),

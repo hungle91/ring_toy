@@ -74,6 +74,24 @@ void main() {
       expect(_faceTop(tester), 0);
     });
 
+    testWidgets('a busy button shows a spinner in the place of its label, in '
+        'the color of the label', (tester) async {
+      await _pump(
+        tester,
+        const AppButton.primary(label: 'Mua', onPressed: null, busy: true),
+      );
+
+      expect(find.text('Mua'), findsNothing);
+      expect(
+        tester
+            .widget<CircularProgressIndicator>(
+              find.byType(CircularProgressIndicator),
+            )
+            .color,
+        AppColors.textOnAction,
+      );
+    });
+
     testWidgets('the secondary button is an outline that takes a tint', (
       tester,
     ) async {

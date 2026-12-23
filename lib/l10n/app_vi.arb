@@ -34,6 +34,7 @@
   "benefitColorMode": "Mở chế độ Xếp màu",
   "buy": "Mua · {price}",
   "oneTime": "Mua một lần, dùng mãi.",
+  "noPrice": "—",
   "later": "Để sau",
   "storeUnavailable": "Không kết nối được cửa hàng. Thử lại sau.",
   "purchaseFailed": "Giao dịch chưa thành công. Thử lại sau.",

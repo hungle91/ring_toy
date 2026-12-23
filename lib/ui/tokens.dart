@@ -158,6 +158,7 @@ abstract final class AppMotion {
 abstract final class AppOpacity {
   static const disabled = 0.4;
   static const pumpPaused = 0.5;
+  static const lockedPicture = 0.7;
 }
 
 abstract final class AppSize {
