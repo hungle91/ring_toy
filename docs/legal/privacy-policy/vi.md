@@ -79,7 +79,7 @@ Nếu bạn gửi email cho chúng tôi, chúng tôi nhận được địa ch�
 
 ### 3.4 Mở chính sách này và Điều khoản sử dụng
 
-Khi bạn mở chính sách này hoặc Điều khoản sử dụng trong Cài đặt, ứng dụng mở trang tương ứng trên trang web của chúng tôi, ringtoy.xocami.com, trong trình duyệt của bạn. Như mọi lượt truy cập trang web, trang web nhận được địa chỉ IP và thông tin cơ bản về trình duyệt của bạn. Ứng dụng không gửi kèm mã nhận dạng hay dữ liệu chơi nào. Cloudflare lưu trữ trang web và xử lý lượt truy cập với vai trò nhà cung cấp dịch vụ của chúng tôi. Chúng tôi không dùng các lượt truy cập này để nhận diện bạn.
+Khi bạn mở chính sách này hoặc Điều khoản sử dụng trong Cài đặt, ứng dụng mở trang tương ứng trên trang web của chúng tôi, ringtoy.xocami.com, trong trình duyệt của bạn. Như mọi lượt truy cập trang web, trang web nhận được địa chỉ IP và thông tin cơ bản về trình duyệt của bạn. Ứng dụng thêm ngôn ngữ đang dùng, ví dụ "vi", vào địa chỉ trang để trang mở đúng ngôn ngữ đó. Ứng dụng không gửi kèm mã nhận dạng hay dữ liệu chơi nào. Cloudflare lưu trữ trang web và xử lý lượt truy cập với vai trò nhà cung cấp dịch vụ của chúng tôi. Chúng tôi không dùng các lượt truy cập này để nhận diện bạn.
 
 ## 4. Cơ sở pháp lý (Khu vực Kinh tế Châu Âu, Vương quốc Anh và Thụy Sĩ)
 
