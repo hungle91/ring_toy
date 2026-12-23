@@ -96,7 +96,7 @@ Ring Toy không có tài khoản, không thu thập tên hay email, không có m
 - Chính sách riêng tư: `https://ringtoy.xocami.com/privacy/`
 - Điều khoản sử dụng: `https://ringtoy.xocami.com/terms/`
 
-Thêm `?language=vi` để mở bản tiếng Việt; app mở hai trang kèm `?language=<locale>`. Cả hai store và AdMob đều yêu cầu đường dẫn tới chính sách riêng tư. Trang đã dựng trong [website/](../website/README.md) nhưng chưa deploy. Hai văn bản mô tả bản 1.0 theo thiết kế, gồm cả quảng cáo, mua trong app và iOS, nên chỉ công khai sau khi đã đối chiếu với code của mốc 3.
+Thêm `?language=vi` để mở bản tiếng Việt; app mở hai trang kèm `?language=<locale>`. Cả hai store và AdMob đều yêu cầu đường dẫn tới chính sách riêng tư. Trang dựng trong [website/](../website/README.md) và đã công khai. Hai văn bản mô tả bản 1.0 theo thiết kế, gồm cả quảng cáo, mua trong app và iOS.
 
 **Khi nào phải sửa hai văn bản này.** Một thay đổi làm hai văn bản không còn đúng thì phải sửa chúng trong cùng PR với thay đổi đó. Các thay đổi thuộc diện này:
 
@@ -156,7 +156,7 @@ Bốn việc dưới đây không phụ thuộc code và có thời gian chờ, 
 - [ ] 15 tiêu chí nghiệm thu trong [02-game-spec.md](02-game-spec.md) đều đạt.
 - [ ] Tra nhãn hiệu “Ring Toy” trên cơ sở dữ liệu của USPTO, WIPO và Cục Sở hữu trí tuệ Việt Nam.
 - [ ] Chính sách riêng tư và điều khoản sử dụng trong [legal/](legal/) đã đối chiếu với code của bản sắp nộp.
-- [ ] Trang chính sách riêng tư và trang điều khoản sử dụng đã công khai tại `ringtoy.xocami.com`.
+- [x] Trang chính sách riêng tư và trang điều khoản sử dụng đã công khai tại `ringtoy.xocami.com`.
 - [ ] File `app-ads.txt` đã đặt trên website.
 - [ ] Biểu mẫu đồng ý cho châu Âu, biểu mẫu cho các bang Hoa Kỳ và thông báo theo dõi của iOS đã cấu hình trong AdMob.
 - [ ] Bản release chỉ chứa mã quảng cáo thật; bản debug chỉ chứa mã thử nghiệm.
