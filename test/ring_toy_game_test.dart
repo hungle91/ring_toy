@@ -768,8 +768,11 @@ void main() {
     final game = await startGame(tester, random: Random(1));
     final params = game.params;
     final random = Random(7);
-    // A rim may sink this far into a wall before the contact pushes it back.
-    const give = 0.05;
+    // A rim may sink this far into a wall for a frame before the contact
+    // pushes it back: Box2D sweeps a body against the tank only when it moves
+    // more than half its smallest radius in one step, and a slower rim that
+    // starts the step clear of the wall meets no contact until the next one.
+    final give = params.rimRadius / 2;
     final nearest = params.rimRadius - give;
     List<Vector2> rims() => [for (final ring in game.rings) ...ring.rims];
 
