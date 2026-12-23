@@ -11,12 +11,14 @@ enum ResultChoice { restart, home }
 
 /// Opens Kết quả over the play screen, with the [time] of the round and the
 /// [best] one if it is known. A tap beside it does not close it; the back
-/// button does, and means [ResultChoice.home].
+/// button does, and means [ResultChoice.home]. [banner] is the ad at the bottom
+/// of the card.
 Future<ResultChoice> showResultDialog(
   BuildContext context, {
   required Duration time,
   required Duration? best,
   required bool isNewBest,
+  Widget? banner,
 }) async =>
     await showAppDialog<ResultChoice>(
       context,
@@ -44,6 +46,7 @@ Future<ResultChoice> showResultDialog(
               onPressed: () => Navigator.pop(context, ResultChoice.home),
             ),
           ],
+          footer: banner,
         );
       },
     ) ??

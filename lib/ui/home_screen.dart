@@ -5,9 +5,11 @@ import '../game/modes/color_mode.dart';
 import '../game/modes/game_mode.dart';
 import '../game/modes/relax_mode.dart';
 import '../l10n/app_localizations.dart';
+import '../services/ads.dart';
 import '../services/purchases.dart';
 import '../services/storage.dart';
 import 'clock_text.dart';
+import 'components/ad_slot.dart';
 import 'components/app_button.dart';
 import 'components/app_icon_button.dart';
 import 'components/app_page.dart';
@@ -25,6 +27,7 @@ class HomeScreen extends StatefulWidget {
     required this.settingsBuilder,
     this.storage,
     this.purchases,
+    this.ads,
   });
 
   /// Builds the play screen of the mode whose card is tapped.
@@ -38,6 +41,9 @@ class HomeScreen extends StatefulWidget {
   /// is locked and nothing is for sale.
   final Purchases? purchases;
 
+  /// Gives the banner at the bottom. Without it there is none.
+  final Ads? ads;
+
   static const background = AssetImage('assets/images/home_background.webp');
 
   @override
@@ -45,6 +51,20 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late final AdBanner? _banner = widget.ads?.newBanner();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBanner();
+  }
+
+  // Asks for an ad only if there is none yet.
+  void _loadBanner() {
+    if (widget.purchases?.fullVersion ?? false) return;
+    _banner?.load();
+  }
+
   // So that a play screen opens with its shell already decoded.
   @override
   void didChangeDependencies() {
@@ -52,14 +72,15 @@ class _HomeScreenState extends State<HomeScreen> {
     precacheImage(Shell.image, context);
   }
 
-  Future<void> _play(GameMode mode) async {
-    await Navigator.push(
-      context,
-      appPageRoute((_) => widget.gameBuilder(mode)),
-    );
+  Future<void> _open(WidgetBuilder page) async {
+    await Navigator.push(context, appPageRoute(page));
+    if (!mounted) return;
+    _loadBanner();
     // The round may have set a new best time.
-    if (mounted) setState(() {});
+    setState(() {});
   }
+
+  Future<void> _play(GameMode mode) => _open((_) => widget.gameBuilder(mode));
 
   Widget _recordedCard(
     String picture,
@@ -104,10 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
               child: AppIconButton(
                 icon: Icons.settings_rounded,
-                onPressed: () => Navigator.push(
-                  context,
-                  appPageRoute(widget.settingsBuilder),
-                ),
+                onPressed: () => _open(widget.settingsBuilder),
               ),
             ),
           ),
@@ -167,6 +185,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+          if (_banner case final banner?)
+            AdSlot(
+              banner: banner,
+              purchases: widget.purchases,
+              padding: const EdgeInsets.only(top: AppSpace.s6),
+            ),
         ],
       ),
     );

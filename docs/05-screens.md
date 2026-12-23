@@ -137,7 +137,8 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 
 - Thời gian vừa đạt dùng `text.display`. Dòng kỷ lục dùng `text.body`.
 - “Chơi lại” là nút chính.
-- Ô quảng cáo nằm dưới cùng, cách nút gần nhất `space.6`, và không có khi đã mua bản đầy đủ.
+- Ô quảng cáo nằm dưới cùng, cách nút gần nhất `space.6`. Banner rộng hơn các nút, nên khi có ô này thẻ chỉ cách mép màn hình `space.4` và ô tràn qua đệm ngang của thẻ.
+- Không có ô quảng cáo ở Xếp màu, khi đã mua bản đầy đủ, khi đã biết là quảng cáo không tải được trước lúc hộp thoại mở, hoặc trên màn hình hẹp hơn 352.
 - Quảng cáo toàn màn hình, nếu đến lượt, hiện sau khi người chơi bấm “Chơi lại” hoặc “Màn hình chính”, trước khi màn hình tiếp theo xuất hiện. Quy tắc tần suất nằm ở [06-release.md](06-release.md).
 
 ## 5. Cài đặt
@@ -208,8 +209,8 @@ Trên màn hình thấp, bể thu nhỏ lại; thanh HUD và vùng nút bơm gi�
 
 | Tình huống | Hành vi |
 | --- | --- |
-| Không có mạng | Cả ba chế độ chơi bình thường. Ô quảng cáo biến mất. Hộp thoại bản đầy đủ báo không kết nối được cửa hàng. |
-| Quảng cáo không tải được | Ô quảng cáo biến mất, bố cục không nhảy. Quảng cáo toàn màn hình bị bỏ qua, người chơi đi tiếp ngay. |
+| Không có mạng | Cả ba chế độ chơi bình thường. Quảng cáo không tải được, như dòng dưới. Hộp thoại bản đầy đủ báo không kết nối được cửa hàng. |
+| Quảng cáo không tải được | Ô quảng cáo đang hiện thành trong suốt và giữ chỗ, bố cục không nhảy. Hộp thoại kết quả mở sau đó thì không có ô. Quảng cáo toàn màn hình bị bỏ qua, người chơi đi tiếp ngay. |
 | Máy không có gia tốc kế | Dòng “Nghiêng máy” hiện tắt và bị vô hiệu; giá trị đã lưu giữ nguyên. |
 | Lần mở đầu tiên | Biểu mẫu đồng ý quảng cáo hiện trước màn hình chính, nếu vùng của người chơi yêu cầu. |
 | App mất focus giữa ván (vào nền, kéo thanh thông báo xuống) | Ván chuyển sang Tạm dừng. Khi quay lại, hộp thoại Tạm dừng đang mở. |

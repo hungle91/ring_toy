@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
@@ -129,8 +130,29 @@ class FakeAdsSdk implements AdsSdk {
     if (failForm) throw StateError('form');
   }
 
+  /// When set, the SDK has started only after it.
+  Future<void>? startDelay;
+
+  /// Every banner fails at once, as without a network.
+  var noAds = false;
+
+  /// The banners asked for so far, oldest first. The test answers each.
+  final banners = <FakeBannerRequest>[];
+
   @override
-  Future<void> initialize() async => calls.add('initialize');
+  Future<void> initialize() async {
+    calls.add('initialize');
+    await startDelay;
+  }
+
+  @override
+  Future<SdkBanner> loadBanner() {
+    calls.add('loadBanner');
+    final request = FakeBannerRequest();
+    banners.add(request);
+    if (noAds) request.fail();
+    return request._answer.future;
+  }
 
   /// No full-screen ad can be loaded.
   var failInterstitialLoad = false;
@@ -158,6 +180,22 @@ class FakeAdsSdk implements AdsSdk {
     if (failInterstitialShow) throw StateError('show');
     await interstitialClosed;
   }
+}
+
+class FakeBannerRequest implements SdkBanner {
+  final _answer = Completer<SdkBanner>();
+  var disposed = false;
+
+  void succeed() => _answer.complete(this);
+
+  /// As without a network, or when Google has no ad to show.
+  void fail() => _answer.completeError(StateError('no ad'));
+
+  @override
+  late final Widget view = SizedBox.expand(key: ObjectKey(this));
+
+  @override
+  void dispose() => disposed = true;
 }
 
 /// A store that the test drives. It answers a restore at once, as Google Play

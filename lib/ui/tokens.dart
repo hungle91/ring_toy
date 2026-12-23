@@ -168,6 +168,8 @@ abstract final class AppSize {
   static const switchHeight = 32.0;
   static const dialogMaxWidth = 360.0;
   static const modePicture = 56.0;
+  static const bannerWidth = 320.0;
+  static const bannerHeight = 50.0;
 }
 
 /// The fixed parts of the screens of docs/05-screens.md.

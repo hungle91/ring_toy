@@ -10,11 +10,21 @@ class AppDialog extends StatelessWidget {
     this.title,
     this.content,
     this.actions = const [],
+    this.footer,
   });
 
   final String? title;
   final Widget? content;
   final List<Widget> actions;
+
+  /// Lies under the actions, as wide as the card itself, which then comes
+  /// closer to the sides of the screen: a banner is wider than the actions.
+  final Widget? footer;
+
+  static const _marginWithFooter = AppSpace.s4;
+
+  /// The narrowest screen on which a [footer] can be [width] wide.
+  static double screenWidthFor(double width) => width + 2 * _marginWithFooter;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +32,9 @@ class AppDialog extends StatelessWidget {
     final content = this.content;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpace.s6),
+        padding: EdgeInsets.all(
+          footer == null ? AppSpace.s6 : _marginWithFooter,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSize.dialogMaxWidth),
           child: DecoratedBox(
@@ -31,26 +43,33 @@ class AppDialog extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.lg),
               boxShadow: [AppShadow.md],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpace.s6),
-              child: Material(
-                type: MaterialType.transparency,
-                textStyle: AppText.body,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (title != null) Text(title, style: AppText.title),
-                    if (title != null && content != null)
-                      const SizedBox(height: AppSpace.s3),
-                    ?content,
-                    if (actions.isNotEmpty) const SizedBox(height: AppSpace.s6),
-                    for (final (i, action) in actions.indexed) ...[
-                      if (i > 0) const SizedBox(height: AppSpace.s3),
-                      action,
-                    ],
-                  ],
-                ),
+            child: Material(
+              type: MaterialType.transparency,
+              textStyle: AppText.body,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpace.s6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (title != null) Text(title, style: AppText.title),
+                        if (title != null && content != null)
+                          const SizedBox(height: AppSpace.s3),
+                        ?content,
+                        if (actions.isNotEmpty)
+                          const SizedBox(height: AppSpace.s6),
+                        for (final (i, action) in actions.indexed) ...[
+                          if (i > 0) const SizedBox(height: AppSpace.s3),
+                          action,
+                        ],
+                      ],
+                    ),
+                  ),
+                  ?footer,
+                ],
               ),
             ),
           ),

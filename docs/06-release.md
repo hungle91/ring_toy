@@ -42,6 +42,7 @@ Chỉ áp dụng cho người chưa mua bản đầy đủ.
 - Xuất hiện ở hai nơi: đáy màn hình chính và đáy hộp thoại kết quả.
 - Không bao giờ xuất hiện trên màn hình chơi khi ván chưa kết thúc.
 - Cách mọi phần tử bấm được ít nhất 24 điểm.
+- Cỡ cố định 320 × 50.
 
 **Quảng cáo toàn màn hình**
 
@@ -58,7 +59,7 @@ Xếp màu là chế độ của bản đầy đủ nên không có quảng cáo
 **Cấu hình AdMob**
 
 - Không đánh dấu app là hướng tới trẻ em, vì đối tượng là 13+.
-- Giới hạn nội dung quảng cáo ở mức PG.
+- Giới hạn nội dung quảng cáo ở mức PG, cả trên AdMob và trong code.
 - Bản debug chỉ dùng mã quảng cáo thử nghiệm của Google. Mã thật chỉ có trong bản release.
 - Đặt file `app-ads.txt` trên website của Xocami.
 
@@ -214,7 +215,6 @@ Bốn việc dưới đây không phụ thuộc code và có thời gian chờ, 
 
 - Tài khoản nhà phát triển Google Play của Xocami có thuộc diện phải thử nghiệm kín 12 người hay không.
 - Kích thước ảnh chụp màn hình và yêu cầu tệp khai báo quyền riêng tư hiện hành của App Store.
-- Mức PG cho nội dung quảng cáo là lựa chọn của tài liệu này, chưa được xác nhận.
 - Phụ đề và mô tả ngắn là bản nháp, chưa qua nghiên cứu từ khóa.
 
 ## Nguồn

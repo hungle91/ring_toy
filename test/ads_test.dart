@@ -144,6 +144,103 @@ void main() {
     sdk.failForm = true;
     await expectLater(ads.showPrivacyOptions(), completes);
   });
+
+  test(
+    'a full-screen ad is asked for only once the ads SDK has started',
+    () async {
+      useStored({'rounds_completed': 2});
+      final started = Completer<void>();
+      final sdk = FakeAdsSdk()..startDelay = started.future;
+      await Ads(sdk, fullVersion: false, storage: await Storage.load()).start();
+      await pumpEventQueue();
+      expect(sdk.calls, isNot(contains('loadInterstitial')));
+
+      started.complete();
+      await pumpEventQueue();
+      expect(sdk.calls, contains('loadInterstitial'));
+    },
+  );
+
+  group('a banner', () {
+    test('is there only when ads may be requested', () async {
+      final refused = Ads(FakeAdsSdk()..allowed = false, fullVersion: false);
+      final owned = Ads(FakeAdsSdk(), fullVersion: true);
+      final free = Ads(FakeAdsSdk(), fullVersion: false);
+      expect(free.newBanner(), isNull);
+
+      await refused.start();
+      await owned.start();
+      await free.start();
+
+      expect(refused.newBanner(), isNull);
+      expect(owned.newBanner(), isNull);
+      expect(free.newBanner(), isNotNull);
+    });
+
+    test('is asked for only once the ads SDK has started', () async {
+      final started = Completer<void>();
+      final sdk = FakeAdsSdk()..startDelay = started.future;
+      final ads = Ads(sdk, fullVersion: false);
+      await ads.start();
+
+      ads.newBanner()!.load();
+      await pumpEventQueue();
+      expect(sdk.banners, isEmpty);
+
+      started.complete();
+      await pumpEventQueue();
+      expect(sdk.banners, hasLength(1));
+    });
+
+    test('is asked for again only after it failed', () async {
+      final sdk = FakeAdsSdk();
+      final ads = Ads(sdk, fullVersion: false);
+      await ads.start();
+      final banner = ads.newBanner()!;
+
+      banner.load();
+      banner.load();
+      await pumpEventQueue();
+      expect(sdk.banners, hasLength(1));
+
+      sdk.banners.last.fail();
+      await pumpEventQueue();
+      expect(banner.failed, isTrue);
+
+      banner.load();
+      await pumpEventQueue();
+      expect(banner.failed, isFalse);
+      expect(sdk.banners, hasLength(2));
+
+      sdk.banners.last.succeed();
+      await pumpEventQueue();
+      expect(banner.view, sdk.banners.last.view);
+      banner.load();
+      await pumpEventQueue();
+      expect(sdk.banners, hasLength(2));
+    });
+
+    test(
+      'gives the ad back to the SDK, even one that comes too late',
+      () async {
+        final sdk = FakeAdsSdk();
+        final ads = Ads(sdk, fullVersion: false);
+        await ads.start();
+        final shown = ads.newBanner()!..load();
+        final late = ads.newBanner()!..load();
+        await pumpEventQueue();
+
+        sdk.banners.first.succeed();
+        await pumpEventQueue();
+        shown.dispose();
+        late.dispose();
+        sdk.banners.last.succeed();
+        await pumpEventQueue();
+
+        expect(sdk.banners.map((banner) => banner.disposed), [true, true]);
+      },
+    );
+  });
 }
 
 void interstitialRuleTests() {
@@ -249,6 +346,7 @@ void interstitialTests() {
     test('is loaded as the app opens when the next round may show it, and '
         'the rounds are kept between openings', () async {
       await open(rounds: 2);
+      await pumpEventQueue();
       expect(sdk.calls, contains('loadInterstitial'));
       expect(await playRound(), isTrue);
 
