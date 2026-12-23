@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -12,15 +12,6 @@ const _consentTestDevice = String.fromEnvironment('UMP_TEST_DEVICE');
 
 // The most that the consent update holds the launch screen.
 const _consentTimeout = Duration(seconds: 2);
-
-// The real ad units of docs/admob-ids.md are for release builds; debug and
-// profile builds use the test units of Google.
-const _bannerUnit = kReleaseMode
-    ? 'ca-app-pub-6788084596628041/7268181425'
-    : 'ca-app-pub-3940256099942544/6300978111';
-const _interstitialAdUnit = kReleaseMode
-    ? 'ca-app-pub-6788084596628041/3052595086'
-    : 'ca-app-pub-3940256099942544/1033173712';
 
 // The most that a full-screen ad may take to open.
 const _interstitialShowTimeout = Duration(seconds: 5);
@@ -81,6 +72,12 @@ abstract interface class SdkBanner {
 class GoogleAdsSdk implements AdsSdk {
   InterstitialAd? _interstitial;
 
+  // The ad units of this build type, from MainActivity.
+  // shortcut: Android only, iOS needs the same channel in milestone 5.
+  late final Future<Map<String, String>> _units = const MethodChannel(
+    'com.xocami.ringtoy/ads',
+  ).invokeMapMethod<String, String>('units').then((units) => units!);
+
   @override
   Future<void> requestConsentInfoUpdate() {
     final done = Completer<void>();
@@ -126,12 +123,13 @@ class GoogleAdsSdk implements AdsSdk {
 
   @override
   Future<SdkBanner> loadBanner() async {
+    final units = await _units;
     final done = Completer<SdkBanner>();
     // A unit that refreshes itself calls the listener again for each new ad,
     // and keeps the last one when that fails.
     await BannerAd(
       size: AdSize.banner,
-      adUnitId: _bannerUnit,
+      adUnitId: units['banner']!,
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
@@ -148,10 +146,11 @@ class GoogleAdsSdk implements AdsSdk {
   }
 
   @override
-  Future<void> loadInterstitial() {
+  Future<void> loadInterstitial() async {
+    final units = await _units;
     final done = Completer<void>();
     InterstitialAd.load(
-      adUnitId: _interstitialAdUnit,
+      adUnitId: units['interstitial']!,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {

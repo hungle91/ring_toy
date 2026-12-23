@@ -14,6 +14,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        resValues = true
+    }
+
     defaultConfig {
         applicationId = "com.xocami.ringtoy"
         // You can update the following values to match your application needs.
@@ -26,14 +30,18 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // The test app id of Google, which debug and profile builds keep.
+        // The test ids of Google, which debug and profile builds keep.
         manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+        resValue("string", "admob_banner_unit", "ca-app-pub-3940256099942544/6300978111")
+        resValue("string", "admob_interstitial_unit", "ca-app-pub-3940256099942544/1033173712")
     }
 
     buildTypes {
         release {
-            // The real app id of docs/admob-ids.md.
+            // The real ids of docs/admob-ids.md.
             manifestPlaceholders["admobAppId"] = "ca-app-pub-6788084596628041~6286272248"
+            resValue("string", "admob_banner_unit", "ca-app-pub-6788084596628041/7268181425")
+            resValue("string", "admob_interstitial_unit", "ca-app-pub-6788084596628041/3052595086")
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
