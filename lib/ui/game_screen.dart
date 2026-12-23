@@ -200,7 +200,7 @@ class _GameScreenState extends State<GameScreen> {
   /// Stands the round still under Tạm dừng, and does what the player chose
   /// there.
   Future<void> _pause() async {
-    if (_mode.isPaused) return;
+    if (_mode.isPaused || _mode.state.value == RoundState.finished) return;
     _mode.pause();
     final choice = await showPauseDialog(context);
     if (!mounted) return;

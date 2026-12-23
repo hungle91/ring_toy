@@ -17,6 +17,9 @@ const _interstitialAdUnit = String.fromEnvironment(
   defaultValue: 'ca-app-pub-3940256099942544/1033173712',
 );
 
+// The most that a full-screen ad may take to open.
+const _interstitialShowTimeout = Duration(seconds: 5);
+
 const _roundsPerInterstitial = 3;
 const _interstitialGap = Duration(minutes: 3);
 
@@ -123,19 +126,26 @@ class GoogleAdsSdk implements AdsSdk {
     final ad = _interstitial;
     if (ad == null) throw StateError('No full-screen ad is loaded.');
     _interstitial = null;
-    final done = Completer<void>();
+    final shown = Completer<void>();
+    final closed = Completer<void>();
     ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) => shown.complete(),
+      onAdFailedToShowFullScreenContent: (_, error) =>
+          shown.completeError(error),
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
-        done.complete();
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        ad.dispose();
-        done.completeError(error);
+        closed.complete();
       },
     );
-    await ad.show();
-    await done.future;
+    try {
+      await ad.show();
+      // The SDK tells nothing when it has no activity to show the ad on.
+      await shown.future.timeout(_interstitialShowTimeout);
+    } on Object {
+      ad.dispose();
+      rethrow;
+    }
+    await closed.future;
   }
 
   // The SDK calls it inside its own call, whose future then fails.
@@ -164,7 +174,8 @@ class Ads {
 
   var _interstitialLoading = false;
   var _interstitialLoaded = false;
-  // Only of this run: after the app opens again, the 3 rounds still hold.
+  // Only of this run: after the app opens again, the rounds still space the
+  // ads out.
   DateTime? _lastAdClosedAt;
 
   var _canRequestAds = false;
@@ -204,7 +215,7 @@ class Ads {
   /// version.
   void roundCompleted() {
     final storage = _storage;
-    if (storage == null) return;
+    if (storage == null || _fullVersion) return;
     storage.setRoundsCompleted(storage.roundsCompleted + 1).ignore();
     _loadInterstitialIfDue();
   }
@@ -242,8 +253,12 @@ class Ads {
         !_canRequestAds ||
         _interstitialLoading ||
         _interstitialLoaded ||
-        storage.roundsCompleted + 1 - storage.roundsAtLastAd <
-            _roundsPerInterstitial) {
+        !shouldShowInterstitial(
+          roundsCompleted: storage.roundsCompleted + 1,
+          roundsAtLastAd: storage.roundsAtLastAd,
+          lastAdClosedAt: null,
+          now: _now(),
+        )) {
       return;
     }
     _interstitialLoading = true;

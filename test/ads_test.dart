@@ -194,7 +194,7 @@ void interstitialRuleTests() {
 
 void interstitialTests() {
   group('the full-screen ad', () {
-    var now = DateTime(2026, 12, 23, 12);
+    late DateTime now;
     late FakeAdsSdk sdk;
     late Ads ads;
 
@@ -220,7 +220,10 @@ void interstitialTests() {
       return shown.length > before;
     }
 
-    setUp(() => sdk = FakeAdsSdk());
+    setUp(() {
+      now = DateTime(2026, 12, 23, 12);
+      sdk = FakeAdsSdk();
+    });
 
     test('shows after rounds 3 and 6 of a new player', () async {
       await open();

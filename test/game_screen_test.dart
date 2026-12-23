@@ -644,6 +644,9 @@ void main() {
         expect(sdk.calls, contains('showInterstitial'));
         expect(game.countedRings.value, 1);
 
+        await pressBack(tester);
+        expect(find.byType(AppDialog), findsNothing);
+
         closed.complete();
         await tester.pump();
         expect(game.countedRings.value, 0);
