@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'game/physics_params.dart';
 import 'game/tilt.dart';
 import 'l10n/app_localizations.dart';
+import 'services/ads.dart';
 import 'services/audio.dart';
 import 'services/haptics.dart';
 import 'services/purchases.dart';
@@ -48,6 +49,8 @@ class RingToyApp extends StatelessWidget {
     this.screenAwake,
     this.storage,
     this.purchases,
+    this.ads,
+    this.openUrl,
   });
 
   final PhysicsParams params;
@@ -73,6 +76,12 @@ class RingToyApp extends StatelessWidget {
 
   /// See [HomeScreen.purchases].
   final Purchases? purchases;
+
+  /// See [SettingsScreen.ads].
+  final Ads? ads;
+
+  /// See [SettingsScreen.openUrl].
+  final OpenUrl? openUrl;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -107,6 +116,8 @@ class RingToyApp extends StatelessWidget {
         settingsBuilder: (_) => SettingsScreen(
           settings: settings,
           purchases: purchases,
+          ads: ads,
+          openUrl: openUrl,
           accelerometer: accelerometer,
           version: version,
         ),

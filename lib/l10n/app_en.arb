@@ -36,6 +36,7 @@
   "restorePurchase": "Restore purchase",
   "privacyOptions": "Privacy options",
   "privacyPolicy": "Privacy policy",
+  "termsOfUse": "Terms of use",
   "version": "Version {version}",
   "@version": {
     "placeholders": {

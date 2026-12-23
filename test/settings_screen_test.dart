@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ring_toy/app.dart';
 import 'package:ring_toy/l10n/app_localizations.dart';
 import 'package:ring_toy/game/tilt.dart';
+import 'package:ring_toy/services/ads.dart';
 import 'package:ring_toy/services/purchases.dart';
 import 'package:ring_toy/services/settings.dart';
 import 'package:ring_toy/services/storage.dart';
@@ -34,16 +35,21 @@ void main() {
   Future<Settings> pumpSettings(
     WidgetTester tester, {
     Purchases? purchases,
+    Ads? ads,
+    OpenUrl? openUrl,
+    Locale locale = const Locale('vi'),
   }) async {
     final settings = Settings(await Storage.load());
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('vi'),
+        locale: locale,
         localizationsDelegates: localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: SettingsScreen(
           settings: settings,
           purchases: purchases,
+          ads: ads,
+          openUrl: openUrl,
           accelerometer: accelerometer.stream,
           version: '1.2.3',
         ),
@@ -177,6 +183,105 @@ void main() {
       expect(find.byType(AppDialog), findsNothing);
       expect(find.text('Mở bản đầy đủ'), findsNothing);
       expect(find.text('Khôi phục giao dịch'), findsOneWidget);
+    });
+  });
+
+  group('privacy', () {
+    Future<FakeAdsSdk> pumpWithAds(
+      WidgetTester tester, {
+      required bool privacyOptions,
+    }) async {
+      final sdk = FakeAdsSdk()..privacyOptions = privacyOptions;
+      final ads = Ads(sdk, fullVersion: false);
+      await ads.start();
+      await pumpSettings(tester, ads: ads);
+      return sdk;
+    }
+
+    testWidgets('Tùy chọn quyền riêng tư opens the form of the ads SDK again', (
+      tester,
+    ) async {
+      final sdk = await pumpWithAds(tester, privacyOptions: true);
+
+      await tester.tap(find.text('Tùy chọn quyền riêng tư'));
+
+      expect(sdk.calls.last, 'showPrivacyOptionsForm');
+    });
+
+    testWidgets('has no Tùy chọn quyền riêng tư where the ads SDK does not ask '
+        'for it', (tester) async {
+      await pumpWithAds(tester, privacyOptions: false);
+
+      expect(find.text('Tùy chọn quyền riêng tư'), findsNothing);
+      expect(find.text('Chính sách riêng tư'), findsOneWidget);
+    });
+
+    testWidgets('has no Tùy chọn quyền riêng tư once the player owns the full '
+        'version', (tester) async {
+      final ads = Ads(FakeAdsSdk()..privacyOptions = true, fullVersion: false);
+      await ads.start();
+      await pumpSettings(
+        tester,
+        ads: ads,
+        purchases: Purchases(FakeStore()..owned = true, await Storage.load()),
+      );
+      await tester.pump();
+
+      expect(find.text('Tùy chọn quyền riêng tư'), findsNothing);
+      expect(find.text('Chính sách riêng tư'), findsOneWidget);
+    });
+
+    testWidgets('has no Tùy chọn quyền riêng tư without the ads', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+
+      expect(find.text('Tùy chọn quyền riêng tư'), findsNothing);
+    });
+
+    testWidgets('Chính sách riêng tư and Điều khoản sử dụng open their pages '
+        'in Vietnamese', (tester) async {
+      final opened = <Uri>[];
+      await pumpSettings(tester, openUrl: (url) async => opened.add(url));
+
+      await tester.tap(find.text('Chính sách riêng tư'));
+      await tester.tap(find.text('Điều khoản sử dụng'));
+
+      expect(opened, [
+        Uri.parse('https://ringtoy.xocami.com/privacy/?language=vi'),
+        Uri.parse('https://ringtoy.xocami.com/terms/?language=vi'),
+      ]);
+    });
+
+    testWidgets('the pages open in English when the app is in English', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      await pumpSettings(
+        tester,
+        openUrl: (url) async => opened.add(url),
+        locale: const Locale('en'),
+      );
+
+      await tester.tap(find.text('Privacy policy'));
+      await tester.tap(find.text('Terms of use'));
+
+      expect(opened, [
+        Uri.parse('https://ringtoy.xocami.com/privacy/?language=en'),
+        Uri.parse('https://ringtoy.xocami.com/terms/?language=en'),
+      ]);
+    });
+
+    testWidgets('a page that cannot be opened changes nothing', (tester) async {
+      await pumpSettings(
+        tester,
+        openUrl: (url) async => throw StateError('no browser'),
+      );
+
+      await tester.tap(find.text('Chính sách riêng tư'));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
     });
   });
 

@@ -35,6 +35,7 @@ flutter test
 flutter test test/main_test.dart                 # one file
 flutter test --plain-name "locks the screen"     # one test by name
 flutter run --profile --dart-define=TUNING=true  # on a real device, with the tuning panel
+flutter run --dart-define=UMP_TEST_DEVICE=<hash> # the consent form, as a phone in Europe
 ```
 
 ## Architecture (planned, per docs/03-system-design.md)
@@ -46,6 +47,7 @@ flutter run --profile --dart-define=TUNING=true  # on a real device, with the tu
 - **Pages**: `HomeScreen` is the root page. It creates the mode of the tapped card, pushes the play screen that `gameBuilder` (from `app.dart`) builds, and reads the best times again once that page closes. Open pages with `appPageRoute`, and lay out every page but the play screen in `AppPage`; `GameScreen` leaves by popping itself.
 - **Settings**: `app.dart` reads them each time a round opens and passes `null` for the sound, the haptics or the accelerometer that is switched off, so the game never reads them.
 - **Full version**: `Purchases` (`lib/services/purchases.dart`) is a `ChangeNotifier` that holds whether the full version is owned, the price and what the full version dialog shows; the home screen, the settings and the dialog listen to it. It asks the store once as the app opens and keeps the stored value when the store does not answer. Tests give it the `FakeStore` of `test/fakes.dart`.
+- **Ads**: `Ads` (`lib/services/ads.dart`) runs the consent steps in the order of `docs/06-release.md`, and `main()` waits for it before the first frame. It reaches `google_mobile_ads` only through `AdsSdk`; tests give it the `FakeAdsSdk` of `test/fakes.dart`. It never calls the SDK when the stored value says that the full version is owned. No ad is loaded yet (#42, #43).
 - **UI ↔ game**: HUD reads state via `ValueNotifier`; it writes back only pump press, pause, replay, shuffle. Services (`lib/services/`) are small classes created once at startup and passed down by constructor. No state-management, routing, Firebase or backend packages.
 - **Tuning panel** exists only when built with `--dart-define=TUNING=true`; release builds never set it. Tune and measure frame rate in profile builds on a real phone. Tuned values are copied as JSON and pasted back as defaults in `physics_params.dart`.
 - Feel, tilt, haptics and audio latency cannot be tested on an emulator; issues mark such criteria "(kiểm trên máy thật)" (check on a real device).

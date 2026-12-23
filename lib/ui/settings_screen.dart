@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/tilt.dart';
 import '../l10n/app_localizations.dart';
+import '../services/ads.dart';
 import '../services/purchases.dart';
 import '../services/settings.dart';
 import 'components/app_icon_button.dart';
@@ -14,6 +15,9 @@ import 'language_dialog.dart';
 import 'paywall_dialog.dart';
 import 'tokens.dart';
 
+/// Opens a page in the browser of the phone.
+typedef OpenUrl = Future<void> Function(Uri url);
+
 /// The switches and the language of the player, which take effect at once, and
 /// the version.
 class SettingsScreen extends StatefulWidget {
@@ -23,6 +27,8 @@ class SettingsScreen extends StatefulWidget {
     required this.version,
     this.accelerometer,
     this.purchases,
+    this.ads,
+    this.openUrl,
   });
 
   final Settings settings;
@@ -30,6 +36,15 @@ class SettingsScreen extends StatefulWidget {
   /// Sells and restores the full version. Without it the screen has no row
   /// for either.
   final Purchases? purchases;
+
+  /// Opens the privacy options form. Without it, where the ads SDK does not
+  /// ask for the form, or once the player owns the full version, the screen
+  /// has no row for it.
+  final Ads? ads;
+
+  /// Opens a page of the website in the browser. Without it the two rows of
+  /// the legal texts do nothing.
+  final OpenUrl? openUrl;
 
   /// The version of the app, such as 1.0.0.
   final String version;
@@ -65,10 +80,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
+  // A page that does not open, as on a phone without a browser, is dropped.
+  void _openPage(String name) => widget.openUrl
+      ?.call(
+        Uri.https('ringtoy.xocami.com', '/$name/', {
+          'language': Localizations.localeOf(context).languageCode,
+        }),
+      )
+      .ignore();
+
   @override
   Widget build(BuildContext context) {
     final settings = widget.settings;
     final purchases = widget.purchases;
+    final ads = widget.ads;
     final l10n = AppLocalizations.of(context);
     const chevron = Icon(
       Icons.chevron_right_rounded,
@@ -144,6 +169,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                   ],
+                  const SizedBox(height: AppSpace.s6),
+                  if (ads != null &&
+                      ads.privacyOptionsRequired &&
+                      purchases?.fullVersion != true)
+                    AppRow(
+                      label: l10n.privacyOptions,
+                      trailing: chevron,
+                      onPressed: ads.showPrivacyOptions,
+                    ),
+                  AppRow(
+                    label: l10n.privacyPolicy,
+                    trailing: chevron,
+                    onPressed: () => _openPage('privacy'),
+                  ),
+                  AppRow(
+                    label: l10n.termsOfUse,
+                    trailing: chevron,
+                    onPressed: () => _openPage('terms'),
+                  ),
                   const SizedBox(height: AppSpace.s6),
                   Text(
                     l10n.version(widget.version),
