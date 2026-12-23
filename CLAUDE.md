@@ -20,7 +20,7 @@ The code is at the first milestone-1 slice: tank, three rings and the left pump 
 - `docs/03-system-design.md`: target folder layout, per-file responsibilities, data flow, storage keys, milestone 1 build order. Read before adding any file under `lib/`.
 - `docs/04-design-system.md`, `docs/05-screens.md`, `docs/06-release.md`: tokens/components, screens and strings, store/ads/consent rules.
 - `docs/legal/`: the privacy policy and the terms of use, in English (authoritative) and Vietnamese; `ringtoy.xocami.com` is where they get published.
-- `website/`: the static landing page and the two legal pages for `ringtoy.xocami.com`, not deployed yet. Run `node website/tools/build.mjs` after changing `docs/legal/` or the site; see `website/README.md`.
+- `website/`: the static landing page and the two legal pages for `ringtoy.xocami.com`, deployed there. Run `node website/tools/build.mjs` after changing `docs/legal/` or the site; see `website/README.md`.
 
 `GLOSSARY.md` gives each domain term in Vietnamese (docs, issues) with its English name (code): tank, ring, rim, peg, jet, force zone, etc. Use those English names in code.
 

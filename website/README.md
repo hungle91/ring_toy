@@ -2,7 +2,7 @@
 
 Web tĩnh cho `https://ringtoy.xocami.com`: trang chủ, chính sách riêng tư (`/privacy/`) và điều khoản sử dụng (`/terms/`). HTML, CSS và JS thuần, không framework, không cài gói nào. Trang không có cookie, thống kê hay tài nguyên từ bên thứ ba; chính sách riêng tư dựa vào điều này.
 
-**Chưa được deploy.** Hai văn bản legal chỉ công khai sau khi đã đối chiếu với code của mốc 3; xem [docs/06-release.md](../docs/06-release.md).
+**Đã deploy.** Khi sửa hai văn bản legal, đăng bản mới lên cùng địa chỉ; xem [docs/06-release.md](../docs/06-release.md).
 
 Các lệnh dưới đây chạy ở gốc repo.
 
@@ -68,8 +68,6 @@ Font hiện có chữ Latin, gồm đủ tiếng Việt. Ngôn ngữ dùng chữ
   ```
 
 ## Deploy lên Cloudflare Pages
-
-Chỉ làm khi mốc 3 đã ký duyệt và hai văn bản đã đối chiếu với code.
 
 1. Tạo dự án Pages từ repo này: build command để trống, build output directory là `website`.
 2. Gắn domain `ringtoy.xocami.com`.
