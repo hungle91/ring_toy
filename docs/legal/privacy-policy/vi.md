@@ -59,13 +59,13 @@ Google dùng dữ liệu này để hiện và đo lường quảng cáo, cải 
 
 Lựa chọn của bạn:
 
-- **Khu vực Kinh tế Châu Âu, Vương quốc Anh và Thụy Sĩ.** Biểu mẫu đồng ý của Google hỏi lựa chọn của bạn khi bạn mở ứng dụng lần đầu. Nếu bạn không đồng ý, Google có thể hiện quảng cáo giới hạn hoặc không cá nhân hóa, hoặc không hiện quảng cáo. Bạn có thể đổi lựa chọn trong Cài đặt › "Tùy chọn quyền riêng tư".
+- **Khu vực Kinh tế Châu Âu, Vương quốc Anh và Thụy Sĩ.** Biểu mẫu đồng ý của Google hỏi lựa chọn của bạn khi bạn mở ứng dụng lần đầu. Nếu ứng dụng không kết nối được với Google trong vài giây, biểu mẫu sẽ hiện ở một lần mở sau, và ứng dụng không hiện quảng cáo cho tới khi bạn trả lời biểu mẫu. Nếu bạn không đồng ý, Google có thể hiện quảng cáo giới hạn hoặc không cá nhân hóa, hoặc không hiện quảng cáo. Bạn có thể đổi lựa chọn trong Cài đặt › "Tùy chọn quyền riêng tư".
 - **Các bang Hoa Kỳ có luật quyền riêng tư.** Biểu mẫu của Google cho phép bạn từ chối việc "bán" hoặc "chia sẻ" dữ liệu cho quảng cáo cá nhân hóa. Mở biểu mẫu trong Cài đặt › "Tùy chọn quyền riêng tư" khi mục này hiện ra.
 - **iOS.** iOS hỏi bạn có cho phép ứng dụng theo dõi bạn không, sau biểu mẫu đồng ý nếu biểu mẫu đó hiện ra. Nếu bạn chọn "Yêu cầu ứng dụng không theo dõi", quảng cáo sẽ không dùng mã nhận dạng quảng cáo của bạn. Bạn có thể đổi lựa chọn bất cứ lúc nào trong Cài đặt › Quyền riêng tư & Bảo mật › Theo dõi của thiết bị.
 - **Android.** Trong cài đặt thiết bị, bạn có thể xóa hoặc đặt lại mã quảng cáo. Việc này dừng cá nhân hóa quảng cáo dựa trên mã đó.
 - **Bản đầy đủ.** Khi bạn đã có Bản đầy đủ, ứng dụng không hiện quảng cáo và, từ lần mở tiếp theo, không khởi động dịch vụ quảng cáo. Sau khi cài lại ứng dụng, điều này áp dụng khi giao dịch mua của bạn đã được khôi phục.
 
-Ứng dụng chỉ khởi động dịch vụ quảng cáo sau khi đã kiểm tra trạng thái đồng ý của bạn với Google.
+Ứng dụng chỉ khởi động dịch vụ quảng cáo sau khi dịch vụ đồng ý của Google báo là được phép yêu cầu quảng cáo. Khi ứng dụng không kết nối được với Google lúc mở, ứng dụng dựa vào lựa chọn đã lưu trên thiết bị của bạn.
 
 ### 3.2 Google Play và App Store
 

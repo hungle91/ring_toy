@@ -59,13 +59,13 @@ Google uses this data to show and measure ads, to improve its ads service, to pr
 
 Your choices:
 
-- **European Economic Area, United Kingdom and Switzerland.** Google's consent form asks for your choice when you first open the app. If you do not consent, Google may show limited or non-personalized ads, or none. You can change your choice in Settings › "Privacy options".
+- **European Economic Area, United Kingdom and Switzerland.** Google's consent form asks for your choice when you first open the app. If the app cannot reach Google within a few seconds, the form appears at a later opening, and the app shows no ads until you have answered it. If you do not consent, Google may show limited or non-personalized ads, or none. You can change your choice in Settings › "Privacy options".
 - **US states with privacy laws.** Google's form lets you opt out of the "sale" or "sharing" of your data for personalized ads. Open it in Settings › "Privacy options" where it is shown.
 - **iOS.** iOS asks whether the app may track you, after the consent form if that form is shown. If you choose "Ask App Not to Track", ads do not use your advertising identifier. You can change this at any time in your device's Settings › Privacy & Security › Tracking.
 - **Android.** In your device settings you can delete or reset your advertising ID, which stops ad personalization based on it.
 - **Full version.** Once you own the Full version, the app shows no ads and, from the next time you open it, does not start the ads service. After you reinstall the app, this applies once your purchase has been restored.
 
-The app starts the ads service only after it has checked your consent status with Google.
+The app starts the ads service only after Google's consent service says that ads may be requested. When the app cannot reach Google as it opens, it goes by the choice already saved on your device.
 
 ### 3.2 Google Play and the App Store
 
