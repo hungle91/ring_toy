@@ -19,6 +19,17 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.xocami.ringtoy/ads")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "units") return@setMethodCallHandler result.notImplemented()
+                // Set per build type in build.gradle.kts.
+                result.success(
+                    mapOf(
+                        "banner" to getString(R.string.admob_banner_unit),
+                        "interstitial" to getString(R.string.admob_interstitial_unit),
+                    ),
+                )
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.xocami.ringtoy/haptics")
             .setMethodCallHandler { call, result ->
                 // Phones older than Android 10 have no predefined effects, so
