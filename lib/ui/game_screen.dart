@@ -152,13 +152,15 @@ class _GameScreenState extends State<GameScreen> {
     super.dispose();
   }
 
-  bool get _fullVersion => widget.purchases?.fullVersion ?? false;
+  /// Asked for each time, as the full version may be bought during the round.
+  Ads? get _ads => widget.purchases?.fullVersion ?? false ? null : widget.ads;
 
   // Before the round, so that Kết quả opens with the ad, or without its place
   // when there is none.
   void _loadBanner() {
-    if (_fullVersion) return;
-    _banner ??= widget.ads?.newBanner();
+    final ads = _ads;
+    if (ads == null) return;
+    _banner ??= ads.newBanner();
     _banner?.load();
   }
 
@@ -167,7 +169,7 @@ class _GameScreenState extends State<GameScreen> {
     final banner = _banner;
     if (banner == null ||
         banner.failed ||
-        _fullVersion ||
+        _ads == null ||
         MediaQuery.sizeOf(context).width <
             AppDialog.screenWidthFor(AppSize.bannerWidth)) {
       return null;
@@ -213,7 +215,7 @@ class _GameScreenState extends State<GameScreen> {
     final mode = _mode is ColorMode ? RecordedMode.color : RecordedMode.classic;
     final storage = widget.storage;
     final isNewBest = storage?.submitTime(mode, time) ?? false;
-    widget.ads?.roundCompleted();
+    _ads?.roundCompleted();
     final choice = await showResultDialog(
       context,
       time: time,
@@ -221,7 +223,7 @@ class _GameScreenState extends State<GameScreen> {
       isNewBest: isNewBest,
       banner: _takeBanner(),
     );
-    await widget.ads?.showAfterRound();
+    await _ads?.showAfterRound();
     if (!mounted) return;
     switch (choice) {
       case ResultChoice.restart:

@@ -673,6 +673,24 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(GameScreen), findsNothing);
       });
+
+      testWidgets('a player who comes to own the full version before leaving '
+          'Kết quả goes on at once', (tester) async {
+        final ads = await adsDue();
+        final store = FakeStore();
+        final purchases = Purchases(store, await Storage.load());
+        addTearDown(purchases.dispose);
+        final game = await win(tester, purchases: purchases, ads: ads);
+        await tester.pump(AppMotion.pop);
+
+        store.owned = true;
+        await purchases.restore();
+        await tester.pump();
+        await choose(tester, 'Chơi lại');
+
+        expect(sdk.calls, isNot(contains('showInterstitial')));
+        expect(game.countedRings.value, 0);
+      });
     });
 
     testWidgets('pops the badge up', (tester) async {
