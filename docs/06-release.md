@@ -91,7 +91,12 @@ Ring Toy không có tài khoản, không thu thập tên hay email, không có m
 - Chính sách riêng tư: [en.md](legal/privacy-policy/en.md), [vi.md](legal/privacy-policy/vi.md).
 - Điều khoản sử dụng: [en.md](legal/terms-of-use/en.md), [vi.md](legal/terms-of-use/vi.md).
 
-Hai văn bản được công khai tại `ringtoy.xocami.com`. Cả hai store và AdMob đều yêu cầu đường dẫn tới chính sách riêng tư. Trang chưa được tạo. Hai văn bản mô tả bản 1.0 theo thiết kế, gồm cả quảng cáo, mua trong app và iOS, nên chỉ công khai sau khi đã đối chiếu với code của mốc 3.
+Địa chỉ công khai của hai văn bản:
+
+- Chính sách riêng tư: `https://ringtoy.xocami.com/privacy/`
+- Điều khoản sử dụng: `https://ringtoy.xocami.com/terms/`
+
+Thêm `?language=vi` để mở bản tiếng Việt; app mở hai trang kèm `?language=<locale>`. Cả hai store và AdMob đều yêu cầu đường dẫn tới chính sách riêng tư. Trang đã dựng trong [website/](../website/README.md) nhưng chưa deploy. Hai văn bản mô tả bản 1.0 theo thiết kế, gồm cả quảng cáo, mua trong app và iOS, nên chỉ công khai sau khi đã đối chiếu với code của mốc 3.
 
 **Khi nào phải sửa hai văn bản này.** Một thay đổi làm hai văn bản không còn đúng thì phải sửa chúng trong cùng PR với thay đổi đó. Các thay đổi thuộc diện này:
 
@@ -107,7 +112,7 @@ Khi sửa:
 
 1. Sửa cả bản tiếng Anh và bản tiếng Việt, và đổi ngày “Cập nhật lần cuối” ở cả hai.
 2. Sửa bảng “Dữ liệu app thu thập” ở trên cho khớp.
-3. Đăng bản mới lên `ringtoy.xocami.com`, ở cùng địa chỉ.
+3. Chạy lại `node website/tools/build.mjs`, commit các file sinh ra trong cùng PR, rồi đăng bản mới lên `ringtoy.xocami.com`, ở cùng địa chỉ.
 4. Sửa biểu mẫu an toàn dữ liệu trên Play Console và nhãn quyền riêng tư trên App Store Connect, nếu dữ liệu thu thập thay đổi.
 5. Nếu app bắt đầu thu thập một loại dữ liệu mới, hỏi người chơi trước khi thu thập, như chính sách đã hứa.
 
