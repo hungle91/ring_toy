@@ -213,7 +213,6 @@ Bốn việc dưới đây không phụ thuộc code và có thời gian chờ, 
 
 - Tài khoản nhà phát triển Google Play của Xocami có thuộc diện phải thử nghiệm kín 12 người hay không.
 - Kích thước ảnh chụp màn hình và yêu cầu tệp khai báo quyền riêng tư hiện hành của App Store.
-- Mức PG cho nội dung quảng cáo là lựa chọn của tài liệu này, chưa được xác nhận.
 - Phụ đề và mô tả ngắn là bản nháp, chưa qua nghiên cứu từ khóa.
 
 ## Nguồn

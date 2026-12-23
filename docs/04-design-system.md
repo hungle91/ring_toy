@@ -148,7 +148,7 @@ Font: **Nunito**, giấy phép SIL Open Font License, nhúng vào app dưới d�
 | Bề dày viền | `stroke.outline` = 2, `stroke.edge` = 3, `stroke.bubble` = 1 |
 | Đổ bóng | `shadow.sm`: lệch xuống 2, nhòe 4, `ink.900` 20% · `shadow.md`: lệch xuống 4, nhòe 12, `ink.900` 25% |
 | Độ dày nút | `depth.pump` = 6, `depth.pumpPressed` = 1, `depth.button` = 4 |
-| Kích thước component | `size.button` = 52, `size.icon` = 24, `size.switchWidth` = 56, `size.switchHeight` = 32, `size.dialogMaxWidth` = 360, `size.modePicture` = 56 |
+| Kích thước component | `size.button` = 52, `size.icon` = 24, `size.switchWidth` = 56, `size.switchHeight` = 32, `size.dialogMaxWidth` = 360, `size.modePicture` = 56, `size.bannerWidth` = 320, `size.bannerHeight` = 50 |
 | Độ đục | `opacity.disabled` = 0,4, `opacity.pumpPaused` = 0,5, `opacity.lockedPicture` = 0,7 |
 | Vùng chạm | `touch.min` = 48, `touch.pump` = 88 |
 | Bố cục màn hình | `layout.hudHeight` = 56, `layout.pumpZoneHeight` = 136, `layout.tankMaxWidth` = 480, `layout.contentMaxWidth` = 480, theo [05-screens.md](05-screens.md) |
@@ -285,7 +285,7 @@ Dòng để mở hoặc chọn một thứ, như “Ngôn ngữ” ở cài đ�
 
 ### Hộp thoại
 
-Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360. Phía sau là `color.scrim`. Hiện ra trong `motion.base`: mờ dần và trồi lên 5% chiều cao của hộp thoại. Mỗi nút trong hộp thoại rộng bằng hộp thoại, cách nhau `space.3`.
+Nền `color.surface`, bo góc `radius.lg`, bóng `shadow.md`, đệm `space.6`, rộng tối đa 360, cách mép màn hình ít nhất `space.6`. Hộp thoại có ô quảng cáo chỉ cách mép `space.4`, và ô đó tràn qua đệm ngang. Phía sau là `color.scrim`. Hiện ra trong `motion.base`: mờ dần và trồi lên 5% chiều cao của hộp thoại. Mỗi nút trong hộp thoại rộng bằng hộp thoại, cách nhau `space.3`.
 
 ### Huy hiệu kỷ lục mới
 
