@@ -13,7 +13,7 @@ Chính sách của store thay đổi thường xuyên. Các yêu cầu có ghi n
 | Tên trên store | Ring Toy: Water Ring Toss (25 ký tự) |
 | Tên dưới biểu tượng app | Ring Toy |
 | Application id và bundle id | `com.xocami.ringtoy` |
-| Phiên bản đầu | 1.0.0, số build 1 |
+| Phiên bản đầu | 1.0.0, số build 2 trở lên; số 1 đã dùng cho bản thử nội bộ đầu tiên |
 | Danh mục | Trò chơi, nhóm Casual |
 | Giá app | Miễn phí |
 
@@ -194,6 +194,31 @@ Bốn việc dưới đây không phụ thuộc code và có thời gian chờ, 
 - [ ] Trả lời bảng hỏi xếp hạng tuổi và đặt mức 13+.
 - [ ] Kiểm tra các SDK có kèm tệp khai báo quyền riêng tư mà Apple yêu cầu.
 - [ ] Chạy thử qua TestFlight trên ít nhất một iPhone thật.
+
+## Build bản Android đã ký
+
+Khóa tải lên là một file `.jks` nằm ngoài repo. Khóa ký app do Google giữ (Play App Signing). Mỗi máy build cần file `android/key.properties`, đã có trong `.gitignore`:
+
+```properties
+storeFile=<đường dẫn tuyệt đối tới file .jks, dùng dấu />
+storePassword=<mật khẩu>
+keyAlias=<tên khóa>
+keyPassword=<mật khẩu>
+```
+
+Build app bundle:
+
+```powershell
+flutter build appbundle --release
+```
+
+Kết quả là `build/app/outputs/bundle/release/app-release.aab`. Xem khóa đã ký nó:
+
+```powershell
+keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
+```
+
+Nếu `Owner` là `CN=Android Debug` thì Gradle không đọc được `key.properties` và đã ký bằng khóa debug; Google Play từ chối bản đó. Mỗi lần tải lên phải tăng số build, là số sau dấu `+` của `version` trong `pubspec.yaml`, kể cả với bản thử nội bộ.
 
 ## Thứ tự phát hành
 
