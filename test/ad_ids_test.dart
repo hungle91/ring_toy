@@ -9,7 +9,9 @@ const _google = 'ca-app-pub-3940256099942544';
 
 // This reads the build configuration: it does not build the app.
 void main() {
-  String read(String path) => File(path).readAsStringSync();
+  // Git on Windows checks the files out with CRLF.
+  String read(String path) =>
+      File(path).readAsStringSync().replaceAll('\r\n', '\n');
 
   // The three rows of the table in docs/admob-ids.md.
   final [app, banner, interstitial] = RegExp('$_xocami[~/]\\d+')
